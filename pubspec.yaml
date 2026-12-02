@@ -12,3 +12,4 @@ flutter:
   assets:
     - web/
     - web/cards/
+    - web/tp_assets/
