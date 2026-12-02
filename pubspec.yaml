@@ -1,0 +1,14 @@
+name: codexmaster_arcade
+description: Offline Codexmaster arcade for Android.
+publish_to: none
+version: 3.24.0+44
+environment:
+  sdk: ^3.8.0
+dependencies:
+  flutter:
+    sdk: flutter
+flutter:
+  uses-material-design: true
+  assets:
+    - web/
+    - web/cards/

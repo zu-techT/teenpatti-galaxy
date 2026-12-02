@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#160825">
+<title>Codexmaster Game Club</title>
+<link rel="preload" as="image" href="splash-stage.webp">
+<link rel="stylesheet" href="style.css">
+<script defer src="translations.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body class="with-tile-art">
+<dialog id="splash" aria-labelledby="splash-name">
+  <div class="splash-lockup">
+    <span class="splash-crown" aria-hidden="true">♛</span>
+    <div class="splash-cards" aria-hidden="true"><span>♠</span><span>♥</span><span>♦</span></div>
+    <h1 id="splash-name">Codexmaster <small><span data-i18n="Game Club">Game Club</span></small></h1>
+  </div>
+  <div class="splash-loader" aria-live="polite">
+    <div class="splash-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div class="splash-progress-fill" id="splash-progress-fill"></div>
+    </div>
+    <p class="splash-percent"><span data-i18n="Loading">Loading</span> <strong id="splash-percent">0%</strong></p>
+  </div>
+</dialog>
+<section id="account-screen" hidden aria-labelledby="account-title">
+  <header class="login-topbar">
+    <div class="login-top-left">
+      <button id="login-support" class="login-support-btn" type="button" aria-label="Service" data-i18n-aria="Service">🎧</button>
+      <div class="login-site-pill">
+        <span class="site-tag" data-i18n="Official Site">Official Site</span>
+        <span class="site-url">https://www.codexmaster.com</span>
+        <button id="login-site-open" class="site-open-btn" type="button" data-i18n="OPEN">OPEN</button>
+      </div>
+    </div>
+    <div class="language-options login-langs">
+      <button type="button" data-language="en" lang="en" aria-pressed="true">English</button>
+      <button type="button" data-language="hi" lang="hi" aria-pressed="false">हिंदी</button>
+    </div>
+  </header>
+  <div class="login-stage-grid">
+    <div class="login-hero-spacer" aria-hidden="true"></div>
+    <div class="account-panel">
+      <div class="account-head"><span aria-hidden="true">👤</span><h1 id="account-title" data-i18n="Select Account">Select Account</h1></div>
+      <div id="account-select-view" class="account-view">
+        <label class="account-picker-box" for="account-saved">
+          <span class="shield-badge" aria-hidden="true">🛡️</span>
+          <span class="picker-copy">
+            <select id="account-saved" aria-label="Select Account"></select>
+            <small id="account-last-login"></small>
+          </span>
+          <span class="picker-caret" aria-hidden="true">▼</span>
+        </label>
+        <button id="account-login" class="btn-login-green" type="button"><span>⇥</span><span data-i18n="Login">Login</span></button>
+        <div class="login-divider"><span data-i18n="or">or</span></div>
+        <button id="account-other" class="btn-login-blue" type="button"><span>👥</span><span data-i18n="Other Account">Other Account</span></button>
+      </div>
+      <div id="account-other-view" class="account-view" hidden>
+        <form id="mobile-form" class="mobile-login-box">
+          <label for="mobile-number" data-i18n="Mobile number">Mobile number</label>
+          <input id="mobile-number" type="tel" inputmode="tel" autocomplete="tel" maxlength="18" placeholder="10-digit mobile number" data-i18n-placeholder="10-digit mobile number" required>
+          <button class="btn-login-green" type="submit"><span>⇥</span><span data-i18n="Login with mobile">Login with mobile</span></button>
+        </form>
+        <div class="login-divider"><span data-i18n="or">or</span></div>
+        <button id="account-guest" class="btn-login-blue" type="button"><span>👤</span><span data-i18n="Login as guest">Login as guest</span></button>
+        <button id="account-back" class="link-ghost" type="button" data-i18n="Back">Back</button>
+      </div>
+      <p id="account-status" role="status"></p>
+    </div>
+  </div>
+  <footer class="login-footer">
+    <span id="login-version">Version : 3.10.0</span>
+    <p class="login-terms">
+      <span data-i18n="By logging in You Accept That You are 18+ and Agree to Our">By logging in You Accept That You are 18+ and Agree to Our</span>
+      <button id="login-tc" type="button" data-i18n="T&amp;C">T&amp;C</button>
+      <span data-i18n="and">and</span>
+      <button id="login-privacy" type="button" data-i18n="Privacy Policy">Privacy Policy</button>
+    </p>
+  </footer>
+</section>
+<header class="club-header" hidden>
+  <button class="player-profile" id="edit-profile" type="button" aria-label="Edit player profile" data-i18n-aria="Edit player profile">
+    <span class="profile-avatar" id="profile-avatar" aria-hidden="true"></span>
+    <span class="profile-copy"><strong id="profile-name">Player Codex</strong><small id="profile-id">Local player ID</small></span>
+  </button>
+  <div class="points-group" role="group" aria-label="Rs balance and vault" data-i18n-aria="Rs balance and vault">
+    <div class="points"><span class="coin-icon" aria-hidden="true">₹</span><strong id="arcade-points">Rs 10</strong></div>
+    <button id="add-points" class="primary" type="button" aria-label="Add Rs to vault" data-i18n-aria="Add Rs to vault"><span data-i18n="Add">Add</span></button>
+    <button id="withdraw-points" type="button" aria-label="Withdraw Rs from vault" data-i18n-aria="Withdraw Rs from vault"><span data-i18n="Withdraw">Withdraw</span></button>
+  </div>
+  <nav class="header-actions" aria-label="Arcade tools" data-i18n-aria="Arcade tools">
+    <button id="bonus" type="button"><span class="hdr-png-icon" aria-hidden="true"></span> <span data-i18n="Bonus">Bonus</span></button>
+    <button id="more" type="button"><span aria-hidden="true">▦</span> <span data-i18n="More">More</span></button>
+  </nav>
+</header>
+<main class="club-lobby" hidden>
+  <nav class="side-rail" aria-label="Arcade side shortcuts" data-i18n-aria="Arcade side shortcuts">
+    <button id="rail-cards" type="button"><span class="shortcut-icon icon-cards" aria-hidden="true"></span><span data-i18n="30 Cards">30 Cards</span></button>
+    <button id="rail-daily" type="button"><span class="shortcut-icon icon-daily" aria-hidden="true"></span><span data-i18n="7-Daily">7-Daily</span></button>
+    <button id="rail-free" type="button"><span class="shortcut-icon icon-free" aria-hidden="true"></span><span data-i18n="FREE">FREE</span></button>
+    <button id="rail-cashback" type="button"><span class="shortcut-icon icon-points" aria-hidden="true"></span><span data-i18n="Rs 1,000">Rs 1,000</span></button>
+    <button id="rail-extra-cards" class="rail-extra" type="button" hidden><span class="shortcut-icon icon-cards" aria-hidden="true"></span><span data-i18n="Cards">Cards</span></button>
+    <button id="rail-extra-code" class="rail-extra" type="button" hidden><span class="shortcut-icon icon-activity" aria-hidden="true"></span><span data-i18n="Code">Code</span></button>
+    <button id="rail-more" class="rail-arrow" type="button" aria-label="More shortcuts" data-i18n-aria="More shortcuts"><span aria-hidden="true">»</span></button>
+  </nav>
+  <section class="featured with-art" aria-labelledby="featured-title">
+    <div class="feature-label">✦ <span data-i18n="FEATURED">FEATURED</span></div>
+    <span aria-hidden="true" class="hero-cards">♛</span>
+    <div class="feature-copy"><h1 id="featured-title"><span data-i18n="Crown Table">Crown Table</span></h1><button class="primary" id="featured-play">▶ <span data-i18n="Play Crown Table">Play Crown Table</span></button></div>
+  </section>
+  <section class="catalog" aria-labelledby="catalog-title">
+    <div class="catalog-head">
+      <h2 class="sr-only" id="catalog-title"><span data-i18n="Game Library">Game Library</span></h2>
+      <label><span class="sr-only"><span data-i18n="Search games">Search games</span></span><input id="search" type="search" placeholder="Search games…" data-i18n-placeholder="Search games…"></label>
+    </div>
+    <div class="shelf">
+      <div id="tiles" aria-label="Game shelf" data-i18n-aria="Game shelf"></div>
+      <div class="shelf-arrows">
+        <button id="next" aria-label="Scroll games right" data-i18n-aria="Scroll games right" aria-controls="tiles">❯</button>
+        <button id="previous" aria-label="Scroll games left" data-i18n-aria="Scroll games left" aria-controls="tiles">❮</button>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="club-footer" hidden aria-label="Arcade footer preview" data-i18n-aria="Arcade footer preview">
+  <button id="footer-refer" class="primary footer-highlight" type="button"><span class="shortcut-icon icon-refer" aria-hidden="true"></span><span data-i18n="Refer &amp; Earn">Refer &amp; Earn</span></button>
+  <button id="footer-vip" type="button"><span class="shortcut-icon icon-gift" aria-hidden="true"></span><span data-i18n="VIP GIFT">VIP GIFT</span></button>
+  <button id="footer-free" type="button"><span class="shortcut-icon icon-gems" aria-hidden="true"></span><span data-i18n="Free Rs">Free Rs</span></button>
+  <button id="footer-service" type="button"><span class="shortcut-icon icon-service" aria-hidden="true"></span><span data-i18n="Service">Service</span></button>
+  <button id="footer-email" type="button"><span class="shortcut-icon icon-email" aria-hidden="true"></span><span data-i18n="Email">Email</span></button>
+  <button id="footer-activity" type="button"><span class="shortcut-icon icon-activity" aria-hidden="true"></span><span data-i18n="Activity">Activity</span></button>
+  <button id="footer-challenge" type="button"><span class="shortcut-icon icon-challenge" aria-hidden="true"></span><span data-i18n="Card Challenge">Card Challenge</span></button>
+  <button id="footer-add" class="primary footer-highlight" type="button"><span class="shortcut-icon icon-add" aria-hidden="true"></span><span data-i18n="ADD RS">ADD RS</span></button>
+</footer>
+<dialog id="more-drawer" aria-labelledby="more-title">
+  <div class="drawer-heading"><h2 id="more-title" data-i18n="More">More</h2><form method="dialog"><button type="submit" aria-label="Close" data-i18n-aria="Close">✕</button></form></div>
+  <div class="language-options">
+    <button type="button" data-language="en" lang="en" aria-pressed="true">English</button>
+    <button type="button" data-language="hi" lang="hi" aria-pressed="false">हिंदी</button>
+  </div>
+  <div class="drawer-items">
+    <button type="button" id="menu-help"><span aria-hidden="true">ⓘ</span><span data-i18n="How to play">How to play</span></button>
+    <button type="button" id="menu-sort"><span aria-hidden="true">⇅</span><span data-i18n="Custom sorting">Custom sorting</span></button>
+    <button type="button" id="menu-updates"><span aria-hidden="true">↻</span><span data-i18n="Check for Updates">Check for Updates</span></button>
+    <button type="button" id="menu-settings"><span aria-hidden="true">⚙</span><span data-i18n="Settings">Settings</span></button>
+    <button type="button" id="menu-account"><span aria-hidden="true">⇄</span><span data-i18n="Switch Account">Switch Account</span></button>
+  </div>
+  <div class="drawer-service">
+    <span class="shortcut-icon icon-service" aria-hidden="true"></span>
+    <strong data-i18n="Service">Service</strong>
+    <a id="support-link" href="https://raj.lvgames.shop/">raj.lvgames.shop</a>
+  </div>
+</dialog>
+<dialog id="dialog" aria-labelledby="title">
+<div class="dialog-head"><h2 id="title"></h2><button id="close" aria-label="Return to lobby" data-i18n-aria="Return to lobby">✕</button></div>
+<p id="instructions"></p>
+<p id="status" role="status"></p>
+<div id="board"></div>
+<div id="controls"></div>
+</dialog>
+<dialog id="feature-modal" aria-label="Club dialog"></dialog>
+<section id="hub-screen" hidden aria-label="Club feature"></section>
+</body>
+</html>
