@@ -2390,14 +2390,11 @@ function openHorseRacingArena() {
   let totBets = [0, 0, 0, 0, 0, 0];
   let starFlags = [false, false, false, false, false, true];
 
-  // Race kinematics state (early breakaway starts at countdown === 4 while final 4..1s bets continue)
-  let breakawayStarted = false;
-  let breakawayStartPerf = 0;
+  // Race kinematics state (0s Bet Stops! + Bell -> 750ms later Ready GO! + Smooth 20f Race)
   let raceStartPerf = 0;
-  const BREAKAWAY_LEAD_MS = 4000;
-  const RACE_AFTER_ZERO_MS = 10200;
-  const TOTAL_RUN_MS = BREAKAWAY_LEAD_MS + RACE_AFTER_ZERO_MS;
-  const COAST_MS = 750;
+  const STOP_BANNER_MS = 750;
+  const TOTAL_RUN_MS = 12400;
+  const COAST_MS = 850;
   let racePlan = [];
   let winnerIdx = 5;
   let cameraWorld = 0;
@@ -2531,8 +2528,8 @@ function openHorseRacingArena() {
     const oddsTxt = el("strong", "hr-lane-odds", `${h.baseOdds}x`);
     const tots = el("span", "hr-lane-tots");
     const myB = el("b", "", "0");
-    const totS = document.createTextNode("/0");
-    tots.append(myB, totS);
+    const totVal = el("span", "", "/0");
+    tots.append(myB, totVal);
     const star = el("span", "hr-fav-star", "★");
     headRow.append(flag, oddsTxt, tots, star);
 
@@ -2544,7 +2541,7 @@ function openHorseRacingArena() {
     bodyRow.append(headImg, chipPit);
     btn.append(headRow, bodyRow, winStamp);
     betGrid.append(btn);
-    return { btn, oddsTxt, tots, myB, star, chipPit, winStamp, chipCount: 0 };
+    return { btn, oddsTxt, tots, myB, totVal, star, chipPit, winStamp, chipCount: 0 };
   });
   betWrap.append(betGrid);
   centerEl.append(trackStage, betWrap);
@@ -2639,15 +2636,18 @@ function openHorseRacingArena() {
     after(() => b.remove(), 2200);
   }
 
-  function syncUiBets() {
+  function syncUiBets(updateWalletBar = true) {
     meBalEl.textContent = `₹ ${fmtMoney(totalRs())}`;
     jpValEl.textContent = `JACKPOT:${jackpotPool.toLocaleString("en-US")}`;
     potAmtTxt.textContent = `₹${cashbackReward}`;
     potPctTxt.textContent = `${cashbackPct.toFixed(1)}%`;
-    renderPoints();
+    if (updateWalletBar) renderPoints();
     laneCards.forEach((lc, i) => {
       lc.btn.classList.toggle("is-mybet", myBets[i] > 0);
-      lc.tots.replaceChildren(el("b", "", fmtMoney(myBets[i])), document.createTextNode(`/${Math.round(totBets[i])}`));
+      const myStr = fmtMoney(myBets[i]);
+      const totStr = `/${Math.round(totBets[i])}`;
+      if (lc.myB.textContent !== myStr) lc.myB.textContent = myStr;
+      if (lc.totVal.textContent !== totStr) lc.totVal.textContent = totStr;
     });
   }
 
@@ -2828,7 +2828,7 @@ function openHorseRacingArena() {
     });
   }
 
-  // 60FPS 16-Frame Sprite-Sheet Canvas Renderer + Smooth Camera-Locked Track
+  // 60FPS 20-Frame Native Sprite-Sheet Canvas Renderer (5x4 grid 1500x800, 0-Hitch Track Pan)
   let lastScrollPx = 0;
   function drawRaceSpriteHorse(ctx, x, y, trackH, laneIdx, horse, framePos, isRunning, nowPerf) {
     const spriteH = Math.max(54, trackH * 0.46);
@@ -2836,8 +2836,8 @@ function openHorseRacingArena() {
     const cellH = 200;
     const standImg = standImgs[laneIdx];
     const runImg = runnerImgs[laneIdx];
-    const cyclePhase = (framePos / 16) * Math.PI * 2;
-    const bounce = isRunning ? Math.sin(cyclePhase) * (spriteH * 0.022) : Math.sin(nowPerf * 0.004 + laneIdx) * (spriteH * 0.008);
+    const cyclePhase = (framePos / 20) * Math.PI * 2;
+    const bounce = isRunning ? Math.sin(cyclePhase) * (spriteH * 0.02) : Math.sin(nowPerf * 0.004 + laneIdx) * (spriteH * 0.007);
 
     // Oval ground contact shadow beneath hooves
     ctx.save();
@@ -2848,10 +2848,10 @@ function openHorseRacingArena() {
     ctx.restore();
 
     let drawn = false;
-    if (isRunning && runImg && (runImg.complete ?? true) && (runImg.naturalWidth || runImg.width) >= cellW * 4 && (runImg.naturalHeight || runImg.height) >= cellH * 4) {
-      const fIdx = Math.abs(Math.floor(framePos)) % 16;
-      const col = fIdx % 4;
-      const row = Math.floor(fIdx / 4);
+    if (isRunning && runImg && (runImg.complete ?? true) && (runImg.naturalWidth || runImg.width) >= cellW * 5 && (runImg.naturalHeight || runImg.height) >= cellH * 4) {
+      const fIdx = Math.abs(Math.floor(framePos)) % 20;
+      const col = fIdx % 5;
+      const row = Math.floor(fIdx / 5);
       const drawW = spriteH * (cellW / cellH);
       ctx.drawImage(runImg, col * cellW, row * cellH, cellW, cellH, x - drawW * 0.52, y - spriteH * 0.54 + bounce, drawW, spriteH);
       drawn = true;
@@ -2879,14 +2879,14 @@ function openHorseRacingArena() {
       ctx.restore();
     }
 
-    if (isRunning && Math.random() < 0.28 && dustParticles.length < 36) {
+    if (isRunning && Math.random() < 0.25 && dustParticles.length < 30) {
       dustParticles.push({
         x: x - spriteH * (0.36 + Math.random() * 0.16),
         y: y + spriteH * 0.36,
         vx: -2.6 - Math.random() * 1.8,
         vy: -0.35 - Math.random() * 0.6,
         r: spriteH * (0.04 + Math.random() * 0.045),
-        alpha: 0.44,
+        alpha: 0.42,
       });
     }
     return x + spriteH * 0.56;
@@ -2907,7 +2907,7 @@ function openHorseRacingArena() {
     ctx.save();
     ctx.scale(dpr, dpr);
 
-    // 1. Update Race Kinematics with Camera-Locked Tracking (horses stay visible all race until crossing Finish Post!)
+    // 1. Update Race Kinematics (starts cleanly on phase === "running" after Bet Stops + Bell!)
     const startWorldX = cw * 0.135;
     const raceSpanPx = cw * 4.4;
     const finishWorldX = startWorldX + raceSpanPx;
@@ -2915,19 +2915,19 @@ function openHorseRacingArena() {
     const maxFinishScroll = finishWorldX - cw * 0.84;
 
     const positions = [0, 0, 0, 0, 0, 0];
-    const isGalloping = phase === "running" || (phase === "betting" && breakawayStarted);
+    const isGalloping = phase === "running";
     let scrollPx = phase === "payout" ? lastScrollPx : 0;
 
     if (isGalloping && racePlan.length === 6) {
-      const originPerf = breakawayStartPerf || raceStartPerf || nowPerf;
+      const originPerf = raceStartPerf || nowPerf;
       const elMs = Math.max(0, nowPerf - originPerf);
       const t = Math.min(1, elMs / TOTAL_RUN_MS);
       const coastT = elMs > TOTAL_RUN_MS ? Math.min(1, (elMs - TOTAL_RUN_MS) / COAST_MS) : 0;
       for (let i = 0; i < 6; i++) {
         const rp = racePlan[i];
-        // Smooth ease-out acceleration from starting line so horses stay on screen cleanly
-        const gateEase = t < 0.12 ? (t * t) / 0.12 : t;
-        const surge = Math.sin(t * Math.PI * rp.waves + rp.phase) * rp.amp * (1 - t) * t * 2.6;
+        // Ultra-smooth C1 cubic acceleration out of the starting gate
+        const gateEase = t < 0.14 ? (t * t * (0.28 - t) / (0.14 * 0.14 * 0.14) * 0.14) : t;
+        const surge = Math.sin(t * Math.PI * rp.waves + rp.phase) * rp.amp * (1 - t) * t * 2.5;
         const kick = t > 0.72 ? ((t - 0.72) / 0.28) * rp.kick : 0;
         let p = gateEase * rp.finalPos + surge + kick * (1 - t * 0.22);
         const blendFinal = t > 0.86 ? (t - 0.86) / 0.14 : 0;
@@ -2940,7 +2940,7 @@ function openHorseRacingArena() {
       scrollPx = Math.min(maxFinishScroll, Math.max(0, leadWorldX - leadTargetScreenX));
       lastScrollPx = scrollPx;
 
-      if (phase === "running" && t >= 1 && !photoFlashed) {
+      if (t >= 1 && !photoFlashed) {
         photoFlashed = true;
         photoFlash.classList.remove("is-flash");
         void photoFlash.offsetWidth;
@@ -2950,7 +2950,7 @@ function openHorseRacingArena() {
           if (phase === "running") showWinnerAndPayout();
         }, COAST_MS);
       }
-    } else if (phase === "betting") {
+    } else if (phase === "betting" || phase === "locked") {
       scrollPx = 0;
       lastScrollPx = 0;
     }
@@ -3014,14 +3014,14 @@ function openHorseRacingArena() {
           : (cw * (0.102 + i * 0.006));
         const hy = ch * (0.315 + i * 0.105);
         const framePos = isGalloping
-          ? ((nowPerf * 0.036 * (0.96 + (positions[i] * 0.08))) + i * 3.1)
+          ? ((nowPerf * 0.044 * (0.96 + (positions[i] * 0.08))) + i * 3.7)
           : 0;
         const noseX = drawRaceSpriteHorse(ctx, hx, hy, ch, i, HR_HORSES[i], framePos, isGalloping, nowPerf);
         if (i === leadIdx) leadNoseX = noseX;
       }
     }
 
-    // 6. Vertical White Lead Tracer Line + Pointed #n Pennant (matches reference recording!)
+    // 6. Vertical White Lead Tracer Line + Pointed #n Pennant
     if (isGalloping && leadNoseX < cw + 35) {
       const tracerX = Math.min(cw - 26, Math.max(20, leadNoseX + 8));
       const leadHorse = HR_HORSES[leadIdx];
@@ -3075,11 +3075,10 @@ function openHorseRacingArena() {
     roundNum++;
     phase = "betting";
     countdown = 14;
-    breakawayStarted = false;
-    breakawayStartPerf = 0;
     racePlan = [];
     photoFlashed = false;
     cameraWorld = 0;
+    lastScrollPx = 0;
     dustParticles.length = 0;
 
     // Generate balanced fresh odds each round
@@ -3115,7 +3114,7 @@ function openHorseRacingArena() {
     onlineCntEl.textContent = String(onlineCount);
     setHrBgm("hr_bgm_lobby", true);
     playHrSfx("horn");
-    syncUiBets();
+    syncUiBets(true);
   }
 
   function prepareRacePlan() {
@@ -3139,33 +3138,30 @@ function openHorseRacingArena() {
     }));
   }
 
-  function startEarlyBreakaway() {
-    if (breakawayStarted) return;
-    breakawayStarted = true;
-    oddsCard.hidden = true;
-    prepareRacePlan();
-    breakawayStartPerf = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
-    playHrSfx("ready_go");
-    setHrBgm("hr_bgm_race", false);
-  }
-
-  function beginRace() {
-    phase = "running";
-    if (!breakawayStarted) startEarlyBreakaway();
+  function stopBetsAndLaunchRace() {
+    if (phase !== "betting") return;
+    phase = "locked";
     rebetBtn.disabled = true;
     clockWrap.hidden = true;
     clockWrap.classList.remove("is-urg");
     oddsCard.hidden = true;
     phaseToast.textContent = tr("Bet Stops!");
     phaseToast.hidden = false;
-    after(() => { phaseToast.hidden = true; }, 850);
-
+    playHrSfx("bell");
+    prepareRacePlan();
     lastBets = [...myBets];
-    raceStartPerf = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
-    // Fallback completion timer in environments without live RAF ticks (e.g. headless DOM tests)
+
     after(() => {
-      if (phase === "running") showWinnerAndPayout();
-    }, RACE_AFTER_ZERO_MS + COAST_MS + 120);
+      if (phase !== "locked") return;
+      phase = "running";
+      phaseToast.hidden = true;
+      playHrSfx("ready_go");
+      setHrBgm("hr_bgm_race", false);
+      raceStartPerf = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+      after(() => {
+        if (phase === "running") showWinnerAndPayout();
+      }, TOTAL_RUN_MS + COAST_MS + 120);
+    }, STOP_BANNER_MS);
   }
 
   function floatPayout(targetEl, amount) {
@@ -3256,12 +3252,12 @@ function openHorseRacingArena() {
       sideBots[botIdx].lane = laneIdx;
       sideBots[botIdx].lanes.add(laneIdx);
       addMiniChip(laneIdx, val, true);
-      if (k < 4 && flyLayer.children.length < 28) {
+      if (k < 4 && flyLayer.children.length < 24) {
         const originEl = k < 2 ? onlineBtn : seatDom[botIdx].avWrap;
         flyChip(originEl, laneCards[laneIdx].chipPit, `hr_assets/hr_chip_${val}.png`);
       }
     }
-    syncUiBets();
+    syncUiBets(false);
   }, 460);
 
   every(() => {
@@ -3269,16 +3265,14 @@ function openHorseRacingArena() {
     countdown -= 1;
     if (countdown <= 0) {
       clockNumEl.textContent = "0";
-      beginRace();
+      stopBetsAndLaunchRace();
       return;
     }
     clockNumEl.textContent = String(countdown);
-    if (countdown === 11 || countdown === 8 || countdown === 5) flyStarTrailToLucky(betWrap);
-    if (countdown === 4) startEarlyBreakaway();
-    const isUrg = countdown <= 4;
+    if (countdown === 10 || countdown === 7 || countdown === 4) flyStarTrailToLucky(betWrap);
+    const isUrg = countdown <= 3;
     clockWrap.classList.toggle("is-urg", isUrg);
-    if (countdown > 4) playHrSfx("tick");
-    else playHrSfx("warn");
+    playHrSfx(isUrg ? "warn" : "tick");
   }, 1000);
 
   hubCleanup = () => {
