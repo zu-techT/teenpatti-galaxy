@@ -1320,3 +1320,116 @@ dialog::backdrop{background:#070315df}
 
 
 
+
+/* Royal Roulette reference layout: proportional 16:9 scene with live controls. */
+.hub-royalroulette:not([hidden]){position:fixed;inset:0;display:grid;place-items:center;background:#05070c;color:#fff;overflow:hidden}
+.hub-royalroulette[hidden]{display:none}
+.rr-shell.rr-reference-mode{position:relative;flex:none;width:min(100vw,177.68dvh);height:min(100dvh,56.28vw);max-width:100%;max-height:100%;aspect-ratio:1672/941;margin:auto;padding:0;display:block;overflow:hidden;container-type:inline-size;background:#070911 url("rr_assets/rr_reference.jpg") center/100% 100% no-repeat;user-select:none}
+.rr-reference-mode .rr-topbar,.rr-reference-mode .rr-body,.rr-reference-mode .rr-footer{position:absolute;inset:0;display:block;width:100%;height:100%;padding:0;margin:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+.rr-reference-mode .rr-topbar{z-index:12}
+.rr-reference-mode .rr-back-btn{display:none}
+.rr-reference-mode .rr-top-left{position:absolute;inset:0 auto auto 0;width:39%;height:12%;display:block}
+.rr-reference-mode .rr-prof-pill{position:absolute;left:.6%;top:13%;width:16.3%;height:75%;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+.rr-reference-mode .rr-prof-av{visibility:hidden}
+.rr-reference-mode .rr-prof-meta{position:absolute;left:37%;top:19%;display:flex;gap:3cqw;line-height:1.05}
+.rr-reference-mode .rr-prof-meta strong{max-width:60cqw;color:#fff;font-size:clamp(10px,1.35cqw,23px);font-weight:900;text-shadow:0 2px 4px #000}
+.rr-reference-mode .rr-vip-tag{position:absolute;left:8%;top:130%;width:92%;height:28%;justify-content:center;color:#ffdf57;font-size:clamp(8px,.92cqw,16px);text-shadow:0 2px 4px #000}
+.rr-reference-mode .rr-bal-pill{position:absolute;left:18.5%;top:20%;width:17.2%;height:60%;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+.rr-reference-mode .rr-bal-coin,.rr-reference-mode .rr-add-btn{visibility:hidden}
+.rr-reference-mode .rr-bal-val{font-size:clamp(11px,1.45cqw,24px);font-weight:950;color:#ffdf65;text-shadow:0 2px 4px #000}
+.rr-reference-mode .rr-logo-wrap{display:none}
+.rr-reference-mode .rr-top-right{position:absolute;left:64.5%;right:.2%;top:0;height:12%;display:flex;align-items:center;justify-content:space-evenly;gap:.5%;padding:0}
+.rr-reference-mode .rr-nav-btn{width:19%;height:100%;opacity:0;cursor:pointer}
+.rr-reference-mode .rr-nav-btn img,.rr-reference-mode .rr-nav-btn span{visibility:hidden}
+.rr-reference-mode .rr-body{z-index:8}
+.rr-reference-mode .rr-players-rail{position:absolute;left:.6%;top:14%;width:8.55%;height:73.7%;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+.rr-reference-mode .rr-online-btn{position:absolute;left:0;top:0;width:100%;height:9.5%;opacity:0}
+.rr-reference-mode .rr-bots-col{position:absolute;left:0;top:10%;width:100%;height:82%;opacity:0}
+.rr-reference-mode .rr-more-players{position:absolute;left:20%;bottom:1%;width:60%;height:5%;opacity:0}
+.rr-reference-mode .rr-wheel-stage{position:absolute;left:9.1%;top:20.2%;width:34.55%;height:64.8%;max-height:none;aspect-ratio:auto;display:block}
+.rr-reference-mode .rr-wheel-canvas,.rr-reference-mode .rr-wheel-bowl,.rr-reference-mode .rr-wheel-stacks{visibility:hidden}
+.rr-reference-mode .rr-wheel-motion{display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:fill;z-index:6;pointer-events:none}
+.rr-reference-mode.rr-is-spinning .rr-wheel-motion{display:block}
+.rr-reference-mode .rr-desk{position:absolute;left:41.8%;top:19%;width:58%;height:65.8%;display:block;min-width:0}
+.rr-reference-mode .rr-status-row{position:absolute;left:2.3%;top:0;width:97.4%;height:14.7%;display:block}
+.rr-reference-mode .rr-timer-banner{position:absolute;left:0;top:0;width:48.8%;height:100%;display:block;padding:0;border:0;border-radius:0;background:transparent}
+.rr-reference-mode .rr-clock-ring{position:absolute;left:0;width:18%;height:100%}
+.rr-reference-mode .rr-clock-ring svg{display:none}
+.rr-reference-mode .rr-clock-txt{position:absolute;inset:19%;display:grid;place-content:center;gap:0;background:radial-gradient(circle,#050a10 54%,rgba(5,10,16,.88) 57%,transparent 75%);border-radius:50%}
+.rr-reference-mode .rr-clock-txt strong{font-size:clamp(16px,2.25cqw,38px);font-weight:950;text-shadow:0 2px 5px #000}
+.rr-reference-mode .rr-clock-txt small{font-size:clamp(7px,.75cqw,13px)}
+.rr-reference-mode .rr-phase-meta{position:absolute;left:24%;top:17%;width:72%;min-width:0;gap:4%;text-align:center}
+.rr-reference-mode .rr-phase-lbl{font-size:clamp(11px,1.5cqw,25px);color:#ffd64a;text-shadow:0 2px 5px #000}
+.rr-reference-mode .rr-prog-track{height:clamp(4px,.55cqw,9px);background:rgba(8,15,17,.85);border:1px solid rgba(250,204,21,.45)}
+.rr-reference-mode .rr-prog-fill{background:linear-gradient(90deg,#22c55e,#84cc16)}
+.rr-reference-mode .rr-results-pill{position:absolute;right:0;top:0;width:48%;height:100%;justify-content:flex-start;gap:.35cqw;padding:0;background:transparent;border:0;border-radius:0;opacity:1}
+.rr-reference-mode .rr-res-title{font-size:clamp(10px,1.1cqw,19px);color:#ffe16b;text-shadow:0 2px 4px #000}
+.rr-reference-mode .rr-res-balls{gap:.18cqw}
+.rr-reference-mode .rr-res-ball{width:clamp(20px,2.65cqw,44px);height:clamp(20px,2.65cqw,44px);font-size:clamp(10px,1.2cqw,20px)}
+.rr-reference-mode .rr-board-panel{position:absolute;left:0;top:18%;width:100%;height:77%;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;display:block}
+.rr-reference-mode .rr-num-grid{position:absolute;left:3.8%;top:6%;width:94%;height:36%;display:grid;grid-template-columns:clamp(24px,4.8cqw,80px) repeat(12,minmax(0,1fr)) clamp(32px,5.6cqw,94px);grid-template-rows:repeat(3,minmax(0,1fr));gap:.08cqw}
+.rr-reference-mode .rr-bet-cell{border:1px solid transparent;border-radius:0;background:transparent;color:transparent;font-size:clamp(12px,2cqw,34px);box-shadow:none}
+.rr-reference-mode .rr-bet-cell.c-red,.rr-reference-mode .rr-bet-cell.c-blk,.rr-reference-mode .rr-bet-cell.c-grn,.rr-reference-mode .rr-bet-cell.is-col,.rr-reference-mode .rr-bet-cell.rr-doz-cell,.rr-reference-mode .rr-bet-cell.rr-out-cell,.rr-reference-mode .rr-bet-cell.rr-qb-btn{background:transparent}
+.rr-reference-mode .rr-bet-cell.is-my{border:2px solid #ffe27a;box-shadow:inset 0 0 12px rgba(255,220,80,.45)}
+.rr-reference-mode .rr-bet-cell.is-win{border:2px solid #fff3a3;box-shadow:0 0 16px #ffe27a,inset 0 0 12px rgba(255,220,80,.6);animation:rrCellWin .45s ease-in-out infinite alternate}
+.rr-reference-mode .rr-doz-grid{position:absolute;left:9.5%;top:41.8%;width:81.5%;height:11.8%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.1cqw}
+.rr-reference-mode .rr-doz-grid>span:first-child,.rr-reference-mode .rr-doz-grid>span:last-child,.rr-reference-mode .rr-out-grid>span:first-child,.rr-reference-mode .rr-out-grid>span:last-child{display:none}
+.rr-reference-mode .rr-doz-cell{grid-column:auto}
+.rr-reference-mode .rr-out-grid{position:absolute;left:9.5%;top:53.5%;width:81.5%;height:12%;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.1cqw}
+.rr-reference-mode .rr-quick-strip{position:absolute;left:.5%;top:68.5%;width:99%;height:20.5%;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.45cqw}
+.rr-reference-mode .rr-cell-chips{visibility:visible}
+.rr-reference-mode .rr-cell-stack img{visibility:visible;width:clamp(16px,2.25cqw,38px);height:clamp(16px,2.25cqw,38px)}
+.rr-reference-mode .rr-cell-amt{font-size:clamp(8px,.85cqw,14px);bottom:-.1cqw;padding:0 .18cqw}
+.rr-reference-mode .rr-footer{z-index:12;bottom:0;top:auto;height:13.5%;display:block}
+.rr-reference-mode .rr-total-bet{position:absolute;left:1.2%;top:18%;width:15.5%;height:68%;min-width:0;padding:0;border:0;border-radius:0;background:transparent}
+.rr-reference-mode .rr-total-bet img{visibility:hidden}
+.rr-reference-mode .rr-total-bet-meta{position:absolute;left:38%;top:12%;width:62%;height:78%;justify-content:center;gap:.12cqw}
+.rr-reference-mode .rr-total-bet-meta small{font-size:clamp(10px,1.2cqw,20px);color:#fff;text-shadow:0 2px 4px #000}
+.rr-reference-mode .rr-total-bet-meta strong{font-size:clamp(14px,1.7cqw,28px);color:#ffe044;text-shadow:0 2px 4px #000}
+.rr-reference-mode .rr-chips-bar{position:absolute;left:24.5%;top:12%;width:38%;height:76%;display:flex;align-items:center;justify-content:space-evenly;gap:.25cqw}
+.rr-reference-mode .rr-chip-btn{position:relative;width:13%;height:100%;padding:0;opacity:0;transform:none;filter:none}
+.rr-reference-mode .rr-chip-btn img{visibility:hidden}
+.rr-reference-mode .rr-chip-btn.is-selected{opacity:1;filter:none;transform:none}
+.rr-reference-mode .rr-chip-btn.is-selected::after{content:"";position:absolute;inset:0;background:url("rr_assets/rr_chip_pulse.gif") center/contain no-repeat;pointer-events:none;opacity:.85}
+.rr-reference-mode .rr-actions-bar{position:absolute;left:66.5%;top:12%;width:14%;height:76%;display:flex;justify-content:space-evenly;gap:0}
+.rr-reference-mode .rr-act-btn{width:30%;height:100%;opacity:0}
+.rr-reference-mode .rr-act-btn img{visibility:hidden}
+.rr-reference-mode .rr-spin-btn{position:absolute;left:82.5%;top:1%;width:16.5%;height:98%;min-width:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;color:transparent;opacity:1}
+.rr-reference-mode .rr-spin-btn strong,.rr-reference-mode .rr-spin-btn small{visibility:hidden}
+.rr-reference-mode .rr-spin-btn:active::before{content:"";position:absolute;inset:0;background:url("rr_assets/rr_spin_press.gif") center/contain no-repeat;pointer-events:none}
+.rr-reference-mode .rr-spin-btn:disabled{opacity:1}
+.rr-reference-mode .rr-fx-canvas{z-index:28}
+.rr-reference-mode .rr-fly-layer{z-index:36}
+.rr-reference-mode .rr-overlay{z-index:40}
+.rr-reference-mode .rr-res-banner{z-index:38}
+.rr-reference-mode .rr-quick-strip .rr-qb-ico,.rr-reference-mode .rr-quick-strip .rr-qb-lbl,.rr-reference-mode .rr-quick-strip .rr-qb-sub,.rr-reference-mode .rr-quick-strip>button>img{visibility:hidden}
+.rr-reference-mode .rr-out-grid .rr-diamond{visibility:hidden}
+.rr-reference-mode .rr-prof-meta strong,.rr-reference-mode .rr-phase-lbl{background:rgba(5,8,14,.58);border-radius:.18cqw;padding:0 .14cqw}
+@media (max-width:720px){
+  .rr-reference-mode .rr-prof-meta strong{font-size:clamp(9px,1.4cqw,13px)}
+  .rr-reference-mode .rr-bal-val{font-size:clamp(10px,1.4cqw,13px)}
+  .rr-reference-mode .rr-phase-lbl{font-size:clamp(9px,1.35cqw,12px)}
+  .rr-reference-mode .rr-res-title{font-size:clamp(8px,1.1cqw,10px)}
+  .rr-reference-mode .rr-chip-btn.is-selected::after{opacity:.75}
+}
+
+/* Ball track and landing feedback for player and crowd bets. */
+.rr-reference-mode .rr-live-ball{position:absolute;z-index:9;display:none;width:clamp(6px,.9cqw,16px);aspect-ratio:1;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 30% 26%,#fff 0 18%,#f8fafc 42%,#cbd5e1 76%,#64748b 100%);border:1px solid rgba(255,255,255,.88);box-shadow:0 1px 2px rgba(0,0,0,.85),0 0 9px 3px rgba(255,255,255,.65);will-change:left,top,transform}
+.rr-reference-mode.rr-is-spinning .rr-live-ball{display:block;animation:rrBallGlow .55s ease-in-out infinite alternate}
+.rr-reference-mode .rr-bet-cell.rr-bet-land{z-index:5;animation:rrBetLand .42s cubic-bezier(.18,.85,.3,1)}
+.rr-reference-mode .rr-cell-stack.rr-chip-drop{transform-origin:center;animation:rrChipDrop .42s cubic-bezier(.16,.84,.35,1) both}
+@keyframes rrBallGlow{from{filter:drop-shadow(0 0 1px #fff);box-shadow:0 1px 2px rgba(0,0,0,.8),0 0 6px 2px rgba(255,255,255,.45)}to{filter:drop-shadow(0 0 5px #fff);box-shadow:0 1px 2px rgba(0,0,0,.8),0 0 13px 5px rgba(255,255,255,.9)}}
+@keyframes rrBetLand{0%{filter:brightness(1)}35%{filter:brightness(1.8);box-shadow:inset 0 0 0 2px #fff4a6,0 0 15px rgba(255,215,80,.95)}100%{filter:brightness(1)}}
+@keyframes rrChipDrop{0%{transform:translateY(-24px) scale(.42) rotate(-18deg);opacity:.15}58%{transform:translateY(3px) scale(1.18) rotate(4deg);opacity:1}78%{transform:translateY(-2px) scale(.95);opacity:1}100%{transform:translateY(0) scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.rr-reference-mode .rr-live-ball,.rr-reference-mode .rr-bet-cell.rr-bet-land,.rr-reference-mode .rr-cell-stack.rr-chip-drop{animation:none!important}}
+
+/* Payout chips land at the player avatar, then pulse the credited balance. */
+.rr-reference-mode .rr-fly-chip.rr-fly-win{width:clamp(22px,3.4cqw,34px);height:clamp(22px,3.4cqw,34px);z-index:60;filter:drop-shadow(0 2px 3px rgba(0,0,0,.9)) drop-shadow(0 0 9px rgba(255,211,75,.95))}
+.rr-reference-mode .rr-prof-pill{overflow:visible}
+.rr-reference-mode .rr-prof-pill.rr-player-win::after{content:"";position:absolute;left:-1%;top:0;width:34%;height:100%;border:2px solid #fff0a3;border-radius:50%;box-shadow:0 0 10px 4px rgba(255,207,67,.86),inset 0 0 10px rgba(255,231,135,.5);pointer-events:none;animation:rrPlayerWinPulse 1.25s ease-out both}
+.rr-reference-mode .rr-bal-pill.rr-wallet-win .rr-bal-val{animation:rrWalletWinPulse .72s ease-in-out 2}
+@keyframes rrPlayerWinPulse{0%{transform:scale(.55);opacity:0}22%{transform:scale(1.12);opacity:1}75%{transform:scale(1);opacity:.95}100%{transform:scale(1.18);opacity:0}}
+@keyframes rrWalletWinPulse{0%,100%{filter:none;text-shadow:0 2px 4px #000}50%{filter:brightness(1.55);text-shadow:0 0 8px #fff1a6,0 0 20px #f59e0b}}
+@media (prefers-reduced-motion:reduce){.rr-reference-mode .rr-prof-pill.rr-player-win::after,.rr-reference-mode .rr-bal-pill.rr-wallet-win .rr-bal-val{animation:none!important}}
+
+.rr-reference-mode .rr-fly-layer{z-index:39}
