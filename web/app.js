@@ -2563,12 +2563,31 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
 
   let alive = true;
   const timers = [];
+  let turnInterval = null;
   const after = (fn, ms) => {
     const id = setTimeout(() => { if (alive) fn(); }, ms);
     timers.push(id);
     return id;
   };
-  const clearAllTimers = () => { while (timers.length) clearTimeout(timers.pop()); };
+  const stopTurnTimer = () => {
+    if (turnInterval) {
+      clearInterval(turnInterval);
+      turnInterval = null;
+    }
+    if (typeof seatTimerEls !== "undefined") {
+      seatTimerEls.forEach(t => {
+        if (!t) return;
+        t.sec.hidden = true;
+        t.ring.style.setProperty("--tp-p", "100");
+        t.ring.classList.remove("is-warn", "is-danger");
+        t.sec.classList.remove("is-warn", "is-danger");
+      });
+    }
+  };
+  const clearAllTimers = () => {
+    stopTurnTimer();
+    while (timers.length) clearTimeout(timers.pop());
+  };
   hubCleanup = () => { alive = false; clearAllTimers(); };
 
   let practiceCash = 100;
@@ -2739,30 +2758,50 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
     const chipSrc = seatIdx === 2
       ? (meEls.chipTag && !meEls.chipTag.hidden ? meEls.chipTag : meEls.plate)
       : (seatEls[seatIdx]?.betPill && !seatEls[seatIdx].betPill.hidden ? seatEls[seatIdx].betPill : seatEls[seatIdx]?.box);
+    if (!toSeat && chipSrc && chipSrc.classList?.contains("tp-bet-chip")) {
+      chipSrc.classList.remove("is-pop");
+      void chipSrc.offsetWidth;
+      chipSrc.classList.add("is-pop");
+      after(() => chipSrc.classList.remove("is-pop"), 220);
+    }
     const seatPt = boxCenterRel(chipSrc, felt, o.x / 100, o.y / 100);
     const sx0 = toSeat ? potPt.x : seatPt.x;
     const sy0 = toSeat ? potPt.y : seatPt.y;
     const ex0 = toSeat ? seatPt.x : potPt.x;
     const ey0 = toSeat ? seatPt.y : potPt.y;
-    const count = toSeat ? 6 : (countOverride || 2);
-    const steps = 10;
+    if (!toSeat) {
+      const burst = el("div", "tp-chip-burst");
+      felt.append(burst);
+      const bAnim = burst.animate(
+        [
+          { transform: `translate3d(${sx0.toFixed(1)}px,${sy0.toFixed(1)}px,0) scale(.45)`, opacity: 0.9 },
+          { transform: `translate3d(${sx0.toFixed(1)}px,${sy0.toFixed(1)}px,0) scale(1.65)`, opacity: 0 }
+        ],
+        { duration: 300, delay: delayMs, easing: "ease-out", fill: "backwards" }
+      );
+      bAnim.onfinish = () => burst.remove();
+    }
+    const count = toSeat ? 8 : (countOverride || 3);
+    const steps = 12;
+    const arcOffsets = [0, 14, -10];
     for (let k = 0; k < count; k++) {
       const coinOnly = toSeat || k > 0;
       const anchor = el("div", "tp-fly-anchor");
       const wrap = el("div", coinOnly ? "tp-fly-chip-wrap is-coin-only" : "tp-fly-chip-wrap");
       const coinImg = imgNode("tp_assets/coin_gold.png", "₹", "tp-fly-coin");
-      coinImg.width = 24;
-      coinImg.height = 24;
+      coinImg.width = 26;
+      coinImg.height = 26;
       wrap.append(coinImg);
       if (!coinOnly && amt > 0) wrap.append(el("span", "tp-fly-amt", `₹${fmtRs(amt)}`));
       anchor.append(wrap);
       felt.append(anchor);
-      const sx = sx0 + (toSeat ? (k - 2.5) * 4 : (k === 1 ? -4 : 0));
-      const sy = sy0;
-      const ex = ex0 + (toSeat ? (k - 2.5) * 6 : 0);
+      const sx = sx0 + (toSeat ? (k - 3.5) * 4 : (k - 1) * 4);
+      const sy = sy0 + (toSeat ? 0 : (k % 2) * 3);
+      const ex = ex0 + (toSeat ? (k - 3.5) * 5 : 0);
       const ey = ey0;
-      const lift = Math.max(26, Math.hypot(ex - sx, ey - sy) * 0.22) + (k % 2) * 8;
-      const cx = (sx + ex) * 0.5;
+      const baseLift = Math.max(28, Math.hypot(ex - sx, ey - sy) * 0.24);
+      const lift = baseLift + (toSeat ? (k % 3) * 12 : arcOffsets[k % 3]);
+      const cx = (sx + ex) * 0.5 + (toSeat ? (k - 3.5) * 6 : (k - 1) * 9);
       const cy = Math.min(sy, ey) - lift;
       const frames = [];
       for (let i = 0; i <= steps; i++) {
@@ -2771,16 +2810,18 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
         const omp = 1 - p;
         const bx = omp * omp * sx + 2 * omp * p * cx + p * p * ex;
         const by = omp * omp * sy + 2 * omp * p * cy + p * p * ey;
-        const sc = t < 0.15 ? 0.78 + (t / 0.15) * 0.36 : (t < 0.55 ? 1.14 - (t - 0.15) * 0.1 : 1.1 - (t - 0.55) * 0.65);
-        const op = t < 0.08 ? 0.45 + (t / 0.08) * 0.55 : (t > 0.86 ? Math.max(0, (1 - t) / 0.14) : 1);
+        const pulse = Math.sin(t * Math.PI * 2) * 0.08;
+        const baseScale = t < 0.14 ? 0.72 + (t / 0.14) * 0.44 : (t < 0.65 ? 1.16 : 1.16 - (t - 0.65) * 0.85);
+        const sc = Math.max(0.65, baseScale + (coinOnly ? pulse : 0));
+        const op = t < 0.07 ? 0.45 + (t / 0.07) * 0.55 : (t > 0.87 ? Math.max(0, (1 - t) / 0.13) : 1);
         frames.push({
           transform: `translate3d(${bx.toFixed(1)}px,${by.toFixed(1)}px,0) scale(${sc.toFixed(3)})`,
           opacity: op
         });
       }
       const anim = anchor.animate(frames, {
-        duration: toSeat ? 720 : 680,
-        delay: delayMs + (toSeat ? k * 55 : k * 65),
+        duration: toSeat ? 820 : 740,
+        delay: delayMs + (toSeat ? k * 48 : k * 60),
         easing: "linear",
         fill: "backwards"
       });
@@ -2788,7 +2829,7 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
     }
     return true;
   }
-  function tossBetChip(seatIdx, amt, delayMs = 0, trailCount = 2) {
+  function tossBetChip(seatIdx, amt, delayMs = 0, trailCount = 3) {
     const seq = handEpoch;
     const launched = flyTpChip(seatIdx, amt, false, delayMs, trailCount);
     if (!launched) {
@@ -2802,20 +2843,32 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
       potText.textContent = `₹ ${fmtRs(shownPot)}`;
       potPill.classList.remove("is-bump");
       potPill.classList.add("is-bump");
-      after(() => potPill.classList.remove("is-bump"), 240);
-    }, delayMs + 560);
+      const ripple = el("div", "tp-pot-ripple");
+      potPill.append(ripple);
+      after(() => ripple.remove(), 430);
+      after(() => potPill.classList.remove("is-bump"), 250);
+    }, delayMs + 590);
   }
 
   const seatEls = [];
+  const seatTimerEls = [];
   const meEls = {};
   const seatPosClasses = ["tp-seat-tl", "tp-seat-bl", "tp-seat-me", "tp-seat-br", "tp-seat-tr"];
   const myCardEls = [];
+  const attachTurnRing = avRing => {
+    const ring = el("div", "tp-turn-ring");
+    const sec = el("span", "tp-turn-sec");
+    sec.hidden = true;
+    avRing.append(ring, sec);
+    return { ring, sec };
+  };
   const seeBtn = button(tr("See"), () => {
     if (!activeHand || userSeen || mode === "Pot Blind" || seats[2].packed) return;
     userSeen = true;
     seats[2].seen = true;
     seeBtn.hidden = true;
     revealMyCards();
+    refreshTableUi();
     updateControls();
   });
   seeBtn.className = "tp-see-btn";
@@ -2851,6 +2904,7 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
       const winnerBanner = imgNode("tp_assets/winner_banner.png", tr("WINNER"), "tp-winner-banner");
       winnerBanner.hidden = true;
       avRing.append(dTag, winnerBanner);
+      seatTimerEls[i] = attachTurnRing(avRing);
 
       const info = el("div", "tp-me-info");
       const cashRow = el("div", "tp-me-cash-row");
@@ -2884,6 +2938,7 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
       const winnerBanner = imgNode("tp_assets/winner_banner.png", tr("WINNER"), "tp-winner-banner");
       winnerBanner.hidden = true;
       avRing.append(avImg, avPacked, dTag, winnerBanner);
+      seatTimerEls[i] = attachTurnRing(avRing);
       const nameEl = el("div", "tp-opp-name");
       avCol.append(avRing, nameEl);
 
@@ -3172,6 +3227,7 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
       const isWin = winnerSeatIdx === i;
       if (s.isMe) {
         meEls.box.classList.toggle("is-turn", activeTurn);
+        meEls.box.classList.toggle("is-seen", Boolean(s.seen));
         meEls.box.classList.toggle("is-packed", s.packed);
         meEls.box.classList.toggle("is-winner", isWin);
         meEls.dTag.hidden = dealerIdx !== 2;
@@ -3179,7 +3235,7 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
         setChipPill(meEls.chipTag, s.betShown);
         if (s.packed) {
           meEls.rankPill.classList.add("is-packed");
-          meEls.rankPill.textContent = tr("Packed");
+          meEls.rankPill.textContent = s.timedOut ? tr("Time Out") : tr("Packed");
           meEls.rankPill.hidden = false;
         }
       } else {
@@ -3193,7 +3249,7 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
         if (s.packed) {
           ui.statusPill.hidden = false;
           ui.statusPill.className = "tp-opp-status is-pack";
-          ui.statusPill.textContent = tr("Packed");
+          ui.statusPill.textContent = s.timedOut ? tr("Time Out") : tr("Packed");
         } else if (s.seen) {
           ui.statusPill.hidden = false;
           ui.statusPill.className = "tp-opp-status is-seen";
@@ -3256,7 +3312,65 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
     seeBtn.hidden = !activeHand || userSeen || seats[2].packed || mode === "Pot Blind";
   }
 
+  const TURN_TIMEOUT_MS = 15000;
+  function startTurnTimer(idx, ms = TURN_TIMEOUT_MS) {
+    stopTurnTimer();
+    if (!activeHand || seats[idx]?.packed) return;
+    const tUi = seatTimerEls[idx];
+    if (!tUi) return;
+    const seq = handEpoch;
+    const startedAt = Date.now();
+    let lastBeepSec = 4;
+    const syncRing = () => {
+      if (!alive || !activeHand || seq !== handEpoch || turnIdx !== idx) {
+        stopTurnTimer();
+        return;
+      }
+      const remMs = Math.max(0, ms - (Date.now() - startedAt));
+      const pct = (remMs / ms) * 100;
+      const secs = Math.max(0, Math.ceil(remMs / 1000));
+      const warn = pct <= 40 && pct > 22;
+      const danger = pct <= 22;
+      tUi.ring.style.setProperty("--tp-p", pct.toFixed(1));
+      tUi.ring.classList.toggle("is-warn", warn);
+      tUi.ring.classList.toggle("is-danger", danger);
+      tUi.sec.classList.toggle("is-warn", warn);
+      tUi.sec.classList.toggle("is-danger", danger);
+      tUi.sec.textContent = String(secs);
+      tUi.sec.hidden = false;
+      if (idx === 2 && secs >= 1 && secs <= 3 && secs < lastBeepSec) {
+        lastBeepSec = secs;
+        playTone(620, soundVolume * 0.45, 0.06);
+      }
+      if (remMs <= 0) {
+        stopTurnTimer();
+        seats[idx].packed = true;
+        seats[idx].timedOut = true;
+        if (idx === 2) {
+          seeBtn.hidden = true;
+          updateControls();
+        } else if (seatEls[idx]) {
+          seatEls[idx].actionTxt.textContent = tr("Time Out");
+          seatEls[idx].actionTxt.hidden = false;
+        }
+        advanceTurn();
+      }
+    };
+    syncRing();
+    turnInterval = setInterval(syncRing, 100);
+  }
+
+  function scheduleCurrentTurn() {
+    if (!activeHand || seats[turnIdx]?.packed) return;
+    startTurnTimer(turnIdx, TURN_TIMEOUT_MS);
+    if (turnIdx !== 2) {
+      const thinkMs = 980 + Math.floor(Math.random() * 680);
+      after(() => runOppTurn(turnIdx), thinkMs);
+    }
+  }
+
   function advanceTurn() {
+    stopTurnTimer();
     refreshTableUi();
     updateControls();
     const aliveList = activeSeats();
@@ -3271,13 +3385,12 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
     turnIdx = nextActiveIndex(turnIdx);
     refreshTableUi();
     updateControls();
-    if (turnIdx !== 2) {
-      after(() => runOppTurn(turnIdx), 960 + Math.floor(Math.random() * 480));
-    }
+    scheduleCurrentTurn();
   }
 
   function runOppTurn(idx) {
     if (!activeHand || turnIdx !== idx) return;
+    stopTurnTimer();
     const s = seats[idx];
     const hand = evalTpHand(s.cards);
     const ui = seatEls[idx];
@@ -3299,6 +3412,7 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
     const packChance = hand.cat <= 1 ? (pot > boot * 7 ? 0.42 : 0.18) : 0.05;
     if (rem > 2 && Math.random() < packChance) {
       s.packed = true;
+      s.timedOut = false;
       ui.actionTxt.hidden = true;
       advanceTurn();
       return;
@@ -3394,8 +3508,10 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
 
   function playerAction(type, mult = 1) {
     if (!activeHand || turnIdx !== 2 || seats[2].packed) return;
+    stopTurnTimer();
     if (type === "pack") {
       seats[2].packed = true;
+      seats[2].timedOut = false;
       seeBtn.hidden = true;
       advanceTurn();
       return;
@@ -3411,6 +3527,7 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
     myRoundSpent = Math.round((myRoundSpent + cost) * 100) / 100;
     pot = Math.round((pot + cost) * 100) / 100;
     seats[2].betShown = cost;
+    seats[2].timedOut = false;
     if (mult === 2) roundUnit = Math.min(boot * 8, Math.round(roundUnit * 2 * 100) / 100);
     tossBetChip(2, cost);
     playCoinDrop();
@@ -3429,8 +3546,10 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
       showComparisonOverlay(seats[2], target, userWins, tr("Side Show"), () => {
         if (userWins) {
           target.packed = true;
+          target.timedOut = false;
         } else {
           seats[2].packed = true;
+          seats[2].timedOut = false;
           seeBtn.hidden = true;
         }
         activeHand = true;
@@ -3448,6 +3567,7 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
 
   function finishHand(forcedWinnerIdx, isShowdown) {
     activeHand = false;
+    stopTurnTimer();
     seeBtn.hidden = true;
     updateControls();
 
@@ -3498,7 +3618,7 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
   function startHand() {
     clearAllTimers();
     handEpoch++;
-    felt.querySelectorAll(".tp-fly-anchor, .tp-fly-chip-wrap").forEach(el => el.remove());
+    felt.querySelectorAll(".tp-fly-anchor, .tp-fly-chip-wrap, .tp-chip-burst, .tp-pot-ripple").forEach(el => el.remove());
     vsOverlay.hidden = true;
     rewardOverlay.hidden = true;
     bannerNote.hidden = true;
@@ -3522,6 +3642,7 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
       s.cards = deck.slice(i * 3, i * 3 + 3);
       s.seen = false;
       s.packed = false;
+      s.timedOut = false;
       s.betShown = boot;
       pot = Math.round((pot + boot) * 100) / 100;
       if (s.isMe) {
@@ -3540,16 +3661,20 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
     meEls.rankPill.classList.remove("is-packed");
     seeBtn.hidden = mode === "Pot Blind";
     turnIdx = nextActiveIndex(dealerIdx);
+    const firstSeq = handEpoch;
+    const firstTurn = turnIdx;
     playCoinDrop();
     refreshTableUi();
     for (let step = 0; step < 5; step++) {
-      tossBetChip((dealerIdx + 1 + step) % 5, boot, step * 70, 1);
+      tossBetChip((dealerIdx + 1 + step) % 5, boot, step * 70, 2);
     }
     animateDeal();
     updateControls();
-    if (turnIdx !== 2) {
-      after(() => runOppTurn(turnIdx), 1800);
-    }
+    after(() => {
+      if (activeHand && firstSeq === handEpoch && turnIdx === firstTurn && !turnInterval) {
+        scheduleCurrentTurn();
+      }
+    }, 1250);
   }
 
   initSeats(false);
