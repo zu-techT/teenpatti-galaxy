@@ -37,7 +37,6 @@ const extraGames = [
   ["Bingo Bash", "🎱", "Numbers", "#6d28d9", order, ["10","20","30","40","50","60","70","80","90"], 31],
   ["Tower Rush", "🏰", "Puzzle", "#a16207", slide, "🏰", 32],
   ["Penalty Kick", "⚽", "Sports", "#0d9488", timing, 11, 33],
-  ["Horse Derby", "🐎", "Racing", "#ca8a04", timing, 13, 34],
   ["Viking Gold", "🪓", "Adventure", "#1d4ed8", memory, ["🪓","🛡","⚔","👑","🪙","🔥"], 35],
   ["Keno Blast", "🟣", "Lottery", "#7e22ce", order, ["7","14","21","28","35","42","49","56"], 36],
   ["Coin Flip", "🪙", "Luck", "#c2410c", timing, 10, 37],
@@ -56,7 +55,8 @@ const extraGames = [
 const themes = [...baseGames, ...extraGames];
 const [featured] = themes;
 const dragonTiger = ["Dragon Tiger", "🐉 🐅", "Cards", "#25768a", rankDuel, null, 0];
-themes.splice(1, 0, dragonTiger);
+const horseRacing = ["Horse Racing", "🐎", "Racing", "#ca8a04", timing, 13, 34];
+themes.splice(1, 0, dragonTiger, horseRacing);
 const challengeCount = themes.length;
 const get = selector => document.querySelector(selector);
 const tiles = get("#tiles");
@@ -203,6 +203,8 @@ function renderPoints() {
   if (arenaBalance) arenaBalance.textContent = balance;
   const tpLobbyBal = get("#tp-lobby-bal");
   if (tpLobbyBal) tpLobbyBal.textContent = `₹ ${formatTpAmount(totalRs())}`;
+  const hrBal = get("#hr-wallet-bal");
+  if (hrBal) hrBal.textContent = `₹ ${formatTpAmount(totalRs())}`;
 }
 
 function vaultBalance() {
@@ -330,6 +332,10 @@ function openGame(theme) {
   }
   if (theme === dragonTiger) {
     openDragonTigerArena();
+    return;
+  }
+  if (theme === horseRacing || theme?.[0] === "Horse Racing" || theme?.[0] === "Horse Derby") {
+    openHorseRacingArena();
     return;
   }
   inGameMusic = true;
@@ -2297,6 +2303,1000 @@ function openJackpot3Patti() {
   startJpRound();
 }
 
+function openHorseRacingArena() {
+  stopCountdown();
+  hubCleanup();
+  if (drawer.open) drawer.close();
+  if (featureModal.open) featureModal.close();
+  if (dialog.open) { reset(); dialog.close(); }
+  hubBackHandler = null;
+  hubScreen.className = "hub-horseracing";
+  inGameMusic = true;
+
+  const HR_HORSES = [
+    { num: 1, name: "Black Storm", coat: "#1f2228", shade: "#0f1115", mane: "#08090b", silk: "#22c55e", silkDark: "#15803d", baseOdds: 6.8, cls: "hr-c1", head: "hr_assets/hr_head_1.png" },
+    { num: 2, name: "Golden Bolt", coat: "#6e3828", shade: "#472116", mane: "#210e09", silk: "#eab308", silkDark: "#a16207", baseOdds: 8.5, cls: "hr-c2", head: "hr_assets/hr_head_2.png" },
+    { num: 3, name: "Royal Comet", coat: "#cfc9d4", shade: "#938b9c", mane: "#554e5d", silk: "#a855f7", silkDark: "#6b21a8", baseOdds: 5.6, cls: "hr-c3", head: "hr_assets/hr_head_3.png" },
+    { num: 4, name: "Amber Blaze", coat: "#4e2f23", shade: "#2f1b13", mane: "#180c08", silk: "#f97316", silkDark: "#c2410c", baseOdds: 5.7, cls: "hr-c4", head: "hr_assets/hr_head_4.png" },
+    { num: 5, name: "Sky Arrow", coat: "#8e593a", shade: "#5c3621", mane: "#2c170c", silk: "#38bdf8", silkDark: "#0284c7", baseOdds: 10.9, cls: "hr-c5", head: "hr_assets/hr_head_5.png" },
+    { num: 6, name: "Crimson King", coat: "#7b3420", shade: "#4e1e11", mane: "#2a0e07", silk: "#ef4444", silkDark: "#991b1b", baseOdds: 2.9, cls: "hr-c6", head: "hr_assets/hr_head_6.png" },
+  ];
+  const HR_CHIPS = [10, 50, 100, 1000, 5000, 10000];
+  const storageKey = recordsKey() + "-horseracing-v1";
+  let hrHistory = [6, 3, 6, 1, 4, 3, 6, 1, 6, 6, 4];
+  let jackpotPool = 5000000;
+  let cashbackPct = 0.0;
+  let cashbackReward = 5;
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey));
+    if (Array.isArray(saved?.history) && saved.history.length) {
+      hrHistory = saved.history.filter(n => n >= 1 && n <= 6).slice(-24);
+    }
+    if (Number.isFinite(saved?.jackpot) && saved.jackpot >= 5000000) jackpotPool = saved.jackpot;
+    if (Number.isFinite(saved?.cashbackPct)) cashbackPct = Math.max(0, Math.min(100, saved.cashbackPct));
+  } catch {}
+  function saveHrState() {
+    try { localStorage.setItem(storageKey, JSON.stringify({ history: hrHistory.slice(-24), jackpot: jackpotPool, cashbackPct })); } catch {}
+  }
+
+  let alive = true;
+  let rafId = 0;
+  const timers = [];
+  const intervals = [];
+  const after = (fn, ms) => { const id = setTimeout(() => { if (alive) fn(); }, ms); timers.push(id); return id; };
+  const every = (fn, ms) => { const id = setInterval(() => { if (alive) fn(); }, ms); intervals.push(id); return id; };
+
+  const sideBots = [
+    { side: "L", role: "winner", name: "player_arz7F", av: "hr_assets/hr_av_1.png", bal: 483326, lane: -1 },
+    { side: "L", role: "", name: "Alap Shikh", av: "hr_assets/hr_av_2.png", bal: 34242, lane: -1 },
+    { side: "L", role: "", name: "player_xZUnB", av: "hr_assets/hr_av_3.png", bal: 45411, lane: -1 },
+    { side: "R", role: "lucky", name: "player_frmCC", av: "hr_assets/hr_av_4.png", bal: 2770, lane: -1 },
+    { side: "R", role: "", name: "Malli Nalwade", av: "hr_assets/hr_av_5.png", bal: 52674, lane: -1 },
+    { side: "R", role: "", name: "Jk Ya Baba", av: "hr_assets/hr_av_6.png", bal: 27338, lane: -1 },
+  ];
+
+  const trackLoopImg = typeof Image === "function" ? new Image() : null;
+  let trackLoopReady = false;
+  if (trackLoopImg) {
+    trackLoopImg.onload = () => { trackLoopReady = true; };
+    trackLoopImg.src = "hr_assets/hr_track_loop.png";
+    [
+      "hr_assets/hr_clock_badge.png", "hr_assets/hr_coin_stack.png", "hr_assets/hr_rupee_coin.png",
+      "hr_assets/hr_fly_chip.png", ...HR_HORSES.map(h => h.head), ...HR_CHIPS.map(v => `hr_assets/hr_chip_${v}.png`)
+    ].forEach(s => { const i = new Image(); i.src = s; });
+  }
+
+  let selectedChip = 10;
+  let phase = "betting"; // betting | running | payout
+  let roundNum = 0;
+  let countdown = 10;
+  let onlineCount = 819;
+  let odds = HR_HORSES.map(h => h.baseOdds);
+  let myBets = [0, 0, 0, 0, 0, 0];
+  let lastBets = [0, 0, 0, 0, 0, 0];
+  let totBets = [0, 0, 0, 0, 0, 0];
+  let starFlags = [false, false, false, false, false, true];
+
+  // Race kinematics state
+  let raceStartPerf = 0;
+  const RACE_MS = 11400;
+  const COAST_MS = 700;
+  let racePlan = [];
+  let winnerIdx = 5;
+  let cameraWorld = 0;
+  let finishShownAt = 0;
+  let photoFlashed = false;
+  const dustParticles = [];
+
+  const imgEl = (src, alt = "", cls = "") => {
+    const im = document.createElement("img");
+    im.src = src;
+    im.alt = alt;
+    if (cls) im.className = cls;
+    return im;
+  };
+  const fmtMoney = n => {
+    const r = Math.round(Number(n) * 100) / 100;
+    return r >= 1000 ? Math.round(r).toLocaleString("en-IN") : r.toLocaleString("en-IN", { maximumFractionDigits: 2 });
+  };
+
+  // DOM Shell
+  const shell = el("div", "hr-shell");
+  const flyLayer = el("div", "hr-fly-layer");
+  const toastEl = el("div", "hr-toast");
+  toastEl.hidden = true;
+  let toastTid = 0;
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.hidden = false;
+    clearTimeout(toastTid);
+    toastTid = after(() => { toastEl.hidden = true; }, 2200);
+  }
+
+  // Top Header
+  const topBar = el("header", "hr-top");
+  const topLeft = el("div", "hr-top-left");
+  const backBtn = button("", () => closeHubScreen());
+  backBtn.className = "hr-glass-btn";
+  backBtn.setAttribute("aria-label", tr("Return to lobby"));
+  backBtn.append(imgEl("hr_assets/hr_btn_back.png", tr("Back")));
+
+  const potBtn = button("", openJackpotModal);
+  potBtn.className = "hr-pot-btn";
+  potBtn.setAttribute("aria-label", tr("Jackpot"));
+  const potAmtTxt = el("span", "hr-pot-amt", `₹${cashbackReward}`);
+  const potPctTxt = el("span", "hr-pot-pct", `${cashbackPct.toFixed(1)}%`);
+  potBtn.append(imgEl("hr_assets/hr_coin_stack.png", "₹"), potAmtTxt, potPctTxt);
+  topLeft.append(backBtn, potBtn);
+
+  const topCenter = el("div", "hr-top-center");
+  const jpPill = button("", openJackpotModal);
+  jpPill.className = "hr-jp-pill";
+  const jpValEl = el("span", "hr-jp-lbl", `JACKPOT:${jackpotPool.toLocaleString("en-US")}`);
+  jpPill.append(jpValEl, el("span", "hr-jp-info", "!"));
+
+  const histPill = button("", openTrendModal);
+  histPill.className = "hr-hist-pill";
+  histPill.setAttribute("aria-label", tr("Race Trend"));
+  topCenter.append(el("span", "hr-top-crest", "🐎"), jpPill, histPill, el("span", "hr-top-crest", "🐎"));
+
+  const addCashBtn = button(tr("ADD CASH"), () => openAddCashScreen(500, openHorseRacingArena));
+  addCashBtn.className = "hr-add-btn";
+  addCashBtn.append(imgEl("hr_assets/hr_rupee_coin.png", "₹"));
+  topBar.append(topLeft, topCenter, addCashBtn);
+
+  function renderTopHist() {
+    const items = hrHistory.slice(-11);
+    histPill.replaceChildren(...items.map((n, idx) => {
+      const cls = `hr-hist-ball hr-c${n}${idx === items.length - 1 ? " is-new" : ""}`;
+      return el("span", cls, String(n));
+    }));
+  }
+
+  // Body (Left 3 seats | Track + 6-Box Grid | Right 3 seats)
+  const bodyEl = el("div", "hr-body");
+  const leftSide = el("aside", "hr-side hr-side-left");
+  const rightSide = el("aside", "hr-side hr-side-right");
+  const seatDom = sideBots.map(bot => {
+    const card = el("div", "hr-seat");
+    if (bot.role === "winner") card.classList.add("is-winner-role");
+    if (bot.role === "lucky") card.classList.add("is-lucky-role");
+    const avWrap = el("div", "hr-av-wrap");
+    const ring = el("div", "hr-av-ring");
+    ring.append(imgEl(bot.av, bot.name));
+    avWrap.append(ring);
+    if (bot.role) {
+      avWrap.append(el("span", "hr-role-ribbon", bot.role === "winner" ? "WINNER" : "LUCKY"));
+    }
+    const nm = el("div", "hr-seat-name", bot.name);
+    const bal = el("div", "hr-seat-cash", `₹ ${bot.bal.toLocaleString("en-IN")}`);
+    card.append(avWrap, nm, bal);
+    (bot.side === "L" ? leftSide : rightSide).append(card);
+    return { card, avWrap, nm, bal, avImg: ring.firstChild };
+  });
+
+  // Center Column: 60fps Canvas Track + 6-Card Betting Turf Board
+  const centerEl = el("div", "hr-center");
+  const trackStage = el("div", "hr-track-stage");
+  const canvas = document.createElement("canvas");
+  canvas.className = "hr-track-canvas";
+  const clockWrap = el("div", "hr-clock-wrap");
+  const clockNumEl = el("span", "hr-clock-num", "10");
+  clockWrap.append(imgEl("hr_assets/hr_clock_badge.png", "Timer"), clockNumEl);
+  const oddsCard = el("div", "hr-odds-card");
+  const phaseToast = el("div", "hr-phase-toast", tr("Bet Stops!"));
+  phaseToast.hidden = true;
+  const photoFlash = el("div", "hr-photo-flash");
+
+  const winBanner = el("div", "hr-win-banner");
+  winBanner.hidden = true;
+  const winMedallion = el("div", "hr-win-medallion");
+  const winHeadImg = imgEl(HR_HORSES[0].head, "Winner");
+  const winNumFlag = el("span", "hr-win-ribbon-num hr-c1", "1");
+  winMedallion.append(winHeadImg, winNumFlag);
+  const winCopy = el("div", "hr-win-copy");
+  const winTitleTxt = el("b", "", tr("WIN"));
+  const winOddsTxt = el("span", "", "6.8x");
+  winCopy.append(winTitleTxt, winOddsTxt);
+  const winBar = el("div", "hr-win-bar");
+  winBar.append(winMedallion, winCopy);
+  winBanner.append(winBar);
+
+  trackStage.append(canvas, oddsCard, clockWrap, phaseToast, winBanner, photoFlash);
+
+  // 6-Card Turf Betting Grid
+  const betWrap = el("div", "hr-bet-wrap");
+  const betGrid = el("div", "hr-bet-grid");
+  const laneCards = HR_HORSES.map((h, i) => {
+    const btn = button("", () => placeHrBet(i));
+    btn.className = "hr-lane-card";
+    const headRow = el("div", "hr-lane-head");
+    const flag = el("span", `hr-num-flag ${h.cls}`, String(h.num));
+    const oddsTxt = el("strong", "hr-lane-odds", `${h.baseOdds}x`);
+    const tots = el("span", "hr-lane-tots");
+    const myB = el("b", "", "0");
+    const totS = document.createTextNode("/0");
+    tots.append(myB, totS);
+    const star = el("span", "hr-fav-star", "★");
+    headRow.append(flag, oddsTxt, tots, star);
+
+    const bodyRow = el("div", "hr-lane-body");
+    const headImg = imgEl(h.head, h.name, "hr-lane-head-img");
+    const chipPit = el("div", "hr-lane-chips");
+    bodyRow.append(headImg, chipPit);
+    btn.append(headRow, bodyRow);
+    betGrid.append(btn);
+    return { btn, oddsTxt, tots, myB, star, chipPit, chipCount: 0 };
+  });
+  betWrap.append(betGrid);
+  centerEl.append(trackStage, betWrap);
+  bodyEl.append(leftSide, centerEl, rightSide);
+
+  // Bottom Footer Dock
+  const footerEl = el("footer", "hr-bottom");
+  const botLeft = el("div", "hr-bot-left");
+  const chatPop = el("div", "hr-chat-pop");
+  chatPop.hidden = true;
+  for (const line of ["Come on #6!", "Full speed!", "Big Win!", "Lucky race!", "Go #1!", "All in!"]) {
+    chatPop.append(button(line, () => {
+      chatPop.hidden = true;
+      showSelfBubble(line);
+    }));
+  }
+  const chatBtn = button("", () => { chatPop.hidden = !chatPop.hidden; });
+  chatBtn.className = "hr-glass-btn";
+  chatBtn.setAttribute("aria-label", tr("Quick Chat"));
+  chatBtn.append(imgEl("hr_assets/hr_btn_chat.png", tr("Quick Chat")));
+
+  const onlineBtn = button("", openPlayersModal);
+  onlineBtn.className = "hr-online-btn";
+  onlineBtn.setAttribute("aria-label", tr("Online Players"));
+  const onlineCntEl = el("span", "hr-online-cnt", String(onlineCount));
+  onlineBtn.append(document.createTextNode("👥"), onlineCntEl);
+
+  const meChip = el("div", "hr-me-chip");
+  const meAvBox = el("div", "hr-me-av");
+  if (profile?.photo) {
+    const customAv = el("span", "avatar-sprite tp-av-custom");
+    applyAvatar(customAv);
+    meAvBox.append(customAv);
+  } else {
+    meAvBox.append(imgEl("hr_assets/hr_av_self.png", profile?.name || "You"));
+  }
+  const meMeta = el("div", "hr-me-meta");
+  const displayName = !profile?.name || ["Player Codex", "Local Guest", "Mobile Player"].includes(profile.name)
+    ? "player_Ep3KB" : profile.name;
+  const meNameEl = el("small", "", displayName);
+  const meBalEl = el("strong", "hr-me-bal", `₹ ${fmtMoney(totalRs())}`);
+  meBalEl.id = "hr-wallet-bal";
+  meMeta.append(meNameEl, meBalEl);
+  meChip.append(meAvBox, meMeta);
+  botLeft.append(chatBtn, onlineBtn, meChip);
+
+  const chipsRack = el("div", "hr-chips-rack");
+  const chipPickBtns = HR_CHIPS.map(val => {
+    const b = button("", () => {
+      selectedChip = val;
+      chipPickBtns.forEach(({ btn, v }) => btn.classList.toggle("is-selected", v === val));
+      playHrSfx("select");
+    });
+    b.className = "hr-chip-pick" + (val === selectedChip ? " is-selected" : "");
+    b.setAttribute("aria-label", `Chip ₹${val}`);
+    b.append(imgEl(`hr_assets/hr_chip_${val}.png`, `₹${val}`));
+    chipsRack.append(b);
+    return { btn: b, v: val };
+  });
+
+  const botRight = el("div", "hr-bot-right");
+  const rebetBtn = button(`↻ ${tr("Rebet")}`, () => {
+    if (phase !== "betting") { showToast(tr("Wait for the next round to bet.")); return; }
+    const sum = lastBets.reduce((a, b) => a + b, 0);
+    if (sum <= 0) { showToast(tr("No previous bet to repeat.")); return; }
+    if (totalRs() < sum) { showToast(tr("Insufficient cash!")); return; }
+    lastBets.forEach((amt, idx) => {
+      if (amt > 0) applyPlayerBet(idx, amt);
+    });
+    rebetBtn.disabled = true;
+  });
+  rebetBtn.className = "hr-rebet-btn";
+  rebetBtn.disabled = true;
+
+  const trendBtn = button("", openTrendModal);
+  trendBtn.className = "hr-glass-btn";
+  trendBtn.setAttribute("aria-label", tr("Race Trend"));
+  trendBtn.append(imgEl("hr_assets/hr_btn_trend.png", tr("Race Trend")));
+  botRight.append(rebetBtn, trendBtn);
+
+  footerEl.append(botLeft, chipsRack, botRight);
+  shell.append(topBar, bodyEl, footerEl, chatPop, toastEl, flyLayer);
+  hubScreen.replaceChildren(shell);
+  hubScreen.hidden = false;
+
+  function showSelfBubble(txt) {
+    const old = meChip.querySelector(".hr-chat-bubble");
+    if (old) old.remove();
+    const b = el("div", "hr-chat-bubble", txt);
+    meChip.style.position = "relative";
+    meChip.append(b);
+    after(() => b.remove(), 2200);
+  }
+
+  function syncUiBets() {
+    meBalEl.textContent = `₹ ${fmtMoney(totalRs())}`;
+    jpValEl.textContent = `JACKPOT:${jackpotPool.toLocaleString("en-US")}`;
+    potAmtTxt.textContent = `₹${cashbackReward}`;
+    potPctTxt.textContent = `${cashbackPct.toFixed(1)}%`;
+    renderPoints();
+    laneCards.forEach((lc, i) => {
+      lc.btn.classList.toggle("is-mybet", myBets[i] > 0);
+      lc.tots.replaceChildren(el("b", "", fmtMoney(myBets[i])), document.createTextNode(`/${Math.round(totBets[i])}`));
+    });
+  }
+
+  function addMiniChip(laneIdx, val, skipFly = false) {
+    const lc = laneCards[laneIdx];
+    if (!lc) return;
+    if (lc.chipCount < 26) {
+      const chipSrc = HR_CHIPS.includes(val) ? `hr_assets/hr_chip_${val}.png` : "hr_assets/hr_fly_chip.png";
+      const ch = imgEl(chipSrc, "", "hr-mini-chip");
+      const rx = 8 + Math.random() * 64;
+      const ry = 10 + Math.random() * 52;
+      ch.style.left = `${rx.toFixed(1)}%`;
+      ch.style.top = `${ry.toFixed(1)}%`;
+      ch.style.transform = `rotate(${Math.round((Math.random() - 0.5) * 28)}deg)`;
+      lc.chipPit.append(ch);
+      lc.chipCount++;
+    }
+    if (!skipFly) {
+      const p = el("span", "hr-box-plus", `+${val}`);
+      lc.btn.append(p);
+      after(() => p.remove(), 650);
+    }
+  }
+
+  function flyChip(fromEl, toEl, src) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const fr = fromEl?.getBoundingClientRect?.();
+    const trRect = toEl?.getBoundingClientRect?.();
+    if (!fr?.width || !trRect?.width) return;
+    const sx = fr.left + fr.width / 2 - 12;
+    const sy = fr.top + fr.height / 2 - 12;
+    const ex = trRect.left + trRect.width * (0.45 + Math.random() * 0.25) - 12;
+    const ey = trRect.top + trRect.height * (0.45 + Math.random() * 0.25) - 12;
+    const tok = imgEl(src || "hr_assets/hr_fly_chip.png", "", "hr-fly-token");
+    flyLayer.append(tok);
+    const anim = tok.animate?.(
+      [
+        { transform: `translate3d(${sx.toFixed(1)}px,${sy.toFixed(1)}px,0) scale(1.08)`, opacity: 0.95 },
+        { transform: `translate3d(${((sx+ex)/2).toFixed(1)}px,${(Math.min(sy,ey)-28).toFixed(1)}px,0) scale(1.18)`, opacity: 1, offset: 0.5 },
+        { transform: `translate3d(${ex.toFixed(1)}px,${ey.toFixed(1)}px,0) scale(.76)`, opacity: 0.2 }
+      ],
+      { duration: 390, easing: "cubic-bezier(.22,.8,.36,1)", fill: "forwards" }
+    );
+    if (anim) anim.onfinish = () => tok.remove();
+    else tok.remove();
+  }
+
+  function applyPlayerBet(laneIdx, amount) {
+    wallet.cash = Math.round((wallet.cash - amount) * 100) / 100;
+    myBets[laneIdx] += amount;
+    totBets[laneIdx] += amount;
+    cashbackPct = Math.min(100, Math.round((cashbackPct + amount * 0.04) * 10) / 10);
+    saveWallet();
+    saveHrState();
+    const chipSrc = HR_CHIPS.includes(amount) ? `hr_assets/hr_chip_${amount}.png` : `hr_assets/hr_chip_${selectedChip}.png`;
+    const activeChipBtn = chipPickBtns.find(c => c.v === selectedChip)?.btn || meAvBox;
+    flyChip(activeChipBtn, laneCards[laneIdx].chipPit, chipSrc);
+    addMiniChip(laneIdx, amount, false);
+    playHrSfx("chip");
+    syncUiBets();
+  }
+
+  function placeHrBet(laneIdx) {
+    if (phase !== "betting") {
+      showToast(tr("Wait for the next round to bet."));
+      return;
+    }
+    if (totalRs() < selectedChip) {
+      showToast(tr("Insufficient cash!"));
+      return;
+    }
+    applyPlayerBet(laneIdx, selectedChip);
+  }
+
+  // Modals: Trend, Online Players, Jackpot & Cashback
+  function openHrModal(titleTxt, fillFn) {
+    const dlg = el("dialog", "hr-modal");
+    const hd = el("div", "hr-modal-head");
+    const xBtn = button("✕", () => dlg.close());
+    xBtn.className = "hr-modal-close";
+    xBtn.setAttribute("aria-label", tr("Close"));
+    hd.append(el("h3", "", titleTxt), xBtn);
+    const content = el("div", "hr-modal-body");
+    fillFn(content, dlg);
+    dlg.append(hd, content);
+    shell.append(dlg);
+    dlg.addEventListener("close", () => dlg.remove(), { once: true });
+    dlg.showModal();
+  }
+
+  function openTrendModal() {
+    openHrModal(tr("Race Trend"), box => {
+      const counts = [0, 0, 0, 0, 0, 0];
+      hrHistory.forEach(n => { if (n >= 1 && n <= 6) counts[n - 1]++; });
+      const tot = Math.max(1, hrHistory.length);
+      const grid = el("div", "hr-trend-grid");
+      HR_HORSES.forEach((h, i) => {
+        const pct = Math.round((counts[i] / tot) * 100);
+        const st = el("div", "hr-trend-stat");
+        st.append(imgEl(h.head, h.name), el("span", `hr-num-flag ${h.cls}`, String(h.num)), el("b", "", `${pct}%`), el("small", "", `${counts[i]} wins`));
+        grid.append(st);
+      });
+      const balls = el("div", "hr-trend-balls");
+      hrHistory.forEach((n, idx) => {
+        balls.append(el("span", `hr-hist-ball hr-c${n}${idx === hrHistory.length - 1 ? " is-new" : ""}`, String(n)));
+      });
+      box.append(grid, balls);
+    });
+  }
+
+  function openPlayersModal() {
+    openHrModal(`${tr("Online Players")} (${onlineCount})`, box => {
+      const list = el("div", "hr-players-list");
+      const rows = [
+        { name: `${displayName} (You)`, av: profile?.photo ? "" : "hr_assets/hr_av_self.png", bal: totalRs() },
+        ...sideBots.map(b => ({ name: b.name, av: b.av, bal: b.bal })),
+      ];
+      rows.forEach(r => {
+        const row = el("div", "hr-player-row");
+        const l = el("div", "hr-player-left");
+        l.append(imgEl(r.av || "hr_assets/hr_av_self.png", r.name), el("strong", "", r.name));
+        row.append(l, el("span", "hr-me-bal", `₹ ${fmtMoney(r.bal)}`));
+        list.append(row);
+      });
+      box.append(list);
+    });
+  }
+
+  function openJackpotModal() {
+    openHrModal(`${tr("Jackpot")} ₹${jackpotPool.toLocaleString("en-US")}`, (box, dlg) => {
+      const p1 = el("p", "", `Pick Horse #1–#6 and win up to 10.9x! Favorite horses carry a ★ badge.`);
+      const p2 = el("p", "", `Cashback Pot Progress: ${cashbackPct.toFixed(1)}% towards ₹${cashbackReward} instant reward.`);
+      box.append(p1, p2);
+      if (cashbackPct >= 100) {
+        const claim = button(`Claim ₹${cashbackReward}`, () => {
+          wallet.cash = Math.round((wallet.cash + cashbackReward) * 100) / 100;
+          cashbackPct = 0;
+          saveWallet();
+          saveHrState();
+          syncUiBets();
+          playHrSfx("payout");
+          dlg.close();
+          showToast(`+₹${cashbackReward} Cashback Claimed!`);
+        });
+        claim.className = "hr-rebet-btn";
+        box.append(claim);
+      }
+    });
+  }
+
+  // 60FPS Articulated Canvas Renderer
+  function drawGallopingHorse(ctx, x, y, sc, horse, stridePhase, isRunning, leaderTag) {
+    const breath = Math.sin(stridePhase * 0.5) * 1.1 * sc;
+    const bounce = isRunning ? Math.sin(stridePhase - 0.55) * 4.4 * sc : breath * 0.45;
+    const pitch = isRunning ? Math.cos(stridePhase) * 0.05 : 0;
+
+    // Ground oval shadow (shrinks mid-stride)
+    const airFactor = isRunning ? Math.max(0.68, 1 - Math.max(0, -Math.sin(stridePhase - 0.55)) * 0.28) : 1;
+    ctx.save();
+    ctx.fillStyle = "rgba(38, 22, 6, 0.34)";
+    ctx.beginPath();
+    ctx.ellipse(x + 2 * sc, y + 18 * sc, 24 * sc * airFactor, 4.8 * sc * airFactor, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.translate(x, y + bounce);
+    ctx.rotate(pitch);
+
+    const drawLeg = (hx, hy, ang1, ang2, color, hoofColor) => {
+      const l1 = 10.5 * sc;
+      const l2 = 9.5 * sc;
+      const kx = hx + Math.sin(ang1) * l1;
+      const ky = hy + Math.cos(ang1) * l1;
+      const fx = kx + Math.sin(ang1 + ang2) * l2;
+      const fy = ky + Math.cos(ang1 + ang2) * l2;
+      ctx.strokeStyle = color;
+      ctx.lineCap = "round";
+      ctx.lineWidth = 3.8 * sc;
+      ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(kx, ky); ctx.stroke();
+      ctx.lineWidth = 2.6 * sc;
+      ctx.beginPath(); ctx.moveTo(kx, ky); ctx.lineTo(fx, fy); ctx.stroke();
+      ctx.fillStyle = hoofColor;
+      ctx.beginPath(); ctx.ellipse(fx, fy + 0.8 * sc, 2.3 * sc, 1.4 * sc, ang1 * 0.4, 0, Math.PI * 2); ctx.fill();
+      return { fx, fy };
+    };
+
+    // 4-beat gallop joint angles (front lead left/right, hind left/right)
+    const flA = isRunning ? Math.sin(stridePhase + 0.15) * 0.92 : -0.05;
+    const flB = isRunning ? Math.max(0, -Math.cos(stridePhase + 0.15)) * 1.15 : 0.08;
+    const frA = isRunning ? Math.sin(stridePhase + 1.05) * 0.95 : 0.08;
+    const frB = isRunning ? Math.max(0, -Math.cos(stridePhase + 1.05)) * 1.2 : 0.06;
+    const hlA = isRunning ? Math.sin(stridePhase + 3.0) * 0.9 : -0.14;
+    const hlB = isRunning ? -Math.max(0, Math.sin(stridePhase + 3.0)) * 0.85 : 0.18;
+    const hrA = isRunning ? Math.sin(stridePhase + 3.85) * 0.92 : 0.1;
+    const hrB = isRunning ? -Math.max(0, Math.sin(stridePhase + 3.85)) * 0.9 : 0.15;
+
+    // Far legs (behind torso)
+    drawLeg(-12 * sc, 3 * sc, hrA, hrB, horse.shade, "#09090b");
+    drawLeg(11 * sc, 3 * sc, flA, flB, horse.shade, "#09090b");
+
+    // Flowing Tail
+    const tailWave = isRunning ? Math.sin(stridePhase * 1.7) * 5 * sc : Math.sin(stridePhase) * 2 * sc;
+    ctx.fillStyle = horse.mane;
+    ctx.beginPath();
+    ctx.moveTo(-18 * sc, -4 * sc);
+    ctx.quadraticCurveTo(-29 * sc, -7 * sc + tailWave * 0.5, -36 * sc, (isRunning ? -2 : 4) * sc + tailWave);
+    ctx.quadraticCurveTo(-26 * sc, 3 * sc + tailWave * 0.4, -18 * sc, 1 * sc);
+    ctx.closePath();
+    ctx.fill();
+
+    // Muscular Barrel + Haunches + Chest
+    ctx.fillStyle = horse.coat;
+    ctx.beginPath();
+    ctx.ellipse(-1 * sc, 0, 19 * sc, 8.2 * sc, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Withers & chest shading
+    ctx.fillStyle = horse.shade;
+    ctx.beginPath();
+    ctx.ellipse(-2 * sc, 3.8 * sc, 14 * sc, 3.5 * sc, 0, 0, Math.PI);
+    ctx.fill();
+
+    // Neck + Mane
+    const headBob = isRunning ? Math.sin(stridePhase + 0.8) * 2.2 * sc : Math.sin(stridePhase * 0.8) * 1.2 * sc;
+    const headX = (isRunning ? 25 : 22) * sc;
+    const headY = (-14 * sc) + headBob;
+    ctx.fillStyle = horse.coat;
+    ctx.beginPath();
+    ctx.moveTo(10 * sc, -4 * sc);
+    ctx.lineTo(headX - 3 * sc, headY - 2 * sc);
+    ctx.lineTo(headX - 1 * sc, headY + 6 * sc);
+    ctx.lineTo(15 * sc, 4 * sc);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = horse.mane;
+    ctx.beginPath();
+    ctx.moveTo(9 * sc, -5 * sc);
+    ctx.lineTo(headX - 4 * sc, headY - 3 * sc);
+    ctx.lineTo(headX - 7 * sc, headY - 1 * sc);
+    ctx.lineTo(6 * sc, -3 * sc);
+    ctx.closePath();
+    ctx.fill();
+
+    // Sculpted Head + Colored Blinkers Hood
+    ctx.save();
+    ctx.translate(headX, headY);
+    ctx.rotate(isRunning ? 0.28 : 0.14);
+    // Ear
+    ctx.fillStyle = horse.coat;
+    ctx.beginPath(); ctx.moveTo(-4 * sc, -4 * sc); ctx.lineTo(-1 * sc, -10 * sc); ctx.lineTo(2 * sc, -4 * sc); ctx.closePath(); ctx.fill();
+    // Jaw + Muzzle
+    ctx.fillStyle = horse.coat;
+    ctx.beginPath();
+    ctx.moveTo(-5 * sc, -4 * sc);
+    ctx.lineTo(9 * sc, -1 * sc);
+    ctx.lineTo(10.5 * sc, 3.5 * sc);
+    ctx.lineTo(-2 * sc, 5 * sc);
+    ctx.closePath();
+    ctx.fill();
+    // Colored Blinker Mask
+    ctx.fillStyle = horse.silk;
+    ctx.beginPath();
+    ctx.ellipse(0.5 * sc, -0.5 * sc, 4.4 * sc, 3.6 * sc, 0.1, 0, Math.PI * 2);
+    ctx.fill();
+    // Eye + Bridle + Rein
+    ctx.fillStyle = "#111";
+    ctx.beginPath(); ctx.arc(1.2 * sc, -1.2 * sc, 1.3 * sc, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#fff";
+    ctx.beginPath(); ctx.arc(1.5 * sc, -1.5 * sc, 0.45 * sc, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#5c2d16";
+    ctx.lineWidth = 1.2 * sc;
+    ctx.beginPath(); ctx.moveTo(7 * sc, 2.5 * sc); ctx.lineTo(-11 * sc, 5.5 * sc); ctx.stroke();
+    ctx.restore();
+
+    // Near legs (in front of barrel)
+    const hindTouch = drawLeg(-14 * sc, 2 * sc, hlA, hlB, horse.coat, "#111827");
+    const frontTouch = drawLeg(12 * sc, 2.5 * sc, frA, frB, horse.coat, "#111827");
+
+    // Saddlecloth
+    ctx.fillStyle = horse.silk;
+    ctx.beginPath();
+    ctx.roundRect(-8 * sc, -8.5 * sc, 14 * sc, 8.5 * sc, 2.5 * sc);
+    ctx.fill();
+
+    // Jockey (white breeches, tall boot, silk jersey, helmet, leaning aero torso)
+    ctx.save();
+    ctx.translate(1 * sc, -8 * sc);
+    ctx.rotate(isRunning ? 0.36 : 0.15);
+    // Jockey boot & breeches
+    ctx.fillStyle = "#f8fafc";
+    ctx.beginPath(); ctx.roundRect(-4 * sc, -1 * sc, 7.5 * sc, 4 * sc, 2 * sc); ctx.fill();
+    ctx.fillStyle = "#111827";
+    ctx.fillRect(-5 * sc, 2.5 * sc, 2.8 * sc, 5.5 * sc);
+    // Silk Torso
+    ctx.fillStyle = horse.silk;
+    ctx.beginPath();
+    ctx.ellipse(2.5 * sc, -5.5 * sc, 6.2 * sc, 3.6 * sc, -0.25, 0, Math.PI * 2);
+    ctx.fill();
+    // Jockey Arm reaching reins
+    ctx.strokeStyle = horse.silkDark;
+    ctx.lineWidth = 2.6 * sc;
+    ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(4 * sc, -5 * sc); ctx.lineTo(11 * sc, -2 * sc); ctx.stroke();
+    // Helmet & Visor
+    ctx.fillStyle = "#111827";
+    ctx.beginPath(); ctx.arc(9 * sc, -9 * sc, 3.2 * sc, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = horse.silk;
+    ctx.beginPath(); ctx.arc(9 * sc, -9 * sc, 2.9 * sc, Math.PI, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    // Floating Pennant tag when leading!
+    if (leaderTag) {
+      const tagX = headX + 16 * sc;
+      ctx.fillStyle = horse.silk;
+      ctx.beginPath();
+      ctx.moveTo(tagX, -7 * sc); ctx.lineTo(tagX + 14 * sc, -7 * sc);
+      ctx.lineTo(tagX + 14 * sc, 5 * sc); ctx.lineTo(tagX, 5 * sc); ctx.lineTo(tagX - 4 * sc, -1 * sc);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#fff";
+      ctx.font = `900 ${Math.max(9, Math.round(9 * sc))}px system-ui,sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(String(horse.num), tagX + 6 * sc, -1 * sc);
+    }
+
+    ctx.restore();
+
+    // Emit turf dust puffs when running
+    if (isRunning && Math.random() < 0.36 && dustParticles.length < 48) {
+      const emit = Math.random() < 0.5 ? hindTouch : frontTouch;
+      dustParticles.push({
+        x: x + emit.fx * 0.7,
+        y: y + 15 * sc,
+        vx: -2.2 - Math.random() * 1.8,
+        vy: -0.4 - Math.random() * 0.7,
+        r: (3 + Math.random() * 3.5) * sc,
+        alpha: 0.55,
+      });
+    }
+  }
+
+  function renderTrackCanvas(nowPerf) {
+    const rect = trackStage.getBoundingClientRect?.();
+    const cw = Math.max(320, Math.round(rect?.width || 560));
+    const ch = Math.max(130, Math.round(rect?.height || 185));
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (canvas.width !== Math.round(cw * dpr) || canvas.height !== Math.round(ch * dpr)) {
+      canvas.width = Math.round(cw * dpr);
+      canvas.height = Math.round(ch * dpr);
+    }
+    const ctx = canvas.getContext?.("2d");
+    if (!ctx) return;
+
+    ctx.save();
+    ctx.scale(dpr, dpr);
+
+    // 1. Update Race Kinematics
+    const positions = [0, 0, 0, 0, 0, 0];
+    let isGalloping = false;
+    if (phase === "running") {
+      isGalloping = true;
+      const elMs = Math.max(0, nowPerf - raceStartPerf);
+      const t = Math.min(1, elMs / RACE_MS);
+      const coastT = elMs > RACE_MS ? Math.min(1, (elMs - RACE_MS) / COAST_MS) : 0;
+      for (let i = 0; i < 6; i++) {
+        const rp = racePlan[i];
+        // Smooth eased progress + exciting mid-race surge + finish stretch
+        const gateEase = t < 0.08 ? (t * t) / 0.08 * 0.55 : t;
+        const surge = Math.sin(t * Math.PI * rp.waves + rp.phase) * rp.amp * (1 - t) * t * 3.2;
+        const kick = t > 0.72 ? ((t - 0.72) / 0.28) * rp.kick : 0;
+        let p = gateEase * rp.finalPos + surge + kick * (1 - t * 0.25);
+        // Clamp monotonic lead & enforce exact order as t->1
+        const blendFinal = t > 0.85 ? (t - 0.85) / 0.15 : 0;
+        p = p * (1 - blendFinal) + (t * rp.finalPos) * blendFinal;
+        if (coastT > 0) p += coastT * 0.055 * (1 - coastT * 0.4);
+        positions[i] = Math.max(0, p);
+      }
+      const leadPos = Math.max(...positions);
+      cameraWorld = Math.max(0, leadPos - 0.56);
+      playHrSfx("hoof");
+
+      if (t >= 1 && !photoFlashed) {
+        photoFlashed = true;
+        finishShownAt = nowPerf;
+        photoFlash.classList.remove("is-flash");
+        void photoFlash.offsetWidth;
+        photoFlash.classList.add("is-flash");
+        playHrSfx("finish");
+        after(() => {
+          if (phase === "running") showWinnerAndPayout();
+        }, COAST_MS);
+      }
+    } else if (phase === "betting") {
+      cameraWorld = 0;
+    }
+
+    // 2. Draw Seamless Track Background (scrolled smoothly with cameraWorld)
+    const worldPixels = cw * 3.1;
+    const scrollPx = cameraWorld * worldPixels;
+    if (trackLoopReady && trackLoopImg.width) {
+      const tileW = (trackLoopImg.width / trackLoopImg.height) * ch;
+      const offX = -(scrollPx % tileW);
+      for (let dx = offX; dx < cw; dx += tileW) {
+        ctx.drawImage(trackLoopImg, dx, 0, tileW + 1.5, ch);
+      }
+    } else {
+      const gSky = ctx.createLinearGradient(0, 0, 0, ch * 0.28);
+      gSky.addColorStop(0, "#87cefa"); gSky.addColorStop(1, "#cbd5e1");
+      ctx.fillStyle = gSky; ctx.fillRect(0, 0, cw, ch * 0.28);
+      ctx.fillStyle = "#84cc16"; ctx.fillRect(0, ch * 0.24, cw, ch * 0.06);
+      ctx.fillStyle = "#c98a32"; ctx.fillRect(0, ch * 0.30, cw, ch * 0.70);
+    }
+
+    // 3. Draw Start Line & Finish Line in World Space
+    const startGateX = cw * 0.17 - scrollPx;
+    const finishLineX = cw * 0.17 + worldPixels - scrollPx;
+    const dirtTop = ch * 0.285;
+    if (startGateX > -20 && startGateX < cw + 20) {
+      ctx.fillStyle = "rgba(255,255,255,0.82)";
+      ctx.fillRect(startGateX, dirtTop, 3, ch - dirtTop);
+    }
+    if (finishLineX > -30 && finishLineX < cw + 30) {
+      const postW = Math.max(4, cw * 0.008);
+      ctx.fillStyle = "#dc2626";
+      ctx.fillRect(finishLineX, dirtTop, postW, (ch - dirtTop) * 0.22);
+      ctx.fillRect(finishLineX, dirtTop + (ch - dirtTop) * 0.78, postW, (ch - dirtTop) * 0.22);
+      ctx.fillStyle = "#facc15";
+      ctx.fillRect(finishLineX, dirtTop + (ch - dirtTop) * 0.22, postW, (ch - dirtTop) * 0.56);
+    }
+
+    // 4. Render & Update Sand Dust Particles
+    for (let k = dustParticles.length - 1; k >= 0; k--) {
+      const pt = dustParticles[k];
+      pt.x += pt.vx;
+      pt.y += pt.vy;
+      pt.r += 0.18;
+      pt.alpha -= 0.025;
+      if (pt.alpha <= 0) {
+        dustParticles.splice(k, 1);
+        continue;
+      }
+      ctx.fillStyle = `rgba(214, 168, 102, ${pt.alpha.toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 5. Render All 6 Horses Depth-Sorted (Lane 1 back -> Lane 6 front)
+    const leadIdx = positions.indexOf(Math.max(...positions));
+    const sc = Math.max(0.55, Math.min(1.25, ch / 172));
+    for (let i = 0; i < 6; i++) {
+      const hx = cw * 0.15 + positions[i] * worldPixels - scrollPx;
+      const hy = ch * (0.345 + i * 0.104);
+      const stride = phase === "running"
+        ? (nowPerf * 0.019 * (0.94 + (positions[i] * 0.14)) + i * 1.1)
+        : (nowPerf * 0.004 + i * 1.3);
+      const showLead = phase === "running" && i === leadIdx;
+      drawGallopingHorse(ctx, hx, hy, sc, HR_HORSES[i], stride, isGalloping, showLead);
+    }
+
+    ctx.restore();
+  }
+
+  function frameLoop(nowPerf) {
+    if (!alive) return;
+    renderTrackCanvas(nowPerf);
+    rafId = requestAnimationFrame(frameLoop);
+  }
+  if (typeof requestAnimationFrame === "function") {
+    rafId = requestAnimationFrame(frameLoop);
+  }
+
+  function renderOddsOverlay() {
+    oddsCard.replaceChildren(...HR_HORSES.map((h, i) => {
+      const r = el("div", "hr-odds-row");
+      r.append(el("span", `hr-odds-tag ${h.cls}`, String(h.num)), el("span", "", `${odds[i]}x`));
+      return r;
+    }));
+  }
+
+  function startRound() {
+    roundNum++;
+    phase = "betting";
+    countdown = 10;
+    photoFlashed = false;
+    cameraWorld = 0;
+    dustParticles.length = 0;
+
+    // Generate balanced fresh odds each round
+    const pool = shuffle([2.9, 5.6, 5.7, 6.8, 8.5, 10.9]);
+    odds = pool.map(v => Math.max(2.6, Math.round((v + (Math.random() - 0.5) * 0.4) * 10) / 10));
+    const sorted = [...odds].map((v, i) => ({ v, i })).sort((a, b) => a.v - b.v);
+    starFlags = odds.map((_, idx) => sorted[0].i === idx || sorted[1].i === idx);
+
+    myBets = [0, 0, 0, 0, 0, 0];
+    totBets = odds.map(() => (12 + Math.floor(Math.random() * 24)) * 100);
+    laneCards.forEach((lc, i) => {
+      lc.btn.classList.remove("is-win", "is-mybet");
+      lc.oddsTxt.textContent = `${odds[i]}x`;
+      lc.star.classList.toggle("is-off", !starFlags[i]);
+      lc.chipPit.replaceChildren();
+      lc.chipCount = 0;
+      for (let c = 0; c < 4; c++) addMiniChip(i, HR_CHIPS[c % 3], true);
+    });
+
+    winBanner.hidden = true;
+    phaseToast.hidden = true;
+    clockWrap.hidden = false;
+    clockWrap.classList.remove("is-urg");
+    clockNumEl.textContent = String(countdown);
+    oddsCard.hidden = false;
+    renderOddsOverlay();
+
+    const prevTotal = lastBets.reduce((a, b) => a + b, 0);
+    rebetBtn.disabled = prevTotal <= 0;
+    onlineCount = 812 + Math.floor(Math.random() * 22);
+    onlineCntEl.textContent = String(onlineCount);
+    setHrBgm(roundNum % 2 === 1 ? "hr_audio/hr_bgm_lobby.m4a" : "hr_audio/hr_bgm_countdown.m4a", true);
+    syncUiBets();
+  }
+
+  function beginRace() {
+    phase = "running";
+    rebetBtn.disabled = true;
+    clockWrap.hidden = true;
+    clockWrap.classList.remove("is-urg");
+    oddsCard.hidden = true;
+    phaseToast.textContent = tr("Bet Stops!");
+    phaseToast.hidden = false;
+    playHrSfx("bell");
+    setHrBgm(roundNum % 2 === 1 ? "hr_audio/hr_bgm_race1.m4a" : "hr_audio/hr_bgm_race2.m4a", false);
+    after(() => { phaseToast.hidden = true; }, 850);
+
+    // Weighted fair draw inversely proportional to horse odds (~92% RTP calibration)
+    const weights = odds.map(o => 1 / o);
+    const wSum = weights.reduce((a, b) => a + b, 0);
+    let pickRoll = Math.random() * wSum;
+    winnerIdx = 0;
+    for (let i = 0; i < 6; i++) {
+      pickRoll -= weights[i];
+      if (pickRoll <= 0) { winnerIdx = i; break; }
+    }
+
+    // Build smooth exciting finishes where winnerIdx strictly arrives at 1.0 first
+    const gaps = shuffle([0.024, 0.048, 0.074, 0.105, 0.138]);
+    let gCursor = 0;
+    racePlan = HR_HORSES.map((_, i) => ({
+      finalPos: i === winnerIdx ? 1.0 : 1.0 - gaps[gCursor++],
+      waves: 1.5 + Math.random() * 1.4,
+      phase: Math.random() * Math.PI * 2,
+      amp: 0.035 + Math.random() * 0.045,
+      kick: i === winnerIdx ? 0.065 : (Math.random() - 0.35) * 0.03,
+    }));
+
+    lastBets = [...myBets];
+    raceStartPerf = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+    // Fallback completion timer in environments without live RAF ticks (e.g. headless DOM tests)
+    after(() => {
+      if (phase === "running") showWinnerAndPayout();
+    }, RACE_MS + COAST_MS + 120);
+  }
+
+  function floatPayout(targetEl, amount) {
+    if (!targetEl || amount <= 0) return;
+    const p = el("div", "hr-payout-pop", `+${Math.round(amount)}`);
+    targetEl.append(p);
+    after(() => p.remove(), 1500);
+  }
+
+  function showWinnerAndPayout() {
+    if (phase === "payout") return;
+    phase = "payout";
+    const winHorse = HR_HORSES[winnerIdx];
+    const winMult = odds[winnerIdx];
+    hrHistory.push(winHorse.num);
+    if (hrHistory.length > 24) hrHistory = hrHistory.slice(-24);
+    jackpotPool += 500 + Math.floor(Math.random() * 1200);
+    saveHrState();
+    renderTopHist();
+
+    winHeadImg.src = winHorse.head;
+    winNumFlag.className = `hr-win-ribbon-num ${winHorse.cls}`;
+    winNumFlag.textContent = String(winHorse.num);
+    winOddsTxt.textContent = `${winMult}x`;
+    winBanner.hidden = false;
+    laneCards[winnerIdx].btn.classList.add("is-win");
+    setHrBgm("hr_audio/hr_bgm_win.m4a", false);
+    playHrSfx("payout");
+
+    // Clear losing chip piles visually & animate winning payouts
+    laneCards.forEach((lc, idx) => {
+      if (idx !== winnerIdx) {
+        lc.chipPit.replaceChildren();
+        lc.chipCount = 0;
+      }
+    });
+
+    // Credit player winnings
+    const myWin = Math.round(myBets[winnerIdx] * winMult * 100) / 100;
+    if (myWin > 0) {
+      wallet.cash = Math.round((wallet.cash + myWin) * 100) / 100;
+      saveWallet();
+      flyChip(laneCards[winnerIdx].chipPit, meAvBox, "hr_assets/hr_fly_chip.png");
+      floatPayout(meChip, myWin);
+      showToast(`${tr("WIN")} +₹${fmtMoney(myWin)} (#${winHorse.num} ${winMult}x)`);
+    }
+
+    // Side bots payouts on matching picks or random luck
+    sideBots.forEach((b, idx) => {
+      const won = b.lane === winnerIdx || (b.lane < 0 && idx % 3 === 0);
+      if (won) {
+        const gain = Math.round([500, 1200, 2800, 6400][idx % 4] * (winMult / 3));
+        b.bal += gain;
+        seatDom[idx].bal.textContent = `₹ ${b.bal.toLocaleString("en-IN")}`;
+        flyChip(laneCards[winnerIdx].chipPit, seatDom[idx].avWrap, "hr_assets/hr_fly_chip.png");
+        floatPayout(seatDom[idx].card, gain);
+      }
+    });
+
+    syncUiBets();
+    after(startRound, 4300);
+  }
+
+  // Bot live betting + countdown heartbeat
+  every(() => {
+    if (phase !== "betting") return;
+    const numDrops = 2 + Math.floor(Math.random() * 2);
+    for (let k = 0; k < numDrops; k++) {
+      const laneIdx = Math.floor(Math.random() * 6);
+      const val = [10, 50, 100, 1000][Math.floor(Math.random() * 4)];
+      totBets[laneIdx] += val;
+      const botIdx = Math.floor(Math.random() * sideBots.length);
+      sideBots[botIdx].lane = laneIdx;
+      addMiniChip(laneIdx, val, true);
+      if (k === 0) flyChip(seatDom[botIdx].avWrap, laneCards[laneIdx].chipPit, `hr_assets/hr_chip_${val}.png`);
+    }
+    syncUiBets();
+  }, 850);
+
+  every(() => {
+    if (phase !== "betting") return;
+    countdown -= 1;
+    if (countdown <= 0) {
+      clockNumEl.textContent = "0";
+      beginRace();
+      return;
+    }
+    clockNumEl.textContent = String(countdown);
+    const isUrg = countdown <= 3;
+    clockWrap.classList.toggle("is-urg", isUrg);
+    playHrSfx(isUrg ? "warn" : "tick");
+  }, 1000);
+
+  hubCleanup = () => {
+    alive = false;
+    if (rafId) cancelAnimationFrame(rafId);
+    while (timers.length) clearTimeout(timers.pop());
+    while (intervals.length) clearInterval(intervals.pop());
+    flyLayer.replaceChildren();
+    setHrBgm("");
+  };
+
+  renderTopHist();
+  startRound();
+}
+
 function openTeenPattiLobby(initialTab = "Teen Patti") {
   stopCountdown();
   hubCleanup();
@@ -4115,26 +5115,112 @@ function syncMusic() {
     lobbyBgm.pause();
     gameBgm.pause();
     tpLoungeBgm.pause();
+    hrBgmAudio.pause();
     return;
   }
   const vol = Math.min(1, Math.max(0, musicVolume / 100));
   const isTpTable = !hubScreen.hidden && hubScreen.className === "hub-tptable";
+  const isHrArena = !hubScreen.hidden && hubScreen.className === "hub-horseracing";
   if (isTpTable) {
     lobbyBgm.pause();
     gameBgm.pause();
+    hrBgmAudio.pause();
     tpLoungeBgm.volume = Math.min(1, Math.max(0, vol * 0.58));
     tpLoungeBgm.play().catch(() => {});
+  } else if (isHrArena) {
+    lobbyBgm.pause();
+    gameBgm.pause();
+    tpLoungeBgm.pause();
+    if (hrBgmSrc) {
+      hrBgmAudio.volume = Math.min(1, Math.max(0, vol * 0.62));
+      hrBgmAudio.play().catch(() => {});
+    }
   } else if (inGameMusic) {
     lobbyBgm.pause();
     tpLoungeBgm.pause();
+    hrBgmAudio.pause();
     gameBgm.volume = vol;
     gameBgm.play().catch(() => {});
   } else {
     gameBgm.pause();
     tpLoungeBgm.pause();
+    hrBgmAudio.pause();
     lobbyBgm.volume = vol;
     lobbyBgm.play().catch(() => {});
   }
+}
+
+const hrBgmAudio = new Audio();
+hrBgmAudio.loop = true;
+let hrBgmSrc = "";
+let hrLastSfxAt = {};
+function setHrBgm(src, loop = true) {
+  hrBgmAudio.loop = loop;
+  if (src && hrBgmSrc !== src) {
+    hrBgmSrc = src;
+    hrBgmAudio.src = src;
+    try { hrBgmAudio.currentTime = 0; } catch {}
+  }
+  if (!src) {
+    hrBgmSrc = "";
+    hrBgmAudio.pause();
+    return;
+  }
+  syncMusic();
+}
+
+function playHrSfx(kind) {
+  if (!soundVolume || document.hidden || !window.AudioContext) return;
+  const nowMs = Date.now();
+  const minGap = kind === "hoof" ? 135 : (kind === "chip" ? 30 : 35);
+  if (nowMs - (hrLastSfxAt[kind] || 0) < minGap) return;
+  hrLastSfxAt[kind] = nowMs;
+  try {
+    audio ??= new window.AudioContext();
+    if (audio.state === "suspended") audio.resume().catch(() => {});
+    const now = audio.currentTime;
+    const baseGain = Math.min(0.45, Math.max(0.05, soundVolume / 180));
+    const beep = (freq, endFreq, dur, type = "sine", startOffset = 0, volScale = 1) => {
+      const osc = audio.createOscillator();
+      const gain = audio.createGain();
+      const t0 = now + startOffset;
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t0);
+      if (endFreq !== freq) osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), t0 + dur);
+      gain.gain.setValueAtTime(baseGain * volScale, t0);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(gain).connect(audio.destination);
+      osc.onended = () => { osc.disconnect(); gain.disconnect(); };
+      osc.start(t0);
+      osc.stop(t0 + dur);
+    };
+    if (kind === "tap") {
+      beep(540, 390, 0.045, "sine", 0, 0.65);
+    } else if (kind === "select") {
+      beep(860, 1280, 0.055, "triangle", 0, 0.85);
+    } else if (kind === "chip") {
+      beep(1720, 920, 0.042, "triangle", 0, 0.9);
+      beep(240, 110, 0.065, "sine", 0.005, 0.75);
+    } else if (kind === "tick") {
+      beep(780, 560, 0.035, "sine", 0, 0.55);
+    } else if (kind === "warn") {
+      beep(980, 1240, 0.085, "triangle", 0, 0.9);
+    } else if (kind === "bell") {
+      [0, 0.13].forEach(off => {
+        beep(1140, 1090, 0.28, "triangle", off, 1.0);
+        beep(1710, 1640, 0.24, "sine", off, 0.7);
+      });
+    } else if (kind === "hoof") {
+      beep(96, 52, 0.052, "triangle", 0, 0.55);
+      beep(118, 62, 0.045, "sine", 0.055, 0.42);
+    } else if (kind === "finish") {
+      beep(523.25, 523.25, 0.18, "triangle", 0, 0.95);
+      beep(659.25, 659.25, 0.22, "triangle", 0.07, 0.95);
+      beep(783.99, 783.99, 0.3, "triangle", 0.14, 1.0);
+    } else if (kind === "payout") {
+      [660, 880, 1100, 1320].forEach((f, idx) => beep(f, f * 1.04, 0.12, "sine", idx * 0.055, 0.85));
+    }
+  } catch {}
 }
 
 document.addEventListener("visibilitychange", syncMusic);
@@ -4143,6 +5229,10 @@ document.addEventListener("click", event => {
   if (!btn) return;
   if (btn.closest(".hub-tptable, .hub-tplobby")) {
     playTpSfx("button_tap", 0.9, 35);
+    return;
+  }
+  if (btn.closest(".hub-horseracing")) {
+    playHrSfx("tap");
     return;
   }
   playTone(480, soundVolume, .07);

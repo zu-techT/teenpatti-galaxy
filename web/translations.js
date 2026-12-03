@@ -240,6 +240,9 @@ const hindi = {
   "SET":"सेट", "Jackpot 20%":"जैकपॉट 20%", "PURE SEQ":"प्योर सीक्वेंस", "SEQ":"सीक्वेंस",
   "COLOR":"कलर", "PAIR":"पेयर", "HIGH CARD":"हाई कार्ड",
   "Bet on the 3-card Teen Patti hand! Pair 4X, Color 5X, Seq 6X, Pure Seq 10X, Set Jackpot.":"3-पत्ती हैंड पर दांव लगाएँ! पेयर 4X, कलर 5X, सीक्वेंस 6X, प्योर 10X, सेट जैकपॉट।",
+  "Horse Racing":"हॉर्स रेसिंग", "Next Round":"अगला राउंड", "Rebet":"दोहराएँ", "Clear":"साफ़ करें",
+  "Online Players":"ऑनलाइन खिलाड़ी", "Race Trend":"रेस ट्रेंड", "Bet Stops!":"दांव बंद!", "Insufficient cash!":"पर्याप्त बैलेंस नहीं!",
+  "You need at least ₹10 to bet.":"दांव लगाने के लिए कम से कम ₹10 चाहिए।",
 };
 
 let language = "en";
