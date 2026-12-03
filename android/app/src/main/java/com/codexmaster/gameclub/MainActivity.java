@@ -128,6 +128,8 @@ public final class MainActivity extends FlutterActivity {
                         mime = "image/svg+xml";
                     } else if (file.matches("^tp_assets/[a-z0-9_]+\\.png$")) {
                         mime = "image/png";
+                    } else if (file.matches("^tp_audio/[a-z0-9_]+\\.wav$")) {
+                        mime = "audio/wav";
                     } else {
                         switch (file) {
                             case "index.html": mime = "text/html"; break;
@@ -154,7 +156,8 @@ public final class MainActivity extends FlutterActivity {
                     }
                     try {
                         String asset = FlutterInjector.instance().flutterLoader().getLookupKeyForAsset("web/" + file);
-                        return new WebResourceResponse(mime, mime.startsWith("image/") ? null : "UTF-8",
+                        String enc = (mime.startsWith("image/") || mime.startsWith("audio/")) ? null : "UTF-8";
+                        return new WebResourceResponse(mime, enc,
                             getAssets().open(asset));
                     } catch (IOException error) {
                         return empty();

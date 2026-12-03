@@ -13,3 +13,4 @@ flutter:
     - web/
     - web/cards/
     - web/tp_assets/
+    - web/tp_audio/

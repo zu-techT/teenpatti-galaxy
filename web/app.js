@@ -2306,6 +2306,7 @@ function openTeenPattiLobby(initialTab = "Teen Patti") {
   hubBackHandler = null;
   hubScreen.className = "hub-tplobby";
   inGameMusic = false;
+  preloadTpAudio();
   syncMusic();
 
   let activeTab = initialTab;
@@ -2510,37 +2511,26 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
   hubBackHandler = () => openTeenPattiLobby(isPractice ? "Practice" : mode);
   hubScreen.className = "hub-tptable";
   inGameMusic = true;
+  preloadTpAudio();
   syncMusic();
 
   const rankNames = ["ace", "2", "3", "4", "5", "6", "7", "8", "9", "10", "jack", "queen", "king"];
   const suitNames = ["spades", "hearts", "diamonds", "clubs"];
-  const rankLabels = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
-  const suitPaths = [
-    "M0,-12 C6,-4 11,1 11,6 C11,10 7.5,12 4,11.5 C2.5,11.2 1.2,10.2 0.8,9.2 L2.8,14 L-2.8,14 L-0.8,9.2 C-1.2,10.2 -2.5,11.2 -4,11.5 C-7.5,12 -11,10 -11,6 C-11,1 -6,-4 0,-12 Z",
-    "M0,12 C-6,7 -12,2 -12,-3.5 C-12,-7.8 -8.8,-11 -5,-11 C-2.5,-11 -0.8,-9.5 0,-7.5 C0.8,-9.5 2.5,-11 5,-11 C8.8,-11 12,-7.8 12,-3.5 C12,2 6,7 0,12 Z",
-    "M0,-12.5 L10.5,0 L0,12.5 L-10.5,0 Z",
-    "M0,-11.5 C3.8,-11.5 6,-9 6,-5.8 C6,-3.8 5,-2.2 3.4,-1.2 C6.5,-1.6 9.5,0.6 9.5,4.2 C9.5,7.6 6.8,10 3.6,10 C2.1,10 1.1,9.3 0.6,8.4 L2.6,13.5 L-2.6,13.5 L-0.6,8.4 C-1.1,9.3 -2.1,10 -3.6,10 C-6.8,10 -9.5,7.6 -9.5,4.2 C-9.5,0.6 -6.5,-1.6 -3.4,-1.2 C-5,-2.2 -6,-3.8 -6,-5.8 C-6,-9 -3.8,-11.5 0,-11.5 Z"
-  ];
-  const tpCardFaceCache = new Map();
-  const tpCardFaceSvg = (rIdx, sIdx) => {
-    const key = `${rIdx}_${sIdx}`;
-    let uri = tpCardFaceCache.get(key);
-    if (uri) return uri;
-    const ink = (sIdx === 1 || sIdx === 2) ? "#dc2626" : "#111827";
-    const lbl = rankLabels[rIdx];
-    const fz = rIdx === 9 ? 25 : 30;
-    const p = suitPaths[sIdx];
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 140"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f1f5f9"/></linearGradient></defs><rect x="0.8" y="0.8" width="98.4" height="138.4" rx="8" fill="url(#g)" stroke="#cbd5e1" stroke-width="1.4"/><text x="23" y="34" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-weight="900" font-size="${fz}" letter-spacing="-1.5" fill="${ink}">${lbl}</text><g transform="translate(23,55) scale(1.02)"><path d="${p}" fill="${ink}"/></g><g transform="translate(61,84) scale(2.15)"><path d="${p}" fill="${ink}"/></g><g transform="translate(79,118) rotate(180) scale(.62)" opacity="0.72"><path d="${p}" fill="${ink}"/></g></svg>`;
-    uri = "data:image/svg+xml;utf8," + encodeURIComponent(svg);
-    tpCardFaceCache.set(key, uri);
-    return uri;
-  };
-  const tpCardBackSvg = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 140"><rect width="100" height="140" rx="8" fill="#ffffff"/><rect x="5" y="5" width="90" height="130" rx="5" fill="#be2424"/><rect x="9.5" y="9.5" width="81" height="121" rx="3" fill="none" stroke="#f5a3a3" stroke-width="1.3"/><rect x="13" y="13" width="74" height="114" rx="2" fill="none" stroke="#e06b6b" stroke-width="0.9" stroke-dasharray="2.5 2"/><path d="M50 32 L72 70 L50 108 L28 70 Z" fill="#9f1b1b" stroke="#f5a3a3" stroke-width="1.2"/><path d="M50 44 L64 70 L50 96 L36 70 Z" fill="none" stroke="#fca5a5" stroke-width="1"/><circle cx="50" cy="70" r="8" fill="#be2424" stroke="#f5a3a3" stroke-width="1.2"/></svg>');
+  const tpRankCodes = ["a", "2", "3", "4", "5", "6", "7", "8", "9", "10", "j", "q", "k"];
+  const tpSuitCodes = ["s", "h", "d", "c"];
+  const tpCardFacePath = (rIdx, sIdx) => `tp_assets/card_${tpSuitCodes[sIdx]}_${tpRankCodes[rIdx]}.png`;
+  const tpCardBackImg = "tp_assets/card_back.png";
   const tpCrownSpadeSvg = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 72"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbeb"/><stop offset=".45" stop-color="#facc15"/><stop offset="1" stop-color="#b45309"/></linearGradient></defs><path d="M12 58 L4 22 L32 38 L60 6 L88 38 L116 22 L108 58 Z" fill="url(#cg)" stroke="#fef08a" stroke-width="2" stroke-linejoin="round"/><rect x="12" y="56" width="96" height="10" rx="4" fill="#d97706" stroke="#fde68a" stroke-width="1.5"/><circle cx="60" cy="40" r="14" fill="#2c123c" stroke="#fde047" stroke-width="2"/><path d="M60 30 C64 36 68 39 68 43 C68 46 65 48 62.5 47 C61.5 46.6 60.8 46 60.5 45 L62 49.5 L58 49.5 L59.5 45 C59.2 46 58.5 46.6 57.5 47 C55 48 52 46 52 43 C52 39 56 36 60 30 Z" fill="#facc15"/></svg>');
   const tpMiniCrownSvg = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 42"><defs><linearGradient id="mc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbeb"/><stop offset=".5" stop-color="#facc15"/><stop offset="1" stop-color="#b45309"/></linearGradient></defs><path d="M6 34 L4 12 L20 23 L32 5 L44 23 L60 12 L58 34 Z" fill="url(#mc)" stroke="#fef08a" stroke-width="1.8" stroke-linejoin="round"/><rect x="6" y="33" width="52" height="6" rx="3" fill="#d97706" stroke="#fde68a" stroke-width="1.2"/></svg>');
   const tpLaurelSvg = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 38"><g fill="#facc15" stroke="#fef08a" stroke-width=".6"><path d="M22 34 C11 29 7 18 11 4" fill="none" stroke="#f59e0b" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="14" cy="29" rx="5" ry="2.4" transform="rotate(-24 14 29)"/><ellipse cx="10" cy="23" rx="5" ry="2.4" transform="rotate(-12 10 23)"/><ellipse cx="8.5" cy="16.5" rx="4.8" ry="2.3" transform="rotate(6 8.5 16.5)"/><ellipse cx="9.5" cy="10" rx="4.5" ry="2.2" transform="rotate(24 9.5 10)"/><ellipse cx="12.5" cy="4.5" rx="4" ry="2" transform="rotate(42 12.5 4.5)"/></g></svg>');
   if (typeof Image === "function") {
-    ["tp_assets/coin_gold.png", "tp_assets/dealer.png", "tp_assets/winner_banner.png"].forEach(src => { const pre = new Image(); pre.src = src; });
+    [
+      "tp_assets/coin_gold.png", "tp_assets/dealer.png", "tp_assets/winner_banner.png",
+      "tp_assets/tbl_surface.png", "tp_assets/tbl_bg.png", "tp_assets/card_back.png",
+      "tp_assets/chip_gold.png", "tp_assets/chip_red.png", "tp_assets/chip_blue.png", "tp_assets/chip_green.png",
+      "tp_assets/panel_showdown_blank.png", "tp_assets/panel_countdown_blank.png",
+      "tp_assets/btn_claim.png", "tp_assets/btn_addcash_blank.png"
+    ].forEach(src => { const pre = new Image(); pre.src = src; });
   }
   const oppRoster = [
     { name: "Ram Prasad", av: "tp_assets/av_ram_prasad.png" },
@@ -2564,6 +2554,7 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
   let alive = true;
   const timers = [];
   let turnInterval = null;
+  let nextInterval = null;
   const after = (fn, ms) => {
     const id = setTimeout(() => { if (alive) fn(); }, ms);
     timers.push(id);
@@ -2586,6 +2577,10 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
   };
   const clearAllTimers = () => {
     stopTurnTimer();
+    if (nextInterval) {
+      clearInterval(nextInterval);
+      nextInterval = null;
+    }
     while (timers.length) clearTimeout(timers.pop());
   };
   hubCleanup = () => { alive = false; clearAllTimers(); };
@@ -2716,11 +2711,7 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
   const feltStage = el("div", "tp-felt-stage");
   const felt = el("div", "tp-felt");
   const dealerArch = el("div", "tp-dealer-arch");
-  const feltRail = el("div", "tp-felt-rail");
-  const feltSurface = el("div", "tp-felt-surface");
-  const watermark = imgNode("tp_assets/table_watermark.png", "Teen Patti Royale", "tp-watermark");
-  feltSurface.append(watermark);
-  feltRail.append(feltSurface);
+  const feltBoard = el("div", "tp-felt-board");
 
   const dealerZone = el("div", "tp-dealer");
   const dealerAv = imgNode("tp_assets/dealer.png", tr("Dealer"), "tp-dealer-bust");
@@ -2728,6 +2719,32 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
   const potText = el("b", "", "₹ 0");
   potPill.append(imgNode("tp_assets/coin_gold.png", "₹", "tp-coin-ico"), potText);
   dealerZone.append(dealerAv, potPill);
+
+  const winStage = el("div", "tp-win-stage");
+  winStage.hidden = true;
+  const nextPill = el("div", "tp-next-pill");
+  nextPill.hidden = true;
+
+  let claimedBonus = false;
+  const claimCornerBtn = button("", () => {
+    if (claimedBonus) return;
+    claimedBonus = true;
+    claimCornerBtn.disabled = true;
+    claimCornerBtn.style.opacity = "0.58";
+    addCash(500);
+    playTpSfx("chip_collect", 0.95);
+    refreshTableUi();
+    setTickerHtml(meEls.nm.textContent, tr("claimed"), "500", tr("bonus"));
+  });
+  claimCornerBtn.className = "tp-claim-corner";
+  claimCornerBtn.setAttribute("aria-label", tr("Claim ₹500"));
+  claimCornerBtn.append(imgNode("tp_assets/btn_claim.png", tr("Claim ₹500")));
+
+  const addCashCornerBtn = button(tr("ADD CASH"), () => {
+    openAddCashScreen(500, () => openTeenPattiTable({ mode, boot, minBuyin, isPractice }));
+  });
+  addCashCornerBtn.className = "tp-addcash-corner";
+  addCashCornerBtn.setAttribute("aria-label", tr("Add Cash"));
 
   const bannerNote = el("div", "tp-start-note");
   bannerNote.hidden = true;
@@ -2784,11 +2801,15 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
     const count = toSeat ? 8 : (countOverride || 3);
     const steps = 12;
     const arcOffsets = [0, 14, -10];
+    const chipPalette = ["tp_assets/chip_gold.png", "tp_assets/chip_red.png", "tp_assets/chip_blue.png", "tp_assets/chip_green.png"];
     for (let k = 0; k < count; k++) {
       const coinOnly = toSeat || k > 0;
       const anchor = el("div", "tp-fly-anchor");
       const wrap = el("div", coinOnly ? "tp-fly-chip-wrap is-coin-only" : "tp-fly-chip-wrap");
-      const coinImg = imgNode("tp_assets/coin_gold.png", "₹", "tp-fly-coin");
+      const flyImgSrc = (!toSeat && k === 0)
+        ? "tp_assets/coin_gold.png"
+        : (toSeat ? (k % 3 === 0 ? "tp_assets/coin_gold.png" : chipPalette[(seatIdx + k) % chipPalette.length]) : chipPalette[(seatIdx + k) % chipPalette.length]);
+      const coinImg = imgNode(flyImgSrc, "₹", "tp-fly-coin");
       coinImg.width = 26;
       coinImg.height = 26;
       wrap.append(coinImg);
@@ -2881,7 +2902,7 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
       const cardFan = el("div", "tp-my-cards");
       for (let c = 0; c < 3; c++) {
         const slot = el("div", "tp-card-slot");
-        const im = imgNode(tpCardBackSvg, tr("Hidden card"), "tp-card-img");
+        const im = imgNode(tpCardBackImg, tr("Hidden card"), "tp-card-img");
         slot.append(im);
         myCardEls.push(im);
         cardFan.append(slot);
@@ -2948,7 +2969,7 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
       const cardsWrap = el("div", "tp-opp-cards-wrap");
       const cardsMini = el("div", "tp-opp-cards");
       const miniImgs = [0, 1, 2].map(() => {
-        const im = imgNode(tpCardBackSvg, tr("Hidden card"));
+        const im = imgNode(tpCardBackImg, tr("Hidden card"));
         cardsMini.append(im);
         return im;
       });
@@ -3106,11 +3127,12 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
   const rewardOverlay = el("div", "tp-reward-overlay");
   rewardOverlay.hidden = true;
 
-  felt.append(dealerArch, feltRail, dealerZone, ctrlBar, bannerNote, vsOverlay, rewardOverlay);
+  felt.append(dealerArch, feltBoard, dealerZone, winStage, ctrlBar, nextPill, bannerNote, vsOverlay, rewardOverlay);
   feltStage.append(felt);
-  frame.append(topHud, feltStage, sideMenu, chatPop);
+  frame.append(topHud, feltStage, claimCornerBtn, addCashCornerBtn, sideMenu, chatPop);
   hubScreen.replaceChildren(frame);
   hubScreen.hidden = false;
+  syncMusic();
 
   function initSeats(randomize = false) {
     const oppOrder = randomize ? shuffle([...oppRoster]).slice(0, 4) : oppRoster.slice(0, 4);
@@ -3130,8 +3152,9 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
     });
   }
 
-  function revealMyCards() {
+  function revealMyCards(playFlipSound = true) {
     if (!seats[2]?.cards?.length) return;
+    if (playFlipSound) playTpSfx("card_flip", 0.9, 60);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     seats[2].cards.forEach((c, idx) => {
       const im = myCardEls[idx];
@@ -3143,7 +3166,7 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
             { duration: 115, easing: "ease-in" }
           );
           half.onfinish = () => {
-            im.src = tpCardFaceSvg(c.r, c.s);
+            im.src = tpCardFacePath(c.r, c.s);
             im.alt = `${rankNames[c.r]} of ${suitNames[c.s]}`;
             im.animate(
               [{ transform: "rotateY(-88deg) scale(1.06)" }, { transform: "rotateY(0deg) scale(1)" }],
@@ -3152,7 +3175,7 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
           };
         }, idx * 55);
       } else {
-        im.src = tpCardFaceSvg(c.r, c.s);
+        im.src = tpCardFacePath(c.r, c.s);
         im.alt = `${rankNames[c.r]} of ${suitNames[c.s]}`;
       }
     });
@@ -3165,6 +3188,9 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
   function animateDeal() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     void felt.offsetWidth;
+    for (let c = 0; c < 3; c++) {
+      after(() => playTpSfx("card_deal", 0.72, 25), 320 + c * 220);
+    }
     const dPt = boxCenterRel(dealerAv, felt, 0.5, 0.12);
     const oppEndDeg = [-12, 0, 12];
     const oppEndY = [2, 0, 2];
@@ -3309,6 +3335,8 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
     }
     setTwoLineBtn(chaalBtn, userSeen ? tr("Chaal") : tr("Blind"), fmtRs(b1));
     setTwoLineBtn(chaal2Btn, userSeen ? tr("Chaal") : tr("Blind"), fmtRs(b2));
+    chaalBtn.classList.toggle("is-blind", !userSeen);
+    chaal2Btn.classList.toggle("is-blind", !userSeen);
     seeBtn.hidden = !activeHand || userSeen || seats[2].packed || mode === "Pot Blind";
   }
 
@@ -3320,7 +3348,8 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
     if (!tUi) return;
     const seq = handEpoch;
     const startedAt = Date.now();
-    let lastBeepSec = 4;
+    let lastBeepSec = 6;
+    if (idx === 2) playTpSfx("turn_start", 0.85, 80);
     const syncRing = () => {
       if (!alive || !activeHand || seq !== handEpoch || turnIdx !== idx) {
         stopTurnTimer();
@@ -3338,12 +3367,18 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
       tUi.sec.classList.toggle("is-danger", danger);
       tUi.sec.textContent = String(secs);
       tUi.sec.hidden = false;
-      if (idx === 2 && secs >= 1 && secs <= 3 && secs < lastBeepSec) {
-        lastBeepSec = secs;
-        playTone(620, soundVolume * 0.45, 0.06);
+      if (idx === 2 && secs >= 1 && secs < lastBeepSec) {
+        if (secs <= 3) {
+          lastBeepSec = secs;
+          playTpSfx("timer_warning", 0.85, 250);
+        } else if (secs <= 5) {
+          lastBeepSec = secs;
+          playTpSfx("timer_tick", 0.65, 250);
+        }
       }
       if (remMs <= 0) {
         stopTurnTimer();
+        playTpSfx("pack_fold", 0.78, 80);
         seats[idx].packed = true;
         seats[idx].timedOut = true;
         if (idx === 2) {
@@ -3403,7 +3438,7 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
       pot = Math.round((pot + stake) * 100) / 100;
       s.betShown = stake;
       tossBetChip(idx, stake);
-      playCoinDrop();
+      playTpSfx("chip_place", 0.78, 70);
       ui.actionTxt.textContent = tr("Show");
       ui.actionTxt.hidden = false;
       finishHand(null, true);
@@ -3411,6 +3446,7 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
     }
     const packChance = hand.cat <= 1 ? (pot > boot * 7 ? 0.42 : 0.18) : 0.05;
     if (rem > 2 && Math.random() < packChance) {
+      playTpSfx("pack_fold", 0.62, 80);
       s.packed = true;
       s.timedOut = false;
       ui.actionTxt.hidden = true;
@@ -3423,13 +3459,13 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
     pot = Math.round((pot + pay) * 100) / 100;
     s.betShown = pay;
     tossBetChip(idx, pay);
-    playCoinDrop();
+    playTpSfx("chip_place", 0.78, 70);
     ui.actionTxt.textContent = `${s.seen ? tr("Chaal") : tr("Blind")}`;
     ui.actionTxt.hidden = false;
     advanceTurn();
   }
 
-  function showComparisonOverlay(sA, sB, aWins, titleLabel = "VS", onDone = null) {
+  function showComparisonOverlay(sA, sB, aWins, titleLabel = "VS", onDone = null, winAmt = 0) {
     const evA = evalTpHand(sA.cards);
     const evB = evalTpHand(sB.cards);
     vsOverlay.replaceChildren();
@@ -3438,8 +3474,11 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
       if (settled) return;
       settled = true;
       vsOverlay.hidden = true;
+      playTpSfx("popup_close", 0.72, 60);
       if (onDone) onDone();
     };
+    playTpSfx("popup_open", 0.85, 60);
+    if (titleLabel === "VS") playTpSfx("showdown", 0.95, 80);
 
     const panel = el("div", "tp-vs-panel");
     const ribbon = el("div", "tp-vs-ribbon");
@@ -3479,14 +3518,15 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
 
       const row = el("div", "tp-vs-cards");
       s.cards.forEach(c => {
-        row.append(imgNode(tpCardFaceSvg(c.r, c.s), `${rankNames[c.r]} of ${suitNames[c.s]}`));
+        row.append(imgNode(tpCardFacePath(c.r, c.s), `${rankNames[c.r]} of ${suitNames[c.s]}`));
       });
 
       const badge = el("div", `tp-vs-badge ${isWin ? "is-win" : "is-lose"}`);
       if (isWin) {
+        const winTxt = titleLabel === "VS" && winAmt > 0 ? `${tr("WIN")} +₹${fmtRs(winAmt)}` : tr("WIN");
         badge.append(
           imgNode(tpLaurelSvg, "", "tp-vs-laurel"),
-          el("span", "", tr("WIN")),
+          el("span", "", winTxt),
           imgNode(tpLaurelSvg, "", "tp-vs-laurel is-right")
         );
       } else {
@@ -3510,6 +3550,7 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
     if (!activeHand || turnIdx !== 2 || seats[2].packed) return;
     stopTurnTimer();
     if (type === "pack") {
+      playTpSfx("pack_fold", 0.9, 60);
       seats[2].packed = true;
       seats[2].timedOut = false;
       seeBtn.hidden = true;
@@ -3530,7 +3571,7 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
     seats[2].timedOut = false;
     if (mult === 2) roundUnit = Math.min(boot * 8, Math.round(roundUnit * 2 * 100) / 100);
     tossBetChip(2, cost);
-    playCoinDrop();
+    playTpSfx("chip_place", 0.92, 40);
 
     if (isSideShow) {
       const prevIdx = prevActiveIndex(2);
@@ -3586,29 +3627,93 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
       handEpoch++;
       winnerSeatIdx = winner.idx;
       flyTpChip(winner.idx, wonAmount, true);
+      playTpSfx("chip_collect", 0.95, 60);
       if (winner.idx === 2) {
         addCash(wonAmount);
-        playTone(880, soundVolume, 0.16);
+        playTpSfx("round_win", 0.96, 80);
         setTickerHtml(meEls.nm.textContent, tr("winning"), fmtRs(wonAmount), `in ${mode}`);
       } else {
+        playTpSfx("round_lose", 0.88, 80);
         setTickerHtml(winner.name, tr("winning"), fmtRs(wonAmount), `in ${mode}`);
       }
       pot = 0;
       shownPot = 0;
       refreshTableUi();
-      bannerNote.textContent = `${winner.isMe ? tr("YOU WIN") : winner.name} +₹${fmtRs(wonAmount)} • ${tr("The game will start in 2 seconds")}`;
-      bannerNote.hidden = false;
+
+      dealerZone.classList.add("is-hidden-win");
+      ctrlBar.classList.add("is-winphase");
+      const heroRow = el("div", "tp-win-hero-row");
+      const avRing = el("div", "tp-win-av-ring");
+      if (winner.isMe) {
+        if (profile?.photo) {
+          const av = el("span", "avatar-sprite tp-av-custom");
+          applyAvatar(av);
+          avRing.append(av);
+        } else {
+          avRing.append(imgNode("tp_assets/av_self.png", meEls.nm.textContent));
+        }
+      } else {
+        avRing.append(imgNode(winner.av || "tp_assets/av_unknown.png", winner.name));
+      }
+      heroRow.append(
+        el("div", "tp-win-halo"),
+        imgNode(tpLaurelSvg, "", "tp-win-laurel-big"),
+        avRing,
+        imgNode(tpLaurelSvg, "", "tp-win-laurel-big is-right")
+      );
+      winStage.replaceChildren(
+        el("div", "tp-win-headline", tr("WINNER")),
+        heroRow,
+        el("div", "tp-win-amt-pill", `+₹${fmtRs(wonAmount)}`)
+      );
+      winStage.hidden = false;
+
+      const nextRing = el("span", "tp-next-ring");
+      const nextSecBold = el("b", "", "3s...");
+      const nextTxt = el("span", "tp-next-txt");
+      nextTxt.append(document.createTextNode(`${tr("Next Round in")} `), nextSecBold);
+      nextPill.replaceChildren(nextRing, nextTxt);
+      nextPill.hidden = false;
+
+      const winWaitMs = 2800;
+      const winStartAt = Date.now();
+      let playedNextChime = false;
+      const tickNext = () => {
+        if (!alive) return;
+        const rem = Math.max(0, winWaitMs - (Date.now() - winStartAt));
+        nextRing.style.setProperty("--tp-next-p", ((rem / winWaitMs) * 100).toFixed(1));
+        nextSecBold.textContent = `${Math.max(1, Math.ceil(rem / 1000))}s...`;
+        if (rem <= 320 && !playedNextChime) {
+          playedNextChime = true;
+          playTpSfx("next_round", 0.85, 80);
+        }
+      };
+      tickNext();
+      if (nextInterval) clearInterval(nextInterval);
+      nextInterval = setInterval(tickNext, 80);
       after(() => {
-        bannerNote.hidden = true;
+        if (nextInterval) {
+          clearInterval(nextInterval);
+          nextInterval = null;
+        }
+        winStage.hidden = true;
+        nextPill.hidden = true;
+        dealerZone.classList.remove("is-hidden-win");
+        ctrlBar.classList.remove("is-winphase");
         startHand();
-      }, 2400);
+      }, winWaitMs);
     };
 
     if (isShowdown) {
-      revealMyCards();
+      const wasSeen = userSeen;
+      if (!userSeen && !seats[2].packed) {
+        userSeen = true;
+        seats[2].seen = true;
+      }
+      revealMyCards(!wasSeen);
       const opp = contenders.find(s => !s.isMe) || seats.find(s => !s.isMe && s.cards.length);
       if (opp && !seats[2].packed) {
-        showComparisonOverlay(seats[2], opp, winner.idx === 2, "VS", announceWinner);
+        showComparisonOverlay(seats[2], opp, winner.idx === 2, "VS", announceWinner, wonAmount);
         return;
       }
     }
@@ -3622,6 +3727,10 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
     vsOverlay.hidden = true;
     rewardOverlay.hidden = true;
     bannerNote.hidden = true;
+    winStage.hidden = true;
+    nextPill.hidden = true;
+    dealerZone.classList.remove("is-hidden-win");
+    ctrlBar.classList.remove("is-winphase");
     winnerSeatIdx = -1;
     activeHand = true;
     userSeen = false;
@@ -3654,7 +3763,7 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
     });
     myCardEls.forEach(im => {
       im.getAnimations?.().forEach(a => a.cancel());
-      im.src = tpCardBackSvg;
+      im.src = tpCardBackImg;
       im.alt = tr("Hidden card");
     });
     meEls.rankPill.hidden = true;
@@ -3663,7 +3772,7 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
     turnIdx = nextActiveIndex(dealerIdx);
     const firstSeq = handEpoch;
     const firstTurn = turnIdx;
-    playCoinDrop();
+    playTpSfx("chip_place", 0.85, 60);
     refreshTableUi();
     for (let step = 0; step < 5; step++) {
       tossBetChip((dealerIdx + 1 + step) % 5, boot, step * 70, 2);
@@ -3853,9 +3962,89 @@ const lobbyBgm = new Audio("background.mp3");
 lobbyBgm.loop = true;
 const gameBgm = new Audio("game-bgm.mp3");
 gameBgm.loop = true;
+const tpLoungeBgm = new Audio("tp_audio/lounge_music_loop.wav");
+tpLoungeBgm.loop = true;
+const TP_SFX_FILES = [
+  "button_tap", "card_deal", "card_flip", "chip_collect", "chip_place",
+  "next_round", "pack_fold", "popup_close", "popup_open",
+  "round_lose", "round_win", "showdown", "timer_tick", "timer_warning", "turn_start"
+];
+const TP_SFX_GAIN = {
+  button_tap: 0.72,
+  card_deal: 0.65,
+  card_flip: 0.85,
+  chip_collect: 0.9,
+  chip_place: 0.78,
+  next_round: 0.85,
+  pack_fold: 0.82,
+  popup_close: 0.72,
+  popup_open: 0.78,
+  round_lose: 0.9,
+  round_win: 0.96,
+  showdown: 0.95,
+  timer_tick: 0.58,
+  timer_warning: 0.78,
+  turn_start: 0.85,
+};
+const tpSfxBuffers = new Map();
+const tpSfxLoading = new Set();
+const tpSfxLastAt = new Map();
+let tpAudioPreloaded = false;
 let coinDropBuffer = null;
 let coinDropLoading = false;
 let lastCoinDropAt = 0;
+
+function ensureTpSfxLoaded(name) {
+  if (!name || tpSfxBuffers.has(name) || tpSfxLoading.has(name) || !window.AudioContext) return;
+  tpSfxLoading.add(name);
+  try {
+    audio ??= new window.AudioContext();
+    fetch(`tp_audio/${name}.wav`)
+      .then(res => (res.ok ? res.arrayBuffer() : Promise.reject()))
+      .then(buf => audio.decodeAudioData(buf))
+      .then(decoded => { tpSfxBuffers.set(name, decoded); })
+      .catch(() => {})
+      .finally(() => { tpSfxLoading.delete(name); });
+  } catch {
+    tpSfxLoading.delete(name);
+  }
+}
+
+function preloadTpAudio() {
+  if (tpAudioPreloaded) return;
+  tpAudioPreloaded = true;
+  TP_SFX_FILES.forEach(ensureTpSfxLoaded);
+}
+
+function playTpSfx(name, volMult = 1, minGapMs = 45) {
+  if (!soundVolume || document.hidden || !name) return;
+  const nowMs = Date.now();
+  const prevAt = tpSfxLastAt.get(name) || 0;
+  if (nowMs - prevAt < minGapMs) return;
+  tpSfxLastAt.set(name, nowMs);
+  ensureTpSfxLoaded(name);
+  const gainScale = (TP_SFX_GAIN[name] ?? 0.8) * volMult;
+  const vol = Math.min(1, Math.max(0.08, (soundVolume / 80) * gainScale));
+  try {
+    const decoded = tpSfxBuffers.get(name);
+    if (decoded && audio) {
+      if (audio.state === "suspended") audio.resume().catch(() => {});
+      const src = audio.createBufferSource();
+      const gain = audio.createGain();
+      src.buffer = decoded;
+      gain.gain.setValueAtTime(vol, audio.currentTime);
+      src.connect(gain).connect(audio.destination);
+      src.onended = () => { src.disconnect(); gain.disconnect(); };
+      src.start(audio.currentTime);
+      return;
+    }
+  } catch {}
+  try {
+    const fallback = new Audio(`tp_audio/${name}.wav`);
+    fallback.volume = vol;
+    fallback.play().catch(() => {});
+  } catch {}
+}
 
 function ensureCoinDropLoaded() {
   if (coinDropBuffer || coinDropLoading || !window.AudioContext) return;
@@ -3925,15 +4114,24 @@ function syncMusic() {
   if (!musicVolume || document.hidden || !loggedIn || !accountScreen.hidden) {
     lobbyBgm.pause();
     gameBgm.pause();
+    tpLoungeBgm.pause();
     return;
   }
   const vol = Math.min(1, Math.max(0, musicVolume / 100));
-  if (inGameMusic) {
+  const isTpTable = !hubScreen.hidden && hubScreen.className === "hub-tptable";
+  if (isTpTable) {
     lobbyBgm.pause();
+    gameBgm.pause();
+    tpLoungeBgm.volume = Math.min(1, Math.max(0, vol * 0.58));
+    tpLoungeBgm.play().catch(() => {});
+  } else if (inGameMusic) {
+    lobbyBgm.pause();
+    tpLoungeBgm.pause();
     gameBgm.volume = vol;
     gameBgm.play().catch(() => {});
   } else {
     gameBgm.pause();
+    tpLoungeBgm.pause();
     lobbyBgm.volume = vol;
     lobbyBgm.play().catch(() => {});
   }
@@ -3941,7 +4139,13 @@ function syncMusic() {
 
 document.addEventListener("visibilitychange", syncMusic);
 document.addEventListener("click", event => {
-  if (event.target.closest("button:not(:disabled)")) playTone(480, soundVolume, .07);
+  const btn = event.target.closest("button:not(:disabled)");
+  if (!btn) return;
+  if (btn.closest(".hub-tptable, .hub-tplobby")) {
+    playTpSfx("button_tap", 0.9, 35);
+    return;
+  }
+  playTone(480, soundVolume, .07);
 }, true);
 document.addEventListener("pointerdown", () => {
   ensureCoinDropLoaded();
