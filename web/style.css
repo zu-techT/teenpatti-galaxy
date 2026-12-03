@@ -1431,3 +1431,5 @@ dialog::backdrop{background:#070315df}
 @keyframes rrPlayerWinPulse{0%{transform:scale(.55);opacity:0}22%{transform:scale(1.12);opacity:1}75%{transform:scale(1);opacity:.95}100%{transform:scale(1.18);opacity:0}}
 @keyframes rrWalletWinPulse{0%,100%{filter:none;text-shadow:0 2px 4px #000}50%{filter:brightness(1.55);text-shadow:0 0 8px #fff1a6,0 0 20px #f59e0b}}
 @media (prefers-reduced-motion:reduce){.rr-reference-mode .rr-prof-pill.rr-player-win::after,.rr-reference-mode .rr-bal-pill.rr-wallet-win .rr-bal-val{animation:none!important}}
+
+.rr-reference-mode .rr-fly-layer{z-index:39}
