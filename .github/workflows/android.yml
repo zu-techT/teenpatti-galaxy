@@ -38,6 +38,8 @@ jobs:
           unzip -l dist/Codexmaster-Game-Club.apk | grep -q 'assets/flutter_assets/web/index.html'
           unzip -l dist/Codexmaster-Game-Club.apk | grep -q 'assets/flutter_assets/web/cards/ace_of_spades.svg'
           unzip -l dist/Codexmaster-Game-Club.apk | grep -q 'assets/flutter_assets/web/tp_assets/dealer.png'
+          unzip -l dist/Codexmaster-Game-Club.apk | grep -q 'assets/flutter_assets/web/cs_assets/cs_sym_wild.png'
+          unzip -l dist/Codexmaster-Game-Club.apk | grep -q 'assets/flutter_assets/web/cs_audio/cs_bgm_main.wav'
           unzip -l dist/Codexmaster-Game-Club.apk | grep -q 'lib/arm64-v8a/libflutter.so'
           ! unzip -l dist/Codexmaster-Game-Club.apk | grep -qE 'lib/(armeabi-v7a|x86|x86_64)/'
       - uses: actions/upload-artifact@v4

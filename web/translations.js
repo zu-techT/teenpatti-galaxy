@@ -243,6 +243,14 @@ const hindi = {
   "Horse Racing":"हॉर्स रेसिंग", "Next Round":"अगला राउंड", "Rebet":"दोहराएँ", "Clear":"साफ़ करें",
   "Online Players":"ऑनलाइन खिलाड़ी", "Race Trend":"रेस ट्रेंड", "Bet Stops!":"दांव बंद!", "Insufficient cash!":"पर्याप्त बैलेंस नहीं!",
   "You need at least ₹10 to bet.":"दांव लगाने के लिए कम से कम ₹10 चाहिए।",
+  "Cricket Star":"क्रिकेट स्टार", "Cricket Clash":"क्रिकेट स्टार", "GOOD LUCK":"गुड लक",
+  "TOTAL BET":"कुल दांव", "TOTAL WIN":"कुल जीत", "HOLD FOR AUTO":"ऑटो के लिए दबाएँ",
+  "AUTO":"ऑटो", "STOP":"रोकें", "TURBO":"टर्बो", "FREE SPINS":"फ़्री स्पिन",
+  "YOU WIN":"आप जीते", "5 Free Games":"5 फ़्री गेम्स", "START":"शुरू करें",
+  "243 WAYS PAYTABLE":"243 वेज़ पे-टेबल", "BIG WIN!":"बड़ी जीत!",
+  "Only VIP player can use this feature":"यह फ़ीचर केवल VIP खिलाड़ियों के लिए है",
+  "Add any amount of cash to become a VIP player":"VIP खिलाड़ी बनने के लिए कोई भी कैश जोड़ें",
+  "Add Cash":"कैश जोड़ें",
 };
 
 let language = "en";

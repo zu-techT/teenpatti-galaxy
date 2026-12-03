@@ -16,3 +16,5 @@ flutter:
     - web/tp_audio/
     - web/hr_assets/
     - web/hr_audio/
+    - web/cs_assets/
+    - web/cs_audio/
