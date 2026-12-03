@@ -4382,7 +4382,7 @@ function openRoyalRouletteArena() {
     } catch {}
   }
 
-  const shell = el("section", "rr-shell");
+  const shell = el("section", "rr-shell rr-reference-mode");
   shell.setAttribute("aria-label", tr("Royal Roulette"));
 
   // Top Bar
@@ -4465,10 +4465,13 @@ function openRoyalRouletteArena() {
   const wheelStage = el("div", "rr-wheel-stage");
   const wheelCanvas = document.createElement("canvas");
   wheelCanvas.className = "rr-wheel-canvas";
+  const wheelMotion = imgEl("rr_assets/rr_wheel_spin.gif", "", "rr-wheel-motion");
+  wheelMotion.setAttribute("aria-hidden", "true");
   wheelStage.append(
     wheelCanvas,
     imgEl("rr_assets/rr_wheel_bowl.png", "Wheel", "rr-wheel-bowl"),
-    imgEl("rr_assets/rr_chip_stacks.png", "", "rr-wheel-stacks")
+    imgEl("rr_assets/rr_chip_stacks.png", "", "rr-wheel-stacks"),
+    wheelMotion
   );
 
   // Right Desk (Status + Results + Board)
@@ -4695,6 +4698,7 @@ function openRoyalRouletteArena() {
   }
 
   function syncUi() {
+    shell.classList.toggle("rr-is-spinning", phase === "spinning");
     balValEl.textContent = `₹ ${formatTpAmount(totalRs())}`;
     totalBetValEl.textContent = `₹ ${fmtMoney(sumBets(myBets))}`;
     const locked = phase !== "betting";

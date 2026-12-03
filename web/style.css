@@ -1320,3 +1320,7 @@ dialog::backdrop{background:#070315df}
 
 
 
+
+.rr-reference-mode .rr-quick-strip .rr-qb-ico,.rr-reference-mode .rr-quick-strip .rr-qb-lbl,.rr-reference-mode .rr-quick-strip .rr-qb-sub,.rr-reference-mode .rr-quick-strip>button>img{visibility:hidden}
+.rr-reference-mode .rr-out-grid .rr-diamond{visibility:hidden}
+.rr-reference-mode .rr-prof-meta strong,.rr-reference-mode .rr-phase-lbl{background:rgba(5,8,14,.58);border-radius:.18cqw;padding:0 .14cqw}
