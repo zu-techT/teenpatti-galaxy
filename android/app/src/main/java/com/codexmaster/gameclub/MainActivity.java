@@ -128,10 +128,8 @@ public final class MainActivity extends FlutterActivity {
                         mime = "image/svg+xml";
                     } else if (file.matches("^(?:tp|hr)_assets/[a-z0-9_]+\\.png$")) {
                         mime = "image/png";
-                    } else if (file.matches("^tp_audio/[a-z0-9_]+\\.wav$")) {
+                    } else if (file.matches("^(?:tp|hr)_audio/[a-z0-9_]+\\.wav$")) {
                         mime = "audio/wav";
-                    } else if (file.matches("^hr_audio/[a-z0-9_]+\\.m4a$")) {
-                        mime = "audio/mp4";
                     } else {
                         switch (file) {
                             case "index.html": mime = "text/html"; break;

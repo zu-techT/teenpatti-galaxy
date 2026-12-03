@@ -1041,3 +1041,11 @@ dialog::backdrop{background:#070315df}
   .hr-lane-head-img{height:60px}
   .hr-chip-pick{width:46px;height:46px}
 }
+/* Horse Racing v2 Real-Match Enhancements */
+.hr-lane-card.is-win{background:radial-gradient(ellipse at 55% 55%,rgba(234,179,8,.58),rgba(202,138,4,.42) 55%,rgba(20,83,45,.88))}
+.hr-card-winstamp{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(1rem,3.1vh,1.75rem);font-weight:950;font-style:italic;letter-spacing:.03em;color:#fff7ae;text-shadow:0 2px 0 #b45309,0 4px 10px rgba(0,0,0,.92);background:linear-gradient(180deg,rgba(250,204,21,.16),rgba(180,83,9,.28));z-index:5;pointer-events:none;animation:hrWinSlide .3s ease}
+.hr-mini-chip{width:clamp(15px,3.7vh,21px);height:clamp(15px,3.7vh,21px);filter:drop-shadow(0 2px 2px rgba(0,0,0,.78))}
+.hr-payout-pop{top:10%;font-size:clamp(.88rem,2.6vh,1.35rem);font-weight:950;letter-spacing:-.02em;color:#fde047;-webkit-text-stroke:1px #7c2d12;text-shadow:0 2px 0 #7c2d12,0 3px 8px rgba(0,0,0,.92),0 0 12px rgba(245,158,11,.95);animation:hrPayoutFloat 1.95s cubic-bezier(.22,1,.36,1) forwards}
+.hr-star-fly{position:fixed;left:0;top:0;font-size:clamp(15px,3vh,22px);line-height:1;color:#fde047;text-shadow:0 0 8px #facc15,0 0 16px #f59e0b;pointer-events:none;z-index:36;will-change:transform,opacity}
+.hr-odds-card{left:23.5%;top:7%;padding:4px 9px;gap:2px;background:rgba(15,23,42,.56);border-color:rgba(255,255,255,.26)}
+
