@@ -4724,24 +4724,30 @@ function openRoyalRouletteArena() {
     renderPoints();
   }
 
-  function flyChip(fromEl, toEl, chipSrc) {
+  function flyChip(fromEl, toEl, chipSrc, effect = "place") {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const fr = fromEl?.getBoundingClientRect?.();
     const trRect = toEl?.getBoundingClientRect?.();
     if (!fr?.width || !trRect?.width) return;
-    const sx = fr.left + fr.width * 0.5 - 11;
-    const sy = fr.top + fr.height * 0.5 - 11;
-    const ex = trRect.left + trRect.width * (0.35 + Math.random() * 0.3) - 11;
-    const ey = trRect.top + trRect.height * (0.35 + Math.random() * 0.3) - 11;
+    const isWin = effect === "win";
+    const tokenHalf = isWin ? 15 : 11;
+    const sx = fr.left + fr.width * (0.42 + Math.random() * 0.16) - tokenHalf;
+    const sy = fr.top + fr.height * (0.42 + Math.random() * 0.16) - tokenHalf;
+    const ex = trRect.left + trRect.width * (0.38 + Math.random() * 0.24) - tokenHalf;
+    const ey = trRect.top + trRect.height * (0.38 + Math.random() * 0.24) - tokenHalf;
+    const arc = isWin ? Math.min(100, Math.max(38, Math.abs(ex - sx) * 0.14)) : 24;
+    const midX = (sx + ex) * 0.5 + (Math.random() - 0.5) * (isWin ? 30 : 12);
+    const midY = Math.min(sy, ey) - arc;
     const tok = imgEl(chipSrc || "rr_assets/rr_chip_100.png", "", "rr-fly-chip");
+    if (isWin) tok.classList.add("rr-fly-win");
     flyLayer.append(tok);
     const anim = tok.animate?.(
       [
-        { transform: `translate3d(${sx.toFixed(1)}px,${sy.toFixed(1)}px,0) scale(1.05)`, opacity: 0.96 },
-        { transform: `translate3d(${((sx + ex) * 0.5).toFixed(1)}px,${(Math.min(sy, ey) - 24).toFixed(1)}px,0) scale(1.18)`, opacity: 1, offset: 0.5 },
-        { transform: `translate3d(${ex.toFixed(1)}px,${ey.toFixed(1)}px,0) scale(.72)`, opacity: 0.2 },
+        { transform: `translate3d(${sx.toFixed(1)}px,${sy.toFixed(1)}px,0) scale(.72) rotate(-18deg)`, opacity: 0.96, offset: 0 },
+        { transform: `translate3d(${midX.toFixed(1)}px,${midY.toFixed(1)}px,0) scale(${isWin ? 1.24 : 1.12}) rotate(175deg)`, opacity: 1, offset: 0.52 },
+        { transform: `translate3d(${ex.toFixed(1)}px,${ey.toFixed(1)}px,0) scale(.68) rotate(360deg)`, opacity: 0.1, offset: 1 },
       ],
-      { duration: 380, easing: "cubic-bezier(.22,.8,.36,1)", fill: "forwards" }
+      { duration: isWin ? 760 : 410, easing: isWin ? "cubic-bezier(.16,.74,.25,1)" : "cubic-bezier(.22,.8,.36,1)", fill: "forwards" }
     );
     if (anim) anim.onfinish = () => tok.remove();
     else tok.remove();
@@ -5098,6 +5104,10 @@ function openRoyalRouletteArena() {
       }
     }
     const primaryWinEl = slotMap.get(`n${winNum}`)?.[0]?.btn || winCellEls[0] || boardPanel;
+    const winningBetCells = Object.keys(myBets)
+      .filter(key => rrWinReturnMult(key, winNum) > 0)
+      .map(key => slotMap.get(key)?.[0]?.btn)
+      .filter(Boolean);
 
     let myWin = 0;
     for (const [key, amt] of Object.entries(myBets)) {
@@ -5109,9 +5119,16 @@ function openRoyalRouletteArena() {
     if (myWin > 0) {
       wallet.cash = Math.round((wallet.cash + myWin) * 100) / 100;
       saveWallet();
-      for (let k = 0; k < 4; k++) {
-        after(() => flyChip(primaryWinEl, balPill, "rr_assets/rr_chip_10k.png"), k * 90);
+      const payoutCount = Math.min(7, Math.max(3, Math.ceil(myWin / Math.max(1, myStake))));
+      const payoutChip = chipImgFor(Math.max(10, myWin / payoutCount));
+      for (let k = 0; k < payoutCount; k++) {
+        const source = winningBetCells[k % Math.max(1, winningBetCells.length)] || primaryWinEl;
+        after(() => flyChip(source, profAv, payoutChip, "win"), k * 95);
       }
+      profPill.classList.add("rr-player-win");
+      balPill.classList.add("rr-wallet-win");
+      after(() => profPill.classList.remove("rr-player-win"), 1450);
+      after(() => balPill.classList.remove("rr-wallet-win"), 1450);
       floatGain(balPill, myWin);
       spawnConfetti(myWin >= myStake * 5 ? 64 : 28);
       playCsSfx(myWin >= myStake * 5 ? "rr_sfx_big_win" : "rr_sfx_win", 1.0, 80);
