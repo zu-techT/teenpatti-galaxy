@@ -4467,11 +4467,14 @@ function openRoyalRouletteArena() {
   wheelCanvas.className = "rr-wheel-canvas";
   const wheelMotion = imgEl("rr_assets/rr_wheel_spin.gif", "", "rr-wheel-motion");
   wheelMotion.setAttribute("aria-hidden", "true");
+  const liveBall = el("span", "rr-live-ball");
+  liveBall.setAttribute("aria-hidden", "true");
   wheelStage.append(
     wheelCanvas,
     imgEl("rr_assets/rr_wheel_bowl.png", "Wheel", "rr-wheel-bowl"),
     imgEl("rr_assets/rr_chip_stacks.png", "", "rr-wheel-stacks"),
-    wheelMotion
+    wheelMotion,
+    liveBall
   );
 
   // Right Desk (Status + Results + Board)
@@ -4677,18 +4680,25 @@ function openRoyalRouletteArena() {
     }));
   }
 
-  function renderSlotChips() {
+  function renderSlotChips(animateKeys = new Set()) {
+    const pulseKeys = animateKeys instanceof Set ? animateKeys : new Set(animateKeys ? [animateKeys] : []);
     for (const [key, list] of slotMap.entries()) {
       const myAmt = myBets[key] || 0;
       const botAmt = botBets[key] || 0;
       const tot = myAmt + botAmt;
       list.forEach(({ btn, chipsBox }) => {
         btn.classList.toggle("is-my", myAmt > 0);
+        if (pulseKeys.has(key)) {
+          btn.classList.remove("rr-bet-land");
+          void btn.offsetWidth;
+          btn.classList.add("rr-bet-land");
+          after(() => btn.classList.remove("rr-bet-land"), 460);
+        }
         if (tot <= 0) {
           chipsBox.replaceChildren();
           return;
         }
-        const stack = el("div", "rr-cell-stack");
+        const stack = el("div", "rr-cell-stack" + (pulseKeys.has(key) ? " rr-chip-drop" : ""));
         stack.append(imgEl(chipImgFor(myAmt || botAmt), ""));
         if (tot >= 500) stack.append(imgEl(chipImgFor(tot / 2), ""));
         const lbl = el("span", `rr-cell-amt${myAmt > 0 ? "" : " is-bot"}`, fmtCompact(myAmt > 0 ? myAmt : tot));
@@ -4760,7 +4770,7 @@ function openRoyalRouletteArena() {
     const chipOrigin = chipBtns.find(c => c.val === selectedChip)?.btn || balPill;
     flyChip(chipOrigin, targetBtn || slotMap.get(key)?.[0]?.btn, chipImgFor(selectedChip));
     playCsSfx("rr_sfx_chip_place", 0.92, 25);
-    renderSlotChips();
+    renderSlotChips(new Set([key]));
     syncUi();
   }
 
@@ -5006,6 +5016,10 @@ function openRoyalRouletteArena() {
     // 3D Ivory Roulette Ball
     const bx = cx + Math.cos(ballAngle) * (R * ballRadiusFrac);
     const by = cy + Math.sin(ballAngle) * (R * ballRadiusFrac);
+    const stageRect = wheelStage.getBoundingClientRect();
+    liveBall.style.left = `${((0.5 + Math.cos(ballAngle) * ballRadiusFrac * 0.5) * 100).toFixed(2)}%`;
+    liveBall.style.top = `${((0.5 + Math.sin(ballAngle) * ballRadiusFrac * 0.5 * (sz / (stageRect.height || sz))) * 100).toFixed(2)}%`;
+    liveBall.style.transform = `translate(-50%,-50%) scale(${(0.86 + ballRadiusFrac * 0.3).toFixed(2)})`;
     const br = Math.max(4, R * 0.036);
     ctx.beginPath();
     ctx.arc(bx + 1.5, by + 2, br, 0, Math.PI * 2);
@@ -5217,6 +5231,7 @@ function openRoyalRouletteArena() {
   every(() => {
     if (phase !== "betting") return;
     const drops = 2 + Math.floor(Math.random() * 3);
+    const touchedKeys = new Set();
     for (let d = 0; d < drops; d++) {
       const bIdx = Math.floor(Math.random() * bots.length);
       const bot = bots[bIdx];
@@ -5226,12 +5241,13 @@ function openRoyalRouletteArena() {
       bot.bal -= val;
       bot.bets[key] = (bot.bets[key] || 0) + val;
       botBets[key] = (botBets[key] || 0) + val;
+      touchedKeys.add(key);
       const origin = d === 0 ? onlineBtn : botDom[bIdx].avWrap;
       const target = slotMap.get(key)?.[0]?.btn;
       if (flyLayer.children.length < 22) flyChip(origin, target, chipImgFor(val));
     }
     playCsSfx("rr_sfx_chip_place", 0.35, 280);
-    renderSlotChips();
+    renderSlotChips(touchedKeys);
     syncUi();
   }, 540);
 
