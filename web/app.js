@@ -5247,26 +5247,28 @@ function openRoyalRouletteArena() {
   const BOT_CHIPS = [100, 100, 500, 500, 1000];
   every(() => {
     if (phase !== "betting") return;
-    const drops = 2 + Math.floor(Math.random() * 3);
+    const activeKeys = Object.keys(botBets).filter((key) => botBets[key] > 0);
+    const keyPool = activeKeys.length >= 6 ? activeKeys : BOT_KEYS;
+    const drops = Math.random() < 0.18 ? 2 : 1;
     const touchedKeys = new Set();
     for (let d = 0; d < drops; d++) {
       const bIdx = Math.floor(Math.random() * bots.length);
       const bot = bots[bIdx];
       const val = BOT_CHIPS[Math.floor(Math.random() * BOT_CHIPS.length)];
       if (bot.bal < val) continue;
-      const key = BOT_KEYS[Math.floor(Math.random() * BOT_KEYS.length)];
+      const key = keyPool[Math.floor(Math.random() * keyPool.length)];
       bot.bal -= val;
       bot.bets[key] = (bot.bets[key] || 0) + val;
       botBets[key] = (botBets[key] || 0) + val;
       touchedKeys.add(key);
       const origin = d === 0 ? onlineBtn : botDom[bIdx].avWrap;
       const target = slotMap.get(key)?.[0]?.btn;
-      if (flyLayer.children.length < 22) flyChip(origin, target, chipImgFor(val));
+      if (flyLayer.children.length < 8) flyChip(origin, target, chipImgFor(val));
     }
     playCsSfx("rr_sfx_chip_place", 0.35, 280);
     renderSlotChips(touchedKeys);
     syncUi();
-  }, 540);
+  }, 1200);
 
   // 15s Betting Countdown Timer
   every(() => {

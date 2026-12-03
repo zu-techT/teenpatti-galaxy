@@ -1322,7 +1322,7 @@ dialog::backdrop{background:#070315df}
 
 
 /* Royal Roulette reference layout: proportional 16:9 scene with live controls. */
-.hub-royalroulette:not([hidden]){position:fixed;inset:0;display:grid;place-items:center;background:#05070c;color:#fff;overflow:hidden}
+.hub-royalroulette:not([hidden]){position:fixed;inset:0;display:grid;place-items:center;background:#05070c url("rr_assets/rr_bg_lounge.jpg") center/cover no-repeat;color:#fff;overflow:hidden}
 .hub-royalroulette[hidden]{display:none}
 .rr-shell.rr-reference-mode{position:relative;flex:none;width:min(100vw,177.68dvh);height:min(100dvh,56.28vw);max-width:100%;max-height:100%;aspect-ratio:1672/941;margin:auto;padding:0;display:block;overflow:hidden;container-type:inline-size;background:#070911 url("rr_assets/rr_reference.jpg") center/100% 100% no-repeat;user-select:none}
 .rr-reference-mode .rr-topbar,.rr-reference-mode .rr-body,.rr-reference-mode .rr-footer{position:absolute;inset:0;display:block;width:100%;height:100%;padding:0;margin:0;border:0;border-radius:0;background:transparent;box-shadow:none}
@@ -1433,3 +1433,17 @@ dialog::backdrop{background:#070315df}
 @media (prefers-reduced-motion:reduce){.rr-reference-mode .rr-prof-pill.rr-player-win::after,.rr-reference-mode .rr-bal-pill.rr-wallet-win .rr-bal-val{animation:none!important}}
 
 .rr-reference-mode .rr-fly-layer{z-index:39}
+
+/* Reference scene alignment and mobile fit fixes */
+.rr-reference-mode .rr-top-left{position:absolute;inset:0 auto auto 0;width:100%;height:100%;display:block}
+.rr-reference-mode .rr-prof-pill{left:1%;top:1.5%;width:16.3%;height:9%}
+.rr-reference-mode .rr-prof-meta strong{width:10.3cqw;max-width:none;min-height:2.05em;display:flex;align-items:center;background:rgba(4,8,14,.98);border-radius:.28cqw;padding:0 .2cqw}
+.rr-reference-mode .rr-vip-tag{left:37%;top:57%;width:60%;height:30%;background:rgba(4,8,14,.98);border-radius:999px}
+.rr-reference-mode .rr-bal-pill{left:18.5%;top:2.4%;width:17.2%;height:6%;padding:0 .35cqw;display:flex;align-items:center;justify-content:space-around;border:1px solid rgba(247,202,72,.9);border-radius:999px;background:linear-gradient(180deg,rgba(20,27,42,.98),rgba(4,8,16,.98));box-shadow:inset 0 1px 4px rgba(255,255,255,.12),0 2px 8px rgba(0,0,0,.65)}
+.rr-reference-mode .rr-bal-coin{visibility:visible;width:clamp(20px,2.45cqw,42px);height:clamp(20px,2.45cqw,42px);flex:none}
+.rr-reference-mode .rr-add-btn{visibility:visible;flex:none}
+.rr-reference-mode .rr-add-btn img{width:clamp(20px,2.4cqw,42px);height:clamp(20px,2.4cqw,42px)}
+.rr-reference-mode .rr-clock-txt{inset:15%;background:#050a10;border:1px solid rgba(250,204,21,.55)}
+.rr-reference-mode .rr-phase-meta{background:rgba(4,8,14,.98);border:1px solid rgba(247,202,72,.58);border-radius:999px;padding:.28cqw .55cqw}
+.rr-reference-mode .rr-results-pill{background:rgba(5,9,17,.98);border:1px solid rgba(247,202,72,.65);border-radius:999px;padding:0 .4cqw;box-shadow:0 2px 8px rgba(0,0,0,.65)}
+.rr-reference-mode .rr-cell-amt.is-bot{display:none!important}
