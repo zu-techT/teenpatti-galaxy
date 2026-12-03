@@ -2536,6 +2536,12 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
     return uri;
   };
   const tpCardBackSvg = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 140"><rect width="100" height="140" rx="8" fill="#ffffff"/><rect x="5" y="5" width="90" height="130" rx="5" fill="#be2424"/><rect x="9.5" y="9.5" width="81" height="121" rx="3" fill="none" stroke="#f5a3a3" stroke-width="1.3"/><rect x="13" y="13" width="74" height="114" rx="2" fill="none" stroke="#e06b6b" stroke-width="0.9" stroke-dasharray="2.5 2"/><path d="M50 32 L72 70 L50 108 L28 70 Z" fill="#9f1b1b" stroke="#f5a3a3" stroke-width="1.2"/><path d="M50 44 L64 70 L50 96 L36 70 Z" fill="none" stroke="#fca5a5" stroke-width="1"/><circle cx="50" cy="70" r="8" fill="#be2424" stroke="#f5a3a3" stroke-width="1.2"/></svg>');
+  const tpCrownSpadeSvg = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 72"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbeb"/><stop offset=".45" stop-color="#facc15"/><stop offset="1" stop-color="#b45309"/></linearGradient></defs><path d="M12 58 L4 22 L32 38 L60 6 L88 38 L116 22 L108 58 Z" fill="url(#cg)" stroke="#fef08a" stroke-width="2" stroke-linejoin="round"/><rect x="12" y="56" width="96" height="10" rx="4" fill="#d97706" stroke="#fde68a" stroke-width="1.5"/><circle cx="60" cy="40" r="14" fill="#2c123c" stroke="#fde047" stroke-width="2"/><path d="M60 30 C64 36 68 39 68 43 C68 46 65 48 62.5 47 C61.5 46.6 60.8 46 60.5 45 L62 49.5 L58 49.5 L59.5 45 C59.2 46 58.5 46.6 57.5 47 C55 48 52 46 52 43 C52 39 56 36 60 30 Z" fill="#facc15"/></svg>');
+  const tpMiniCrownSvg = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 42"><defs><linearGradient id="mc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbeb"/><stop offset=".5" stop-color="#facc15"/><stop offset="1" stop-color="#b45309"/></linearGradient></defs><path d="M6 34 L4 12 L20 23 L32 5 L44 23 L60 12 L58 34 Z" fill="url(#mc)" stroke="#fef08a" stroke-width="1.8" stroke-linejoin="round"/><rect x="6" y="33" width="52" height="6" rx="3" fill="#d97706" stroke="#fde68a" stroke-width="1.2"/></svg>');
+  const tpLaurelSvg = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 38"><g fill="#facc15" stroke="#fef08a" stroke-width=".6"><path d="M22 34 C11 29 7 18 11 4" fill="none" stroke="#f59e0b" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="14" cy="29" rx="5" ry="2.4" transform="rotate(-24 14 29)"/><ellipse cx="10" cy="23" rx="5" ry="2.4" transform="rotate(-12 10 23)"/><ellipse cx="8.5" cy="16.5" rx="4.8" ry="2.3" transform="rotate(6 8.5 16.5)"/><ellipse cx="9.5" cy="10" rx="4.5" ry="2.2" transform="rotate(24 9.5 10)"/><ellipse cx="12.5" cy="4.5" rx="4" ry="2" transform="rotate(42 12.5 4.5)"/></g></svg>');
+  if (typeof Image === "function") {
+    ["tp_assets/coin_gold.png", "tp_assets/dealer.png", "tp_assets/winner_banner.png"].forEach(src => { const pre = new Image(); pre.src = src; });
+  }
   const oppRoster = [
     { name: "Ram Prasad", av: "tp_assets/av_ram_prasad.png" },
     { name: "player_r9dz6", av: "tp_assets/av_player_r9dz6.png" },
@@ -2724,53 +2730,67 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
     const h = refEl?.clientHeight || 340;
     return { x: fallbackX * w, y: fallbackY * h, w, h };
   }
-  function flyTpChip(seatIdx, amt, toSeat = false, delayMs = 0) {
+  function flyTpChip(seatIdx, amt, toSeat = false, delayMs = 0, countOverride = 0) {
     const o = seatOriginPct[seatIdx] || seatOriginPct[2];
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced) return false;
+    void felt.offsetWidth;
     const potPt = boxCenterRel(potPill, felt, 0.5, 0.25);
     const chipSrc = seatIdx === 2
       ? (meEls.chipTag && !meEls.chipTag.hidden ? meEls.chipTag : meEls.plate)
       : (seatEls[seatIdx]?.betPill && !seatEls[seatIdx].betPill.hidden ? seatEls[seatIdx].betPill : seatEls[seatIdx]?.box);
     const seatPt = boxCenterRel(chipSrc, felt, o.x / 100, o.y / 100);
-    const dx = seatPt.x - potPt.x;
-    const dy = seatPt.y - potPt.y;
-    const count = toSeat ? 6 : 1;
+    const sx0 = toSeat ? potPt.x : seatPt.x;
+    const sy0 = toSeat ? potPt.y : seatPt.y;
+    const ex0 = toSeat ? seatPt.x : potPt.x;
+    const ey0 = toSeat ? seatPt.y : potPt.y;
+    const count = toSeat ? 6 : (countOverride || 2);
+    const steps = 10;
     for (let k = 0; k < count; k++) {
-      const wrap = el("div", toSeat ? "tp-fly-chip-wrap is-coin-only" : "tp-fly-chip-wrap");
-      wrap.style.left = `${(potPt.x / potPt.w) * 100}%`;
-      wrap.style.top = `${(potPt.y / potPt.h) * 100}%`;
-      wrap.append(imgNode("tp_assets/coin_gold.png", "₹", "tp-fly-coin"));
-      if (!toSeat && amt > 0) wrap.append(el("span", "tp-fly-amt", `₹${fmtRs(amt)}`));
-      felt.append(wrap);
-      const spread = toSeat ? (k - 2.5) * 6 : 0;
-      const frames = toSeat
-        ? [
-            { transform: "translate(-50%,-50%) scale(.75)", opacity: 0.96 },
-            { transform: `translate(-50%,-50%) translate(${dx * 0.52 + spread}px,${dy * 0.42 - 26}px) scale(1.18)`, opacity: 1, offset: 0.5 },
-            { transform: `translate(-50%,-50%) translate(${dx + spread}px,${dy}px) scale(.84)`, opacity: 1, offset: 0.86 },
-            { transform: `translate(-50%,-50%) translate(${dx + spread}px,${dy}px) scale(.68)`, opacity: 0 }
-          ]
-        : [
-            { transform: `translate(-50%,-50%) translate(${dx}px,${dy}px) scale(.9)`, opacity: 0.95 },
-            { transform: `translate(-50%,-50%) translate(${dx}px,${dy}px) scale(1.18)`, opacity: 1, offset: 0.14 },
-            { transform: `translate(-50%,-50%) translate(${dx * 0.46}px,${dy * 0.34 - 24}px) scale(1.12)`, opacity: 1, offset: 0.56 },
-            { transform: "translate(-50%,-50%) scale(.88)", opacity: 1, offset: 0.86 },
-            { transform: "translate(-50%,-50%) scale(.72)", opacity: 0 }
-          ];
-      const anim = wrap.animate(frames, {
-        duration: toSeat ? 680 : 620,
-        delay: delayMs + k * 55,
-        easing: "cubic-bezier(.2,.82,.32,1)",
+      const coinOnly = toSeat || k > 0;
+      const anchor = el("div", "tp-fly-anchor");
+      const wrap = el("div", coinOnly ? "tp-fly-chip-wrap is-coin-only" : "tp-fly-chip-wrap");
+      const coinImg = imgNode("tp_assets/coin_gold.png", "₹", "tp-fly-coin");
+      coinImg.width = 24;
+      coinImg.height = 24;
+      wrap.append(coinImg);
+      if (!coinOnly && amt > 0) wrap.append(el("span", "tp-fly-amt", `₹${fmtRs(amt)}`));
+      anchor.append(wrap);
+      felt.append(anchor);
+      const sx = sx0 + (toSeat ? (k - 2.5) * 4 : (k === 1 ? -4 : 0));
+      const sy = sy0;
+      const ex = ex0 + (toSeat ? (k - 2.5) * 6 : 0);
+      const ey = ey0;
+      const lift = Math.max(26, Math.hypot(ex - sx, ey - sy) * 0.22) + (k % 2) * 8;
+      const cx = (sx + ex) * 0.5;
+      const cy = Math.min(sy, ey) - lift;
+      const frames = [];
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const p = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        const omp = 1 - p;
+        const bx = omp * omp * sx + 2 * omp * p * cx + p * p * ex;
+        const by = omp * omp * sy + 2 * omp * p * cy + p * p * ey;
+        const sc = t < 0.15 ? 0.78 + (t / 0.15) * 0.36 : (t < 0.55 ? 1.14 - (t - 0.15) * 0.1 : 1.1 - (t - 0.55) * 0.65);
+        const op = t < 0.08 ? 0.45 + (t / 0.08) * 0.55 : (t > 0.86 ? Math.max(0, (1 - t) / 0.14) : 1);
+        frames.push({
+          transform: `translate3d(${bx.toFixed(1)}px,${by.toFixed(1)}px,0) scale(${sc.toFixed(3)})`,
+          opacity: op
+        });
+      }
+      const anim = anchor.animate(frames, {
+        duration: toSeat ? 720 : 680,
+        delay: delayMs + (toSeat ? k * 55 : k * 65),
+        easing: "linear",
         fill: "backwards"
       });
-      anim.onfinish = () => wrap.remove();
+      anim.onfinish = () => anchor.remove();
     }
     return true;
   }
-  function tossBetChip(seatIdx, amt, delayMs = 0) {
+  function tossBetChip(seatIdx, amt, delayMs = 0, trailCount = 2) {
     const seq = handEpoch;
-    const launched = flyTpChip(seatIdx, amt, false, delayMs);
+    const launched = flyTpChip(seatIdx, amt, false, delayMs, trailCount);
     if (!launched) {
       shownPot = pot;
       potText.textContent = `₹ ${fmtRs(shownPot)}`;
@@ -2783,7 +2803,7 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
       potPill.classList.remove("is-bump");
       potPill.classList.add("is-bump");
       after(() => potPill.classList.remove("is-bump"), 240);
-    }, delayMs + 500);
+    }, delayMs + 560);
   }
 
   const seatEls = [];
@@ -3089,8 +3109,11 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
 
   function animateDeal() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    void felt.offsetWidth;
     const dPt = boxCenterRel(dealerAv, felt, 0.5, 0.12);
-    const oppRestTx = ["rotate(-12deg) translateY(2px)", "none", "rotate(12deg) translateY(2px)"];
+    const oppEndDeg = [-12, 0, 12];
+    const oppEndY = [2, 0, 2];
+    const steps = 8;
     for (let c = 0; c < 3; c++) {
       for (let step = 0; step < 5; step++) {
         const sIdx = (dealerIdx + 1 + step) % 5;
@@ -3099,16 +3122,35 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
         if (!im) continue;
         im.getAnimations?.().forEach(a => a.cancel());
         const cPt = boxCenterRel(im, felt, o.x / 100, o.y / 100);
-        const dx = dPt.x - cPt.x;
-        const dy = dPt.y - cPt.y;
-        const endTx = sIdx === 2 ? "none" : oppRestTx[c];
-        im.animate(
-          [
-            { transform: `translate(${dx}px,${dy}px) scale(.34)`, opacity: 0 },
-            { transform: endTx, opacity: 1 }
-          ],
-          { duration: 400, delay: 90 + (c * 5 + step) * 34, easing: "cubic-bezier(.22,1,.36,1)", fill: "backwards" }
-        );
+        const sx = dPt.x - cPt.x;
+        const sy = dPt.y - cPt.y;
+        const ex = 0;
+        const ey = sIdx === 2 ? 0 : oppEndY[c];
+        const cx = sx * 0.45;
+        const cy = Math.min(sy, ey) - 26;
+        const endDeg = sIdx === 2 ? 0 : oppEndDeg[c];
+        const startDeg = sx >= 0 ? 28 : -28;
+        const frames = [];
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          const p = 1 - Math.pow(1 - t, 3);
+          const omp = 1 - p;
+          const bx = omp * omp * sx + 2 * omp * p * cx + p * p * ex;
+          const by = omp * omp * sy + 2 * omp * p * cy + p * p * ey;
+          const sc = 0.36 + 0.64 * p;
+          const deg = startDeg + (endDeg - startDeg) * p;
+          const op = t < 0.08 ? 0.35 + (t / 0.08) * 0.65 : 1;
+          frames.push({
+            transform: `translate3d(${bx.toFixed(1)}px,${by.toFixed(1)}px,0) rotate(${deg.toFixed(1)}deg) scale(${sc.toFixed(3)})`,
+            opacity: op
+          });
+        }
+        im.animate(frames, {
+          duration: 460,
+          delay: 320 + (c * 5 + step) * 44,
+          easing: "linear",
+          fill: "backwards"
+        });
       }
     }
   }
@@ -3277,22 +3319,77 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
     const evA = evalTpHand(sA.cards);
     const evB = evalTpHand(sB.cards);
     vsOverlay.replaceChildren();
+    let settled = false;
+    const finishOverlay = () => {
+      if (settled) return;
+      settled = true;
+      vsOverlay.hidden = true;
+      if (onDone) onDone();
+    };
+
+    const panel = el("div", "tp-vs-panel");
+    const ribbon = el("div", "tp-vs-ribbon");
+    const titlePill = el("div", "tp-vs-title-pill");
+    const titleTxt = titleLabel === "VS" ? tr("SHOWDOWN RESULT") : String(titleLabel).toUpperCase();
+    titlePill.append(
+      imgNode(tpLaurelSvg, "", "tp-vs-laurel"),
+      el("span", "", titleTxt),
+      imgNode(tpLaurelSvg, "", "tp-vs-laurel is-right")
+    );
+    ribbon.append(imgNode(tpCrownSpadeSvg, "", "tp-vs-crown-top"), titlePill);
+
+    const closeBtn = button("✕", finishOverlay);
+    closeBtn.className = "tp-vs-close";
+    closeBtn.setAttribute("aria-label", tr("Close"));
+
     const cardSide = (s, ev, isWin) => {
       const d = el("div", "tp-vs-side");
-      d.append(el("b", "", s.isMe ? tr("You") : s.name));
+      const playerRow = el("div", "tp-vs-player");
+      const avWrap = el("div", "tp-vs-av-wrap");
+      const avRing = el("div", "tp-vs-av-ring");
+      if (s.isMe) {
+        if (profile?.photo) {
+          const av = el("span", "avatar-sprite tp-av-custom");
+          applyAvatar(av);
+          avRing.append(av);
+        } else {
+          avRing.append(imgNode("tp_assets/av_self.png", tr("You")));
+        }
+      } else {
+        avRing.append(imgNode(s.av || "tp_assets/av_unknown.png", s.name));
+      }
+      if (isWin) avWrap.append(imgNode(tpMiniCrownSvg, "", "tp-vs-win-crown"));
+      avWrap.append(avRing);
+      const namePill = el("div", "tp-vs-name-pill", s.isMe ? tr("You") : s.name);
+      playerRow.append(avWrap, namePill);
+
       const row = el("div", "tp-vs-cards");
       s.cards.forEach(c => {
         row.append(imgNode(tpCardFaceSvg(c.r, c.s), `${rankNames[c.r]} of ${suitNames[c.s]}`));
       });
-      d.append(row, el("span", "tp-vs-cat", tr(ev.label)), el("em", isWin ? "is-win" : "is-lose", isWin ? tr("WIN") : tr("LOSE")));
+
+      const badge = el("div", `tp-vs-badge ${isWin ? "is-win" : "is-lose"}`);
+      if (isWin) {
+        badge.append(
+          imgNode(tpLaurelSvg, "", "tp-vs-laurel"),
+          el("span", "", tr("WIN")),
+          imgNode(tpLaurelSvg, "", "tp-vs-laurel is-right")
+        );
+      } else {
+        badge.append(el("span", "", tr("LOSE")));
+      }
+      d.append(playerRow, row, el("span", "tp-vs-cat", tr(ev.label)), badge);
       return d;
     };
-    vsOverlay.append(cardSide(sA, evA, aWins), el("strong", "tp-vs-bolt", titleLabel), cardSide(sB, evB, !aWins));
+
+    const vsCenter = el("div", "tp-vs-center");
+    vsCenter.append(el("strong", "tp-vs-bolt", "VS"));
+    const grid = el("div", "tp-vs-grid");
+    grid.append(cardSide(sA, evA, aWins), vsCenter, cardSide(sB, evB, !aWins));
+    panel.append(ribbon, closeBtn, grid);
+    vsOverlay.append(panel);
     vsOverlay.hidden = false;
-    after(() => {
-      vsOverlay.hidden = true;
-      if (onDone) onDone();
-    }, 1700);
+    after(finishOverlay, 2300);
   }
 
   function playerAction(type, mult = 1) {
@@ -3401,7 +3498,7 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
   function startHand() {
     clearAllTimers();
     handEpoch++;
-    felt.querySelectorAll(".tp-fly-chip-wrap").forEach(el => el.remove());
+    felt.querySelectorAll(".tp-fly-anchor, .tp-fly-chip-wrap").forEach(el => el.remove());
     vsOverlay.hidden = true;
     rewardOverlay.hidden = true;
     bannerNote.hidden = true;
@@ -3446,12 +3543,12 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
     playCoinDrop();
     refreshTableUi();
     for (let step = 0; step < 5; step++) {
-      tossBetChip((dealerIdx + 1 + step) % 5, boot, step * 75);
+      tossBetChip((dealerIdx + 1 + step) % 5, boot, step * 70, 1);
     }
     animateDeal();
     updateControls();
     if (turnIdx !== 2) {
-      after(() => runOppTurn(turnIdx), 1150);
+      after(() => runOppTurn(turnIdx), 1800);
     }
   }
 
