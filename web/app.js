@@ -2578,6 +2578,8 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
   };
 
   let pot = 0;
+  let shownPot = 0;
+  let handEpoch = 0;
   let roundUnit = boot;
   let myRoundSpent = 0;
   let activeHand = false;
@@ -2706,11 +2708,11 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
   bannerNote.hidden = true;
 
   const seatOriginPct = [
-    { x: 16, y: 18 },
-    { x: 11, y: 54 },
-    { x: 50, y: 84 },
-    { x: 89, y: 54 },
-    { x: 84, y: 18 }
+    { x: 20, y: 20 },
+    { x: 14, y: 52 },
+    { x: 50, y: 80 },
+    { x: 86, y: 52 },
+    { x: 80, y: 20 }
   ];
   function boxCenterRel(elm, refEl, fallbackX = 0.5, fallbackY = 0.5) {
     const rr = refEl?.getBoundingClientRect ? refEl.getBoundingClientRect() : null;
@@ -2722,44 +2724,66 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
     const h = refEl?.clientHeight || 340;
     return { x: fallbackX * w, y: fallbackY * h, w, h };
   }
-  function flyTpChip(seatIdx, amt, toSeat = false) {
+  function flyTpChip(seatIdx, amt, toSeat = false, delayMs = 0) {
     const o = seatOriginPct[seatIdx] || seatOriginPct[2];
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) return;
-    const potPt = boxCenterRel(potPill, felt, 0.5, 0.27);
-    const seatBox = seatIdx === 2 ? meEls.plate : seatEls[seatIdx]?.box;
-    const seatPt = boxCenterRel(seatBox, felt, o.x / 100, o.y / 100);
+    if (reduced) return false;
+    const potPt = boxCenterRel(potPill, felt, 0.5, 0.25);
+    const chipSrc = seatIdx === 2
+      ? (meEls.chipTag && !meEls.chipTag.hidden ? meEls.chipTag : meEls.plate)
+      : (seatEls[seatIdx]?.betPill && !seatEls[seatIdx].betPill.hidden ? seatEls[seatIdx].betPill : seatEls[seatIdx]?.box);
+    const seatPt = boxCenterRel(chipSrc, felt, o.x / 100, o.y / 100);
     const dx = seatPt.x - potPt.x;
     const dy = seatPt.y - potPt.y;
-    const count = toSeat ? 5 : 1;
+    const count = toSeat ? 6 : 1;
     for (let k = 0; k < count; k++) {
-      const wrap = el("div", "tp-fly-chip-wrap");
+      const wrap = el("div", toSeat ? "tp-fly-chip-wrap is-coin-only" : "tp-fly-chip-wrap");
       wrap.style.left = `${(potPt.x / potPt.w) * 100}%`;
       wrap.style.top = `${(potPt.y / potPt.h) * 100}%`;
       wrap.append(imgNode("tp_assets/coin_gold.png", "₹", "tp-fly-coin"));
       if (!toSeat && amt > 0) wrap.append(el("span", "tp-fly-amt", `₹${fmtRs(amt)}`));
       felt.append(wrap);
-      const spread = toSeat ? (k - 2) * 5 : 0;
+      const spread = toSeat ? (k - 2.5) * 6 : 0;
       const frames = toSeat
         ? [
-            { transform: "translate(-50%,-50%) scale(.78)", opacity: 0.95 },
-            { transform: `translate(-50%,-50%) translate(${dx * 0.55 + spread}px,${dy * 0.45 - 22}px) scale(1.12)`, opacity: 1, offset: 0.5 },
-            { transform: `translate(-50%,-50%) translate(${dx + spread}px,${dy}px) scale(.78)`, opacity: 0 }
+            { transform: "translate(-50%,-50%) scale(.75)", opacity: 0.96 },
+            { transform: `translate(-50%,-50%) translate(${dx * 0.52 + spread}px,${dy * 0.42 - 26}px) scale(1.18)`, opacity: 1, offset: 0.5 },
+            { transform: `translate(-50%,-50%) translate(${dx + spread}px,${dy}px) scale(.84)`, opacity: 1, offset: 0.86 },
+            { transform: `translate(-50%,-50%) translate(${dx + spread}px,${dy}px) scale(.68)`, opacity: 0 }
           ]
         : [
-            { transform: `translate(-50%,-50%) translate(${dx}px,${dy}px) scale(1.05)`, opacity: 1 },
-            { transform: `translate(-50%,-50%) translate(${dx * 0.46}px,${dy * 0.36 - 20}px) scale(1.08)`, opacity: 1, offset: 0.52 },
-            { transform: "translate(-50%,-50%) scale(.76)", opacity: 0 }
+            { transform: `translate(-50%,-50%) translate(${dx}px,${dy}px) scale(.9)`, opacity: 0.95 },
+            { transform: `translate(-50%,-50%) translate(${dx}px,${dy}px) scale(1.18)`, opacity: 1, offset: 0.14 },
+            { transform: `translate(-50%,-50%) translate(${dx * 0.46}px,${dy * 0.34 - 24}px) scale(1.12)`, opacity: 1, offset: 0.56 },
+            { transform: "translate(-50%,-50%) scale(.88)", opacity: 1, offset: 0.86 },
+            { transform: "translate(-50%,-50%) scale(.72)", opacity: 0 }
           ];
-      const anim = wrap.animate(frames, { duration: toSeat ? 480 : 380, delay: k * 52, easing: "cubic-bezier(.22,1,.36,1)" });
+      const anim = wrap.animate(frames, {
+        duration: toSeat ? 680 : 620,
+        delay: delayMs + k * 55,
+        easing: "cubic-bezier(.2,.82,.32,1)",
+        fill: "backwards"
+      });
       anim.onfinish = () => wrap.remove();
     }
-    if (!toSeat) {
-      after(() => {
-        potPill.classList.add("is-bump");
-        after(() => potPill.classList.remove("is-bump"), 220);
-      }, 240);
+    return true;
+  }
+  function tossBetChip(seatIdx, amt, delayMs = 0) {
+    const seq = handEpoch;
+    const launched = flyTpChip(seatIdx, amt, false, delayMs);
+    if (!launched) {
+      shownPot = pot;
+      potText.textContent = `₹ ${fmtRs(shownPot)}`;
+      return;
     }
+    after(() => {
+      if (seq !== handEpoch) return;
+      shownPot = Math.min(pot, Math.round((shownPot + amt) * 100) / 100);
+      potText.textContent = `₹ ${fmtRs(shownPot)}`;
+      potPill.classList.remove("is-bump");
+      potPill.classList.add("is-bump");
+      after(() => potPill.classList.remove("is-bump"), 240);
+    }, delayMs + 500);
   }
 
   const seatEls = [];
@@ -3065,7 +3089,7 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
 
   function animateDeal() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const dPt = boxCenterRel(dealerAv, felt, 0.5, 0.14);
+    const dPt = boxCenterRel(dealerAv, felt, 0.5, 0.12);
     const oppRestTx = ["rotate(-12deg) translateY(2px)", "none", "rotate(12deg) translateY(2px)"];
     for (let c = 0; c < 3; c++) {
       for (let step = 0; step < 5; step++) {
@@ -3083,7 +3107,7 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
             { transform: `translate(${dx}px,${dy}px) scale(.34)`, opacity: 0 },
             { transform: endTx, opacity: 1 }
           ],
-          { duration: 310, delay: (c * 5 + step) * 28, easing: "cubic-bezier(.22,1,.36,1)", fill: "backwards" }
+          { duration: 400, delay: 90 + (c * 5 + step) * 34, easing: "cubic-bezier(.22,1,.36,1)", fill: "backwards" }
         );
       }
     }
@@ -3099,7 +3123,7 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
   }
 
   function refreshTableUi() {
-    potText.textContent = `₹ ${fmtRs(pot)}`;
+    potText.textContent = `₹ ${fmtRs(shownPot)}`;
     meEls.bal.textContent = fmtRs(getCash());
     seats.forEach((s, i) => {
       const activeTurn = activeHand && turnIdx === i && !s.packed;
@@ -3206,7 +3230,7 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
     refreshTableUi();
     updateControls();
     if (turnIdx !== 2) {
-      after(() => runOppTurn(turnIdx), 850 + Math.floor(Math.random() * 550));
+      after(() => runOppTurn(turnIdx), 960 + Math.floor(Math.random() * 480));
     }
   }
 
@@ -3223,7 +3247,7 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
     if (rem === 2 && Math.random() < 0.32 && pot >= boot * 5) {
       pot = Math.round((pot + stake) * 100) / 100;
       s.betShown = stake;
-      flyTpChip(idx, stake);
+      tossBetChip(idx, stake);
       playCoinDrop();
       ui.actionTxt.textContent = tr("Show");
       ui.actionTxt.hidden = false;
@@ -3242,7 +3266,7 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
     const pay = Math.round((s.seen ? roundUnit : Math.max(boot, roundUnit / 2)) * 100) / 100;
     pot = Math.round((pot + pay) * 100) / 100;
     s.betShown = pay;
-    flyTpChip(idx, pay);
+    tossBetChip(idx, pay);
     playCoinDrop();
     ui.actionTxt.textContent = `${s.seen ? tr("Chaal") : tr("Blind")}`;
     ui.actionTxt.hidden = false;
@@ -3291,7 +3315,7 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
     pot = Math.round((pot + cost) * 100) / 100;
     seats[2].betShown = cost;
     if (mult === 2) roundUnit = Math.min(boot * 8, Math.round(roundUnit * 2 * 100) / 100);
-    flyTpChip(2, cost);
+    tossBetChip(2, cost);
     playCoinDrop();
 
     if (isSideShow) {
@@ -3342,6 +3366,7 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
 
     const wonAmount = pot;
     const announceWinner = () => {
+      handEpoch++;
       winnerSeatIdx = winner.idx;
       flyTpChip(winner.idx, wonAmount, true);
       if (winner.idx === 2) {
@@ -3352,6 +3377,7 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
         setTickerHtml(winner.name, tr("winning"), fmtRs(wonAmount), `in ${mode}`);
       }
       pot = 0;
+      shownPot = 0;
       refreshTableUi();
       bannerNote.textContent = `${winner.isMe ? tr("YOU WIN") : winner.name} +₹${fmtRs(wonAmount)} • ${tr("The game will start in 2 seconds")}`;
       bannerNote.hidden = false;
@@ -3374,6 +3400,8 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
 
   function startHand() {
     clearAllTimers();
+    handEpoch++;
+    felt.querySelectorAll(".tp-fly-chip-wrap").forEach(el => el.remove());
     vsOverlay.hidden = true;
     rewardOverlay.hidden = true;
     bannerNote.hidden = true;
@@ -3383,6 +3411,7 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
     myRoundSpent = 0;
     roundUnit = boot;
     pot = 0;
+    shownPot = 0;
     dealerIdx = (dealerIdx + 1) % 5;
     deck = [];
     for (let r = 0; r < 13; r++) for (let s = 0; s < 4; s++) deck.push({ r, s });
@@ -3416,10 +3445,13 @@ function openTeenPattiTable({ mode = "Teen Patti", boot = 0.3, minBuyin = 5, isP
     turnIdx = nextActiveIndex(dealerIdx);
     playCoinDrop();
     refreshTableUi();
+    for (let step = 0; step < 5; step++) {
+      tossBetChip((dealerIdx + 1 + step) % 5, boot, step * 75);
+    }
     animateDeal();
     updateControls();
     if (turnIdx !== 2) {
-      after(() => runOppTurn(turnIdx), 900);
+      after(() => runOppTurn(turnIdx), 1150);
     }
   }
 
