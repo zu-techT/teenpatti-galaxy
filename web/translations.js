@@ -251,6 +251,15 @@ const hindi = {
   "Only VIP player can use this feature":"यह फ़ीचर केवल VIP खिलाड़ियों के लिए है",
   "Add any amount of cash to become a VIP player":"VIP खिलाड़ी बनने के लिए कोई भी कैश जोड़ें",
   "Add Cash":"कैश जोड़ें",
+  "Roulette VIP":"रॉयल रूलेट", "Royal Roulette":"रॉयल रूलेट",
+  "PLACE YOUR BETS":"अपना दांव लगाएँ", "NO MORE BETS":"दांव बंद!",
+  "SPINNING...":"चक्र घूम रहा है...", "PAYOUT!":"जीत!",
+  "Total Bet":"कुल दांव", "HOLD FOR AUTO SPIN":"ऑटो स्पिन के लिए दबाएँ",
+  "AUTO SPIN":"ऑटो स्पिन", "Leaderboard":"लीडरबोर्ड", "History":"इतिहास",
+  "Bonus":"बोनस", "Online":"ऑनलाइन", "RED":"लाल", "BLACK":"काला",
+  "ZERO":"जीरो", "EVEN":"सम (EVEN)", "ODD":"विषम (ODD)",
+  "HIGH":"हाई (19-36)", "LOW":"लो (1-18)", "Sec":"सेकंड",
+  "No bets placed yet. Tap table boxes or Spin!":"कोई दांव नहीं लगा। बोर्ड दबाएँ या Spin करें!",
 };
 
 let language = "en";
