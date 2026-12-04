@@ -1331,7 +1331,7 @@ dialog::backdrop{background:#070315df}
 
 .rl-arena{position:relative;flex:1 1 0%;min-height:0;width:100%;box-sizing:border-box;display:grid;grid-template-columns:clamp(195px,29.5vw,325px) minmax(0,1fr);gap:clamp(6px,1.2vw,14px);align-items:stretch;padding:2px clamp(8px,1.5vw,16px) 5px}
 .rl-wheel-side{position:relative;height:98%;max-height:100%;aspect-ratio:1/1;align-self:center;justify-self:center;display:grid;place-items:center;transform:translateX(-6%);transition:transform .55s cubic-bezier(.22,1,.36,1);z-index:9}
-.rl-wheel-side.is-expanded{transform:translateX(10%) scale(1.1);z-index:16;filter:drop-shadow(0 0 22px rgba(250,204,21,.42))}
+.rl-wheel-side.is-expanded{transform:translateX(1%) scale(1.05);z-index:16;filter:drop-shadow(0 0 24px rgba(250,204,21,.45))}
 .rl-wheel-canvas{width:100%;height:100%;display:block;filter:drop-shadow(0 8px 20px rgba(0,0,0,.85))}
 .rl-wheel-winbox[hidden],.rl-phase-banner[hidden]{display:none!important}
 .rl-wheel-winbox{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:clamp(50px,13.5vh,76px);height:clamp(50px,13.5vh,76px);border-radius:14px;border:3px solid #fde047;box-shadow:0 0 24px rgba(250,204,21,.85),0 8px 20px rgba(0,0,0,.9);display:grid;place-items:center;font-size:clamp(22px,6vh,36px);font-weight:950;color:#fff;z-index:18;animation:csPopBounce .32s ease}
