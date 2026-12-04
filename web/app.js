@@ -5824,7 +5824,31 @@ function openClassicRouletteArena() {
       ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R * 0.98, 0, Math.PI * 2); ctx.clip();
       ctx.drawImage(wheelCropImg, 0, 0, sz, sz); ctx.restore();
     } else {
-      ctx.beginPath(); ctx.arc(cx, cy, R * 0.96, 0, Math.PI * 2); ctx.fillStyle = "#5c240c"; ctx.fill();
+      // Rich 3D Polished Mahogany Bowl + Gold Bezel + Brass Deflectors
+      const bowlGrad = ctx.createRadialGradient(cx - R * 0.2, cy - R * 0.2, R * 0.65, cx, cy, R * 0.98);
+      bowlGrad.addColorStop(0, "#7c2d12");
+      bowlGrad.addColorStop(0.55, "#4a1909");
+      bowlGrad.addColorStop(0.88, "#290c04");
+      bowlGrad.addColorStop(1, "#f59e0b");
+      ctx.beginPath(); ctx.arc(cx, cy, R * 0.97, 0, Math.PI * 2);
+      ctx.fillStyle = bowlGrad; ctx.fill();
+      ctx.lineWidth = 3; ctx.strokeStyle = "#fde047"; ctx.stroke();
+
+      ctx.beginPath(); ctx.arc(cx, cy, R * 0.87, 0, Math.PI * 2);
+      ctx.lineWidth = 1.5; ctx.strokeStyle = "rgba(253, 224, 71, 0.55)"; ctx.stroke();
+
+      for (let d = 0; d < 8; d++) {
+        const da = d * (Math.PI / 4);
+        ctx.save();
+        ctx.translate(cx + Math.cos(da) * R * 0.825, cy + Math.sin(da) * R * 0.825);
+        ctx.rotate(da);
+        ctx.beginPath();
+        ctx.moveTo(R * 0.032, 0); ctx.lineTo(0, R * 0.017);
+        ctx.lineTo(-R * 0.032, 0); ctx.lineTo(0, -R * 0.017);
+        ctx.closePath();
+        ctx.fillStyle = "#fde047"; ctx.fill();
+        ctx.restore();
+      }
     }
     ctx.save(); ctx.translate(cx, cy); ctx.rotate(wheelAngle);
     const rNumOut = R * 0.775, rNumIn = R * 0.615, rCupIn = R * 0.485;
