@@ -4511,50 +4511,50 @@ function openRoyalRouletteArena() {
   resultsPill.append(el("span", "rr-res-title", "Last Results"), resBallsEl, el("span", "", "›"));
   statusRow.append(timerBanner, resultsPill);
 
-  // Emerald Betting Board
+  // Emerald Betting Board (exact percentage coordinates locked to rr_table.png)
   const boardPanel = el("div", "rr-board-panel");
   const slotMap = new Map();
-  function registerBetBtn(key, btn) {
+  function registerBetBtn(key, btn, l, t, w, h) {
+    btn.style.left = l.toFixed(3) + "%";
+    btn.style.top = t.toFixed(3) + "%";
+    btn.style.width = w.toFixed(3) + "%";
+    btn.style.height = h.toFixed(3) + "%";
     const chipsBox = el("div", "rr-cell-chips");
     btn.append(chipsBox);
     (slotMap.get(key) || (slotMap.set(key, []) && slotMap.get(key))).push({ btn, chipsBox });
     btn.addEventListener("click", () => placePlayerBet(key, btn));
+    boardPanel.append(btn);
     return btn;
   }
 
-  const numGrid = el("div", "rr-num-grid");
   const zeroBtn = button("0", () => {});
   zeroBtn.className = "rr-bet-cell c-grn";
   zeroBtn.setAttribute("data-bet", "n0");
-  numGrid.append(registerBetBtn("n0", zeroBtn));
+  registerBetBtn("n0", zeroBtn, 2.35, 6.0, 7.65, 43.2);
 
   for (let row = 0; row < 3; row++) {
+    const rowTop = 6.0 + row * 14.4;
     for (let col = 0; col < 12; col++) {
       const n = col * 3 + (3 - row);
       const b = button(String(n), () => {});
       b.className = `rr-bet-cell c-${rrNumColor(n)}`;
       b.setAttribute("data-bet", `n${n}`);
-      numGrid.append(registerBetBtn(`n${n}`, b));
+      registerBetBtn(`n${n}`, b, 10.1 + col * 6.6, rowTop, 6.6, 14.4);
     }
     const colKey = `col${3 - row}`;
     const colBtn = button("2 to 1", () => {});
     colBtn.className = "rr-bet-cell is-col";
     colBtn.setAttribute("data-bet", colKey);
-    numGrid.append(registerBetBtn(colKey, colBtn));
+    registerBetBtn(colKey, colBtn, 89.4, rowTop, 8.2, 14.4);
   }
 
-  const dozGrid = el("div", "rr-doz-grid");
-  dozGrid.append(el("span", ""));
-  [["d1", "1st 12"], ["d2", "2nd 12"], ["d3", "3rd 12"]].forEach(([k, lbl]) => {
+  [["d1", "1st 12"], ["d2", "2nd 12"], ["d3", "3rd 12"]].forEach(([k, lbl], idx) => {
     const b = button(lbl, () => {});
     b.className = "rr-bet-cell rr-doz-cell";
     b.setAttribute("data-bet", k);
-    dozGrid.append(registerBetBtn(k, b));
+    registerBetBtn(k, b, 10.1 + idx * 26.4, 49.3, 26.4, 13.0);
   });
-  dozGrid.append(el("span", ""));
 
-  const outGrid = el("div", "rr-out-grid");
-  outGrid.append(el("span", ""));
   [
     ["low", "1 - 18", ""],
     ["even", "EVEN", ""],
@@ -4562,24 +4562,20 @@ function openRoyalRouletteArena() {
     ["black", "", "is-blk"],
     ["odd", "ODD", ""],
     ["high", "19 - 36", ""],
-  ].forEach(([k, lbl, dCls]) => {
+  ].forEach(([k, lbl, dCls], idx) => {
     const b = button(lbl, () => {});
     b.className = "rr-bet-cell rr-out-cell";
     b.setAttribute("data-bet", k);
     if (dCls) b.append(el("span", `rr-diamond ${dCls}`));
-    outGrid.append(registerBetBtn(k, b));
+    registerBetBtn(k, b, 10.1 + idx * 13.2, 62.4, 13.2, 13.4);
   });
-  outGrid.append(el("span", ""));
 
-  const quickStrip = el("div", "rr-quick-strip");
-  ["red", "black", "n0", "even", "odd", "high", "low"].forEach(k => {
+  ["red", "black", "n0", "even", "odd", "high", "low"].forEach((k, idx) => {
     const b = button("", () => {});
     b.className = "rr-bet-cell rr-qb-btn";
     b.setAttribute("data-bet", k);
-    quickStrip.append(registerBetBtn(k, b));
+    registerBetBtn(k, b, 2.35 + idx * 13.72, 78.4, 12.88, 17.2);
   });
-
-  boardPanel.append(numGrid, dozGrid, outGrid, quickStrip);
   desk.append(statusRow, boardPanel);
   bodyEl.append(playersRail, wheelStage, desk);
 
@@ -4878,8 +4874,8 @@ function openRoyalRouletteArena() {
 
     const R = sz * 0.5;
     const cx = R;
-    const cy = R * 0.965;
-    const tiltY = 0.88;
+    const cy = R * 0.968;
+    const tiltY = 0.885;
     const step = (Math.PI * 2) / 37;
 
     ctx.save();
@@ -4892,50 +4888,62 @@ function openRoyalRouletteArena() {
     ctx.scale(1, tiltY);
 
     ctx.beginPath();
-    ctx.arc(0, 0, R * 0.86, 0, Math.PI * 2);
-    const trackGrad = ctx.createRadialGradient(0, 0, R * 0.70, 0, 0, R * 0.86);
-    trackGrad.addColorStop(0, "#4c1d0e");
-    trackGrad.addColorStop(0.55, "#782e15");
-    trackGrad.addColorStop(1, "#2a0e05");
+    ctx.arc(0, 0, R * 0.865, 0, Math.PI * 2);
+    const trackGrad = ctx.createRadialGradient(0, 0, R * 0.71, 0, 0, R * 0.865);
+    trackGrad.addColorStop(0, "#3b1307");
+    trackGrad.addColorStop(0.45, "#6e2711");
+    trackGrad.addColorStop(0.82, "#4a1909");
+    trackGrad.addColorStop(1, "#220a03");
     ctx.fillStyle = trackGrad;
     ctx.fill();
+
+    // Inner track lip shadow & gold rim
+    ctx.beginPath();
+    ctx.arc(0, 0, R * 0.752, 0, Math.PI * 2);
+    ctx.strokeStyle = "#f59e0b";
+    ctx.lineWidth = 2;
+    ctx.stroke();
 
     // 8 Brass Diamond Ball Deflectors along the tilted track
     for (let d = 0; d < 8; d++) {
       const a = d * (Math.PI / 4);
-      const dx = Math.cos(a) * R * 0.795;
-      const dy = Math.sin(a) * R * 0.795;
+      const dx = Math.cos(a) * R * 0.802;
+      const dy = Math.sin(a) * R * 0.802;
       ctx.save();
       ctx.translate(dx, dy);
       ctx.rotate(a);
       ctx.beginPath();
-      ctx.moveTo(R * 0.032, 0);
-      ctx.lineTo(0, R * 0.018);
-      ctx.lineTo(-R * 0.032, 0);
-      ctx.lineTo(0, -R * 0.018);
+      ctx.moveTo(R * 0.030, 0);
+      ctx.lineTo(0, R * 0.016);
+      ctx.lineTo(-R * 0.030, 0);
+      ctx.lineTo(0, -R * 0.016);
       ctx.closePath();
-      ctx.fillStyle = "#fde047";
+      const dGrad = ctx.createLinearGradient(-R * 0.02, -R * 0.015, R * 0.02, R * 0.015);
+      dGrad.addColorStop(0, "#fef9c3");
+      dGrad.addColorStop(0.5, "#facc15");
+      dGrad.addColorStop(1, "#b45309");
+      ctx.fillStyle = dGrad;
       ctx.fill();
-      ctx.strokeStyle = "#78350f";
-      ctx.lineWidth = 1;
+      ctx.strokeStyle = "#451a03";
+      ctx.lineWidth = 0.9;
       ctx.stroke();
       ctx.restore();
     }
 
-    // 2. Spinning 37-Pocket European Roulette Rotor (tilted in 3D plane like preview.gif)
+    // 2. Spinning 37-Pocket European Roulette Rotor
     ctx.save();
     ctx.rotate(rotorAngle);
 
-    // Outer gold bezel ring
+    // Outer metallic gold rotor ring
     ctx.beginPath();
-    ctx.arc(0, 0, R * 0.742, 0, Math.PI * 2);
-    ctx.fillStyle = "#d97706";
+    ctx.arc(0, 0, R * 0.744, 0, Math.PI * 2);
+    ctx.fillStyle = "#b45309";
     ctx.fill();
 
-    const rNumOut = R * 0.726;
-    const rNumIn = R * 0.572;
-    const rCupIn = R * 0.432;
-    const fontSize = Math.max(8, Math.round(R * 0.074));
+    const rNumOut = R * 0.730;
+    const rNumIn = R * 0.576;
+    const rCupIn = R * 0.436;
+    const fontSize = Math.max(8, Math.round(R * 0.073));
     ctx.font = `900 ${fontSize}px system-ui, -apple-system, sans-serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
@@ -4947,26 +4955,28 @@ function openRoyalRouletteArena() {
       const a1 = aMid + step / 2;
       const col = rrNumColor(num);
 
-      // Number sector
+      // Number ring sector with rich shading
       ctx.beginPath();
       ctx.arc(0, 0, rNumOut, a0, a1);
       ctx.arc(0, 0, rNumIn, a1, a0, true);
       ctx.closePath();
-      ctx.fillStyle = col === "grn" ? "#15803d" : (col === "red" ? "#c81e1e" : "#141821");
+      ctx.fillStyle = col === "grn" ? "#16a34a" : (col === "red" ? "#dc2626" : "#111622");
       ctx.fill();
-      ctx.strokeStyle = "#facc15";
-      ctx.lineWidth = 0.9;
-      ctx.stroke();
 
-      // Recessed pocket cup sector (where the ball lands)
+      // Recessed pocket cup sector (with inner depth)
       ctx.beginPath();
       ctx.arc(0, 0, rNumIn, a0, a1);
       ctx.arc(0, 0, rCupIn, a1, a0, true);
       ctx.closePath();
-      ctx.fillStyle = col === "grn" ? "#14532d" : (col === "red" ? "#991b1b" : "#090d16");
+      ctx.fillStyle = col === "grn" ? "#14532d" : (col === "red" ? "#7f1d1d" : "#070a12");
       ctx.fill();
-      ctx.strokeStyle = "#eab308";
-      ctx.lineWidth = 1.1;
+
+      // 3D Gold Pocket Divider Fret (raised metallic bar between pockets)
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a0) * rCupIn, Math.sin(a0) * rCupIn);
+      ctx.lineTo(Math.cos(a0) * rNumOut, Math.sin(a0) * rNumOut);
+      ctx.strokeStyle = "#fde047";
+      ctx.lineWidth = 1.35;
       ctx.stroke();
 
       // Crisp radial pocket number
@@ -4979,27 +4989,44 @@ function openRoyalRouletteArena() {
       ctx.restore();
     }
 
-    // Inner gold separator ring & mahogany cone
+    // Concentric 3D gold rings separating number track, pocket cups & cone
+    [rNumOut, rNumIn, rCupIn].forEach((rad, idx) => {
+      ctx.beginPath();
+      ctx.arc(0, 0, rad, 0, Math.PI * 2);
+      ctx.strokeStyle = idx === 1 ? "#fef08a" : "#eab308";
+      ctx.lineWidth = idx === 2 ? 2.2 : 1.3;
+      ctx.stroke();
+    });
+
+    // Polished Mahogany Center Cone with rotating wood-grain sheen
     ctx.beginPath();
-    ctx.arc(0, 0, rCupIn, 0, Math.PI * 2);
-    const coneGrad = ctx.createRadialGradient(0, 0, R * 0.06, 0, 0, rCupIn);
-    coneGrad.addColorStop(0, "#92400e");
-    coneGrad.addColorStop(0.55, "#5c240c");
-    coneGrad.addColorStop(1, "#2d1005");
+    ctx.arc(0, 0, rCupIn - 1, 0, Math.PI * 2);
+    const coneGrad = ctx.createRadialGradient(0, 0, R * 0.04, 0, 0, rCupIn);
+    coneGrad.addColorStop(0, "#7c2d12");
+    coneGrad.addColorStop(0.5, "#541d0b");
+    coneGrad.addColorStop(1, "#260b03");
     ctx.fillStyle = coneGrad;
     ctx.fill();
-    ctx.strokeStyle = "#fde047";
-    ctx.lineWidth = 1.6;
-    ctx.stroke();
+
+    // Subtle rotating wood grain reflection streaks so cone rotation is visibly realistic
+    for (let s = 0; s < 4; s++) {
+      const sa = s * (Math.PI / 2) + 0.35;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.arc(0, 0, rCupIn - 1.5, sa, sa + 0.28);
+      ctx.closePath();
+      ctx.fillStyle = s % 2 === 0 ? "rgba(253, 224, 71, 0.08)" : "rgba(0, 0, 0, 0.14)";
+      ctx.fill();
+    }
 
     ctx.restore(); // end rotor rotation
 
-    // 3. Stationary studio light reflection & rim depth (stays fixed in 3D space)
-    const sheen = ctx.createRadialGradient(-R * 0.22, -R * 0.24, R * 0.05, 0, 0, R * 0.85);
-    sheen.addColorStop(0, "rgba(255, 252, 230, 0.22)");
-    sheen.addColorStop(0.45, "rgba(255, 255, 255, 0.02)");
+    // 3. Stationary studio light reflection & bowl shadow (stays fixed in 3D space)
+    const sheen = ctx.createRadialGradient(-R * 0.24, -R * 0.26, R * 0.04, 0, 0, R * 0.85);
+    sheen.addColorStop(0, "rgba(255, 252, 235, 0.24)");
+    sheen.addColorStop(0.42, "rgba(255, 255, 255, 0.02)");
     sheen.addColorStop(0.84, "rgba(0, 0, 0, 0.14)");
-    sheen.addColorStop(1, "rgba(0, 0, 0, 0.36)");
+    sheen.addColorStop(1, "rgba(0, 0, 0, 0.38)");
     ctx.beginPath();
     ctx.arc(0, 0, R * 0.85, 0, Math.PI * 2);
     ctx.fillStyle = sheen;
@@ -5007,18 +5034,18 @@ function openRoyalRouletteArena() {
 
     ctx.restore(); // end 3D perspective tilt
 
-    // 4. Helper functions for Ball & Upright Stationary 3D Brass Turret Hub
+    // 4. Helper functions for Ball & Sleek Compact 3D Brass Turret Finial
     const drawBall = () => {
       const bx = cx + Math.cos(ballAngle) * (R * ballRadiusFrac);
       const by = cy + Math.sin(ballAngle) * (R * ballRadiusFrac * tiltY);
-      const br = Math.max(4, R * 0.036);
+      const br = Math.max(3.8, R * 0.032);
       ctx.beginPath();
-      ctx.arc(bx + 1.5, by + 2.2, br, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(0,0,0,.52)";
+      ctx.arc(bx + 1.4, by + 2.0, br, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(0, 0, 0, 0.56)";
       ctx.fill();
-      const ballGrad = ctx.createRadialGradient(bx - br * 0.35, by - br * 0.35, br * 0.1, bx, by, br);
+      const ballGrad = ctx.createRadialGradient(bx - br * 0.36, by - br * 0.36, br * 0.08, bx, by, br);
       ballGrad.addColorStop(0, "#ffffff");
-      ballGrad.addColorStop(0.68, "#e2e8f0");
+      ballGrad.addColorStop(0.65, "#f1f5f9");
       ballGrad.addColorStop(1, "#94a3b8");
       ctx.beginPath();
       ctx.arc(bx, by, br, 0, Math.PI * 2);
@@ -5026,19 +5053,79 @@ function openRoyalRouletteArena() {
       ctx.fill();
     };
 
-    const drawHub = () => {
-      if (wheelHubImg && wheelHubImg.complete && wheelHubImg.naturalWidth) {
-        const hubSz = sz * 0.34;
-        ctx.drawImage(wheelHubImg, cx - hubSz * 0.5, cy - hubSz * 0.56, hubSz, hubSz);
+    const drawSleekTurret = () => {
+      const u = R * 0.145;
+      ctx.save();
+      ctx.translate(cx, cy);
+
+      // Soft cast shadow on mahogany cone
+      ctx.beginPath();
+      ctx.ellipse(2, u * 0.38, u * 1.18, u * 0.72, 0, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(0, 0, 0, 0.48)";
+      ctx.fill();
+
+      // Base brass collar
+      const gBase = ctx.createLinearGradient(-u, 0, u, 0);
+      gBase.addColorStop(0, "#78350f");
+      gBase.addColorStop(0.32, "#fde047");
+      gBase.addColorStop(0.55, "#fffbeb");
+      gBase.addColorStop(0.8, "#d97706");
+      gBase.addColorStop(1, "#451a03");
+
+      ctx.beginPath();
+      ctx.ellipse(0, u * 0.22, u * 1.02, u * 0.62, 0, 0, Math.PI * 2);
+      ctx.fillStyle = gBase;
+      ctx.fill();
+      ctx.strokeStyle = "#451a03";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // Mid tiered brass ring
+      ctx.beginPath();
+      ctx.ellipse(0, -u * 0.04, u * 0.72, u * 0.44, 0, 0, Math.PI * 2);
+      ctx.fillStyle = gBase;
+      ctx.fill();
+      ctx.stroke();
+
+      // Sleek vertical spindle shaft
+      ctx.beginPath();
+      ctx.roundRect(-u * 0.30, -u * 1.05, u * 0.60, u * 0.96, u * 0.14);
+      ctx.fillStyle = gBase;
+      ctx.fill();
+      ctx.stroke();
+
+      // 4 mini decorative horizontal cross-knobs (subtle rotating accent)
+      for (let k = 0; k < 4; k++) {
+        const ka = rotorAngle * 0.8 + k * (Math.PI / 2);
+        const kx = Math.cos(ka) * u * 0.48;
+        const ky = -u * 0.68 + Math.sin(ka) * u * 0.18;
+        ctx.beginPath();
+        ctx.arc(kx, ky, u * 0.14, 0, Math.PI * 2);
+        ctx.fillStyle = Math.sin(ka) > 0 ? "#fef08a" : "#b45309";
+        ctx.fill();
       }
+
+      // Top finial cap
+      ctx.beginPath();
+      ctx.ellipse(0, -u * 1.12, u * 0.48, u * 0.28, 0, 0, Math.PI * 2);
+      ctx.fillStyle = gBase;
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.ellipse(-u * 0.08, -u * 1.16, u * 0.24, u * 0.12, 0, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.75)";
+      ctx.fill();
+
+      ctx.restore();
     };
 
-    // Depth sort: if ball is behind the upper turret, draw ball first so turret overlaps naturally
+    // Depth sort: if ball is behind the upper turret, draw ball first
     if (Math.sin(ballAngle) < -0.15 && ballRadiusFrac < 0.62) {
       drawBall();
-      drawHub();
+      drawSleekTurret();
     } else {
-      drawHub();
+      drawSleekTurret();
       drawBall();
     }
 

@@ -1249,17 +1249,13 @@ dialog::backdrop{background:#070315df}
 .rr-res-ball.c-grn{background:radial-gradient(circle at 35% 30%,#22c55e,#14532d);border-color:#fde047}
 .rr-res-ball.is-new{box-shadow:0 0 8px #fde047,inset 0 2px 3px rgba(255,255,255,.4);border-color:#fde047;transform:scale(1.08)}
 
-.rr-board-panel{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:space-between;gap:2px;padding:2.2% 1.8%;border-radius:14px;background:url("rr_assets/rr_table.png") center/100% 100% no-repeat;border:2px solid #f7ca48;box-shadow:0 0 0 1.5px #784805,0 10px 24px rgba(0,0,0,.78);overflow:hidden}
-.rr-num-grid{flex:3.2 1 0;min-height:0;display:grid;grid-template-columns:6.4% repeat(12,minmax(0,1fr)) 7.2%;grid-template-rows:repeat(3,minmax(0,1fr));gap:2px}
-.rr-bet-cell{position:relative;box-sizing:border-box;overflow:hidden;border:1.5px solid transparent;border-radius:4px;background:transparent;color:transparent;font-size:0;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;transition:transform .08s ease}
+.rr-board-panel{position:relative;flex:1 1 auto;min-height:0;border-radius:14px;background:url("rr_assets/rr_table.png") center/100% 100% no-repeat;border:2px solid #f7ca48;box-shadow:0 0 0 1.5px #784805,0 10px 24px rgba(0,0,0,.78);overflow:hidden}
+.rr-bet-cell{position:absolute;box-sizing:border-box;overflow:hidden;border:1.5px solid transparent;border-radius:4px;background:transparent;color:transparent;font-size:0;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;transition:transform .08s ease}
 .rr-bet-cell:active{transform:scale(.95)}
-.rr-bet-cell.c-grn{grid-row:1/4;grid-column:1;border-radius:8px 4px 4px 8px}
+.rr-bet-cell.c-grn{border-radius:8px 3px 3px 8px}
+.rr-bet-cell.rr-qb-btn{border-radius:9px}
 .rr-bet-cell.is-my{box-shadow:inset 0 0 0 1.5px rgba(253,224,71,.85);background:rgba(253,224,71,.08)}
-.rr-bet-cell.is-win{z-index:4;box-shadow:inset 0 0 0 2px #fef08a,inset 0 0 14px rgba(253,224,71,.78)!important;border-color:#fef08a!important;background:rgba(253,224,71,.24)!important;animation:rrCellWin .45s ease-in-out infinite alternate}
-.rr-doz-grid{flex:0.95 1 0;min-height:0;display:grid;grid-template-columns:6.4% repeat(6,minmax(0,1fr)) 7.2%;gap:2px}
-.rr-out-grid{flex:1.05 1 0;min-height:0;display:grid;grid-template-columns:6.4% repeat(6,minmax(0,1fr)) 7.2%;gap:2px}
-.rr-doz-cell{grid-column:span 2}
-.rr-quick-strip{flex:1.42 1 0;min-height:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.rr-bet-cell.is-win{z-index:4;border-color:#fef08a!important;box-shadow:inset 0 0 0 2px #fffbeb,inset 0 0 11px rgba(250,204,21,.75),0 0 6px rgba(250,204,21,.55)!important;background:rgba(253,224,71,.22)!important;animation:rrCellWin .45s ease-in-out infinite alternate}
 .rr-qb-btn{border-radius:8px;background:transparent;border:1.5px solid transparent;padding:1px}
 .rr-cell-chips{position:absolute;top:1px;right:2px;pointer-events:none;display:flex;align-items:center;gap:2px;z-index:3}
 .rr-cell-stack{position:relative;display:flex;align-items:center;justify-content:center}
