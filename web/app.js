@@ -4511,14 +4511,14 @@ function openRoyalRouletteArena() {
   resultsPill.append(el("span", "rr-res-title", "Last Results"), resBallsEl, el("span", "", "›"));
   statusRow.append(timerBanner, resultsPill);
 
-  // Emerald Betting Board (exact percentage coordinates locked to rr_table.png)
+  // Emerald Betting Board (pixel-calibrated to rr_table.png)
   const boardPanel = el("div", "rr-board-panel");
   const slotMap = new Map();
   function registerBetBtn(key, btn, l, t, w, h) {
-    btn.style.left = l.toFixed(3) + "%";
-    btn.style.top = t.toFixed(3) + "%";
-    btn.style.width = w.toFixed(3) + "%";
-    btn.style.height = h.toFixed(3) + "%";
+    btn.style.left = l.toFixed(2) + "%";
+    btn.style.top = t.toFixed(2) + "%";
+    btn.style.width = w.toFixed(2) + "%";
+    btn.style.height = h.toFixed(2) + "%";
     const chipsBox = el("div", "rr-cell-chips");
     btn.append(chipsBox);
     (slotMap.get(key) || (slotMap.set(key, []) && slotMap.get(key))).push({ btn, chipsBox });
@@ -4527,34 +4527,38 @@ function openRoyalRouletteArena() {
     return btn;
   }
 
+  // Zero (0)
   const zeroBtn = button("0", () => {});
   zeroBtn.className = "rr-bet-cell c-grn";
   zeroBtn.setAttribute("data-bet", "n0");
-  registerBetBtn("n0", zeroBtn, 2.35, 6.0, 7.65, 43.2);
+  registerBetBtn("n0", zeroBtn, 2.75, 4.30, 7.25, 40.20);
 
+  // Numbers 1..36 & 2-to-1 Columns
   for (let row = 0; row < 3; row++) {
-    const rowTop = 6.0 + row * 14.4;
+    const rowTop = 4.30 + row * 13.40;
     for (let col = 0; col < 12; col++) {
       const n = col * 3 + (3 - row);
       const b = button(String(n), () => {});
       b.className = `rr-bet-cell c-${rrNumColor(n)}`;
       b.setAttribute("data-bet", `n${n}`);
-      registerBetBtn(`n${n}`, b, 10.1 + col * 6.6, rowTop, 6.6, 14.4);
+      registerBetBtn(`n${n}`, b, 10.05 + col * 6.55, rowTop, 6.50, 13.35);
     }
     const colKey = `col${3 - row}`;
     const colBtn = button("2 to 1", () => {});
     colBtn.className = "rr-bet-cell is-col";
     colBtn.setAttribute("data-bet", colKey);
-    registerBetBtn(colKey, colBtn, 89.4, rowTop, 8.2, 14.4);
+    registerBetBtn(colKey, colBtn, 88.65, rowTop, 8.35, 13.35);
   }
 
+  // Dozens: 1st 12, 2nd 12, 3rd 12
   [["d1", "1st 12"], ["d2", "2nd 12"], ["d3", "3rd 12"]].forEach(([k, lbl], idx) => {
     const b = button(lbl, () => {});
     b.className = "rr-bet-cell rr-doz-cell";
     b.setAttribute("data-bet", k);
-    registerBetBtn(k, b, 10.1 + idx * 26.4, 49.3, 26.4, 13.0);
+    registerBetBtn(k, b, 10.05 + idx * 26.20, 44.50, 26.15, 10.70);
   });
 
+  // Outside Bets: 1-18, EVEN, RED, BLACK, ODD, 19-36
   [
     ["low", "1 - 18", ""],
     ["even", "EVEN", ""],
@@ -4567,15 +4571,17 @@ function openRoyalRouletteArena() {
     b.className = "rr-bet-cell rr-out-cell";
     b.setAttribute("data-bet", k);
     if (dCls) b.append(el("span", `rr-diamond ${dCls}`));
-    registerBetBtn(k, b, 10.1 + idx * 13.2, 62.4, 13.2, 13.4);
+    registerBetBtn(k, b, 10.05 + idx * 13.10, 55.30, 13.05, 11.40);
   });
 
+  // Bottom 7 Quick-Bet Buttons
   ["red", "black", "n0", "even", "odd", "high", "low"].forEach((k, idx) => {
     const b = button("", () => {});
     b.className = "rr-bet-cell rr-qb-btn";
     b.setAttribute("data-bet", k);
-    registerBetBtn(k, b, 2.35 + idx * 13.72, 78.4, 12.88, 17.2);
+    registerBetBtn(k, b, 2.75 + idx * 13.62, 73.10, 12.65, 19.00);
   });
+
   desk.append(statusRow, boardPanel);
   bodyEl.append(playersRail, wheelStage, desk);
 
