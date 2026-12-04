@@ -56,7 +56,8 @@ const [featured] = themes;
 const dragonTiger = ["Dragon Tiger", "🐉 🐅", "Cards", "#25768a", rankDuel, null, 0];
 const horseRacing = ["Horse Racing", "🐎", "Racing", "#ca8a04", timing, 13, 34];
 const cricketStar = ["Cricket Star", "🏏", "Sports", "#0284c7", timing, 15, 46];
-themes.splice(1, 0, dragonTiger, horseRacing, cricketStar);
+const classicRoulette = ["Roulette", "🎡", "Casino", "#15803d", timing, 15, 49];
+themes.splice(1, 0, dragonTiger, horseRacing, cricketStar, classicRoulette);
 const challengeCount = themes.length;
 const get = selector => document.querySelector(selector);
 const tiles = get("#tiles");
@@ -209,6 +210,8 @@ function renderPoints() {
   if (csBal) csBal.textContent = `₹ ${formatTpAmount(totalRs())}`;
   const rrBal = get("#rr-wallet-bal");
   if (rrBal) rrBal.textContent = `₹ ${formatTpAmount(totalRs())}`;
+  const rlBal = get("#rl-wallet-bal");
+  if (rlBal) rlBal.textContent = `₹ ${formatTpAmount(totalRs())}`;
 }
 
 function vaultBalance() {
@@ -267,6 +270,8 @@ function decorateTile(tile, theme) {
     tile.className = "tile duel-tile";
   } else if (theme === cricketStar || theme?.[0] === "Cricket Star" || theme?.[0] === "Cricket Clash") {
     tile.className = "tile cs-tile";
+  } else if (theme?.[0] === "Roulette") {
+    tile.className = "tile rl-tile";
   } else if (theme?.[0] === "Roulette VIP" || theme?.[0] === "Royal Roulette") {
     tile.className = "tile rr-tile";
   } else if (art >= 12 && art < 32) {
@@ -348,6 +353,10 @@ function openGame(theme) {
   }
   if (theme === cricketStar || theme?.[0] === "Cricket Star" || theme?.[0] === "Cricket Clash") {
     openCricketStarArena();
+    return;
+  }
+  if (theme?.[0] === "Roulette") {
+    openClassicRouletteArena();
     return;
   }
   if (theme?.[0] === "Roulette VIP" || theme?.[0] === "Royal Roulette") {
@@ -5481,6 +5490,506 @@ function openRoyalRouletteArena() {
   setHrBgm("rr_bgm_lounge", true);
 }
 
+function rlRowWin(rowNum, winNum) {
+  if (winNum === 0) return 0;
+  if (rowNum === 1) return winNum % 3 === 0 ? 3 : 0;
+  if (rowNum === 2) return winNum % 3 === 2 ? 3 : 0;
+  if (rowNum === 3) return winNum % 3 === 1 ? 3 : 0;
+  return 0;
+}
+
+function openClassicRouletteArena() {
+  stopCountdown();
+  hubCleanup();
+  if (drawer.open) drawer.close();
+  if (featureModal.open) featureModal.close();
+  if (dialog.open) { reset(); dialog.close(); }
+  hubBackHandler = null;
+  hubScreen.className = "hub-classicroulette";
+  inGameMusic = true;
+  preloadRrAudio();
+
+  const RL_CHIPS = [
+    { val: 10, lbl: "10", img: "rl_assets/images/chip-10.svg" },
+    { val: 50, lbl: "50", img: "rl_assets/images/chip-50.svg" },
+    { val: 100, lbl: "100", img: "rl_assets/images/chip-100.svg" },
+    { val: 500, lbl: "500", img: "rl_assets/images/chip-500.svg" },
+    { val: 1000, lbl: "1000", img: "rl_assets/images/chip-1000.svg" },
+    { val: 5000, lbl: "5000", img: "rl_assets/images/chip-5000.svg" },
+    { val: 10000, lbl: "10000", img: "rl_assets/images/chip-10000.svg" },
+  ];
+  const chipSrcFor = amt => {
+    for (let i = RL_CHIPS.length - 1; i >= 0; i--) {
+      if (amt >= RL_CHIPS[i].val) return RL_CHIPS[i].img;
+    }
+    return RL_CHIPS[0].img;
+  };
+  const imgEl = (src, alt = "", cls = "") => {
+    const im = document.createElement("img");
+    im.src = src; im.alt = alt; im.draggable = false;
+    if (cls) im.className = cls;
+    return im;
+  };
+  const fmtInt = n => Math.round(Number(n) || 0).toLocaleString("en-US");
+  const fmtMoney = n => {
+    const v = Math.round((Number(n) || 0) * 100) / 100;
+    return v % 1 === 0 ? v.toLocaleString("en-US") : v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  };
+
+  let alive = true, rafId = 0;
+  const timers = [], intervals = [];
+  const after = (fn, ms) => { const id = setTimeout(() => { if (alive) fn(); }, ms); timers.push(id); return id; };
+  const every = (fn, ms) => { const id = setInterval(() => { if (alive) fn(); }, ms); intervals.push(id); return id; };
+
+  const wheelCropImg = typeof Image === "function" ? new Image() : null;
+  if (wheelCropImg) wheelCropImg.src = "rl_assets/images/wheel-reference-crop.png";
+
+  const refAudio = typeof Audio === "function" ? new Audio("rl_assets/audio/reference-audio.m4a") : null;
+  if (refAudio) {
+    refAudio.loop = true;
+    refAudio.volume = musicVolume ? Math.min(0.65, (musicVolume / 100) * 0.65) : 0;
+    if (musicVolume > 0) refAudio.play().catch(() => {});
+  }
+
+  let history = [24, 14, 6, 10, 35, 20, 13, 4, 23, 12, 21, 25, 9];
+  let selectedChip = 10, phase = "betting", countdown = 17, onlineCount = 351;
+  let myBets = {}, crowdBets = {}, lastRoundBets = {}, cellChipStacks = {};
+  let wheelAngle = 0, ballAngle = -Math.PI * 0.25, ballRadiusFrac = 0.78, spinPlan = null;
+
+  const shell = el("section", "rl-shell");
+  shell.setAttribute("aria-label", tr("Roulette"));
+
+  const topBar = el("header", "rl-topbar");
+  const topLeft = el("div", "rl-top-left");
+  const backBtn = button("", closeHubScreen);
+  backBtn.className = "rl-round-btn";
+  backBtn.append(imgEl("rl_assets/icons/back.svg", "<"));
+  const infoBtn = button("i", openRulesModal);
+  infoBtn.className = "rl-round-btn rl-info-btn";
+  topLeft.append(backBtn, infoBtn);
+
+  const histPill = el("div", "rl-hist-bar");
+  const trendBtn = button("", openHistoryModal);
+  trendBtn.className = "rl-trend-btn";
+  trendBtn.append(imgEl("rl_assets/icons/trend.svg", "Trend"));
+  const histNumsEl = el("div", "rl-hist-nums");
+  histPill.append(trendBtn, histNumsEl);
+
+  const topRight = el("div", "rl-top-right");
+  const addCashBtn = button("", () => {
+    if (refAudio) refAudio.pause();
+    openAddCashScreen(500, openClassicRouletteArena);
+  });
+  addCashBtn.className = "rl-add-pill";
+  addCashBtn.innerHTML = `<span class="rl-add-coin">₹</span><span class="rl-add-txt"><strong>ADD</strong><small>teenpatti.com</small></span>`;
+  const menuBtn = button("≡", () => {
+    soundVolume = soundVolume ? 0 : 80;
+    musicVolume = musicVolume ? 0 : 80;
+    store("codexmaster-sound", soundVolume);
+    store("codexmaster-music", musicVolume);
+    if (refAudio) {
+      refAudio.volume = musicVolume ? Math.min(0.65, (musicVolume / 100) * 0.65) : 0;
+      if (musicVolume > 0) refAudio.play().catch(() => {});
+      else refAudio.pause();
+    }
+    showToast(soundVolume ? "Sound & Music ON" : "Muted");
+  });
+  menuBtn.className = "rl-round-btn rl-menu-btn";
+  topRight.append(addCashBtn, menuBtn);
+  topBar.append(topLeft, histPill, topRight);
+
+  const arena = el("div", "rl-arena");
+  const wheelSide = el("div", "rl-wheel-side");
+  const wheelCanvas = document.createElement("canvas");
+  wheelCanvas.className = "rl-wheel-canvas";
+  const winBoxPopup = el("div", "rl-wheel-winbox");
+  winBoxPopup.hidden = true;
+  wheelSide.append(wheelCanvas, winBoxPopup);
+
+  const tableWrap = el("div", "rl-table-wrap");
+  const tableHeader = el("div", "rl-table-header");
+  const yourBetPill = el("div", "rl-stat-pill");
+  const yourBetVal = el("strong", "", "0");
+  yourBetPill.append(el("span", "", "Your bet"), yourBetVal);
+  const timerCircle = el("div", "rl-timer-circle");
+  const timerNumEl = el("strong", "", "17");
+  timerCircle.append(timerNumEl);
+  const totalBetPill = el("div", "rl-stat-pill");
+  const totalBetVal = el("strong", "", "0");
+  totalBetPill.append(el("span", "", "Total bet"), totalBetVal);
+  tableHeader.append(yourBetPill, timerCircle, totalBetPill);
+
+  const feltGrid = el("div", "rl-felt-grid");
+  const cellMap = new Map();
+  function makeCell(key, label, subLabel, cls, l, t, w, h) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `rl-cell ${cls}`;
+    btn.style.left = l + "%"; btn.style.top = t + "%"; btn.style.width = w + "%"; btn.style.height = h + "%";
+    const lblWrap = el("div", "rl-cell-lbl");
+    if (label) lblWrap.append(el("strong", "", label));
+    if (subLabel) lblWrap.append(el("small", "", subLabel));
+    const chipsLayer = el("div", "rl-cell-chips");
+    btn.append(lblWrap, chipsLayer);
+    btn.addEventListener("click", () => placeUserBet(key, btn));
+    feltGrid.append(btn);
+    cellMap.set(key, { btn, chipsLayer });
+    return btn;
+  }
+
+  makeCell("n0", "0", "36x", "c-grn is-zero", 0.6, 2.0, 7.6, 56.4);
+  for (let r = 0; r < 3; r++) {
+    const topPct = 2.0 + r * 18.8;
+    for (let c = 0; c < 12; c++) {
+      const n = c * 3 + (3 - r);
+      makeCell(`n${n}`, String(n), "", `c-${rrNumColor(n)}`, 8.2 + c * 6.95, topPct, 6.95, 18.8);
+    }
+    const rNum = r + 1;
+    makeCell(`row${rNum}`, rNum === 1 ? "1st row" : (rNum === 2 ? "2nd row" : "3rd row"), "3x", "c-felt is-row", 91.6, topPct, 7.8, 18.8);
+  }
+  [["d1", "1st 12 (3x)"], ["d2", "2nd 12 (3x)"], ["d3", "3rd 12 (3x)"]].forEach(([k, lbl], idx) => {
+    makeCell(k, lbl, "", "c-felt is-doz", 8.2 + idx * 27.8, 58.4, 27.8, 19.2);
+  });
+  [["low", "1-18 (2x)", "c-felt"], ["even", "Even (2x)", "c-felt"], ["red", "2x", "c-red-solid"], ["black", "2x", "c-blk-solid"], ["odd", "Odd (2x)", "c-felt"], ["high", "19-36 (2x)", "c-felt"]].forEach(([k, lbl, cls], idx) => {
+    makeCell(k, lbl, "", `${cls} is-out`, 8.2 + idx * 13.9, 77.6, 13.9, 20.4);
+  });
+
+  const phaseBanner = el("div", "rl-phase-banner");
+  phaseBanner.hidden = true;
+  const phaseBannerTxt = el("span", "", "Place Your Bet");
+  phaseBanner.append(imgEl("rl_assets/images/roulette-wheel.svg", "", "rl-banner-wheel"), phaseBannerTxt, imgEl("rl_assets/images/roulette-wheel.svg", "", "rl-banner-wheel"));
+  feltGrid.append(phaseBanner);
+
+  tableWrap.append(tableHeader, feltGrid);
+  arena.append(wheelSide, tableWrap);
+
+  const footer = el("footer", "rl-footer");
+  const footLeft = el("div", "rl-foot-left");
+  const crowdBadge = button("", openHistoryModal);
+  crowdBadge.className = "rl-crowd-badge";
+  const crowdNumEl = el("span", "", String(onlineCount));
+  crowdBadge.append(el("span", "rl-crowd-ico", "👥"), crowdNumEl);
+
+  const playerBox = el("div", "rl-player-box");
+  const playerAv = imgEl(profile?.photo || "rl_assets/avatars/player-avatar-reference.png", "Player", "rl-player-av");
+  const playerMeta = el("div", "rl-player-meta");
+  const playerBalEl = el("span", "rl-player-bal", `₹ ${fmtMoney(totalRs())}`);
+  playerBalEl.id = "rl-wallet-bal";
+  playerMeta.append(el("strong", "", profile?.name || "player_Ep..."), playerBalEl);
+  playerBox.append(playerAv, playerMeta);
+  footLeft.append(crowdBadge, playerBox);
+
+  const chipsDock = el("div", "rl-chips-dock");
+  const chipBtns = RL_CHIPS.map(ch => {
+    const b = button("", () => {
+      selectedChip = ch.val;
+      chipBtns.forEach(({ btn, val }) => btn.classList.toggle("is-selected", val === ch.val));
+      playCsSfx("rr_sfx_chip_select", 0.9, 25);
+    });
+    b.className = "rl-chip-btn" + (ch.val === selectedChip ? " is-selected" : "");
+    b.append(imgEl(ch.img, ch.lbl));
+    chipsDock.append(b);
+    return { btn: b, val: ch.val };
+  });
+
+  const repeatBtn = button("Repeat", repeatPreviousBets);
+  repeatBtn.className = "rl-repeat-btn";
+  footer.append(footLeft, chipsDock, repeatBtn);
+
+  const flyLayer = el("div", "rl-fly-layer");
+  const toastEl = el("div", "rl-toast", "");
+  toastEl.hidden = true;
+  shell.append(topBar, arena, footer, flyLayer, toastEl);
+  hubScreen.replaceChildren(shell);
+  hubScreen.hidden = false;
+
+  function showToast(msg) {
+    toastEl.textContent = msg; toastEl.hidden = false;
+    after(() => { if (toastEl.textContent === msg) toastEl.hidden = true; }, 1800);
+  }
+  function showPhaseBanner(text, ms = 1500) {
+    phaseBannerTxt.textContent = text; phaseBanner.hidden = false;
+    after(() => { if (phaseBannerTxt.textContent === text) phaseBanner.hidden = true; }, ms);
+  }
+  function sumMap(obj) {
+    let s = 0; for (const v of Object.values(obj)) s += v;
+    return Math.round(s * 100) / 100;
+  }
+  function evalWinMult(key, winNum) {
+    return key.startsWith("row") ? rlRowWin(Number(key.slice(3)), winNum) : rrWinReturnMult(key, winNum);
+  }
+  function renderHistory() {
+    histNumsEl.replaceChildren(...history.slice(-13).map((n, idx, arr) => el("span", `rl-h-pill c-${rrNumColor(n)}${idx === arr.length - 1 ? " is-latest" : ""}`, String(n))));
+  }
+  function syncCounters() {
+    const myTot = sumMap(myBets);
+    yourBetVal.textContent = fmtInt(myTot);
+    totalBetVal.textContent = fmtInt(myTot + sumMap(crowdBets));
+    playerBalEl.textContent = `₹ ${fmtMoney(totalRs())}`;
+    repeatBtn.disabled = phase !== "betting" || sumMap(lastRoundBets) <= 0;
+    renderPoints();
+  }
+  function pushChipVisual(key, amt) {
+    const entry = cellMap.get(key);
+    if (!entry) return;
+    const list = cellChipStacks[key] || (cellChipStacks[key] = []);
+    if (list.length < 10) list.push(amt);
+    else list[list.length - 1] += amt;
+    entry.chipsLayer.replaceChildren();
+    list.forEach((val, idx) => {
+      const chip = imgEl(chipSrcFor(val), "", "rl-placed-chip");
+      chip.style.transform = `translate(${((idx % 3) - 1) * 5}px, ${-Math.min(idx, 5) * 2.5}px)`;
+      entry.chipsLayer.append(chip);
+    });
+  }
+  function flyChip(fromEl, toEl, chipSrc, delayMs = 0) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const fr = fromEl?.getBoundingClientRect?.(), trRect = toEl?.getBoundingClientRect?.();
+    if (!fr?.width || !trRect?.width) return;
+    const sx = fr.left + fr.width * 0.5 - 11, sy = fr.top + fr.height * 0.5 - 11;
+    const ex = trRect.left + trRect.width * (0.3 + Math.random() * 0.4) - 11, ey = trRect.top + trRect.height * (0.3 + Math.random() * 0.4) - 11;
+    const tok = imgEl(chipSrc, "", "rl-fly-chip");
+    flyLayer.append(tok);
+    const anim = tok.animate?.([
+      { transform: `translate3d(${sx.toFixed(1)}px,${sy.toFixed(1)}px,0) scale(.95)`, opacity: 0.96 },
+      { transform: `translate3d(${((sx + ex) * 0.5).toFixed(1)}px,${(Math.min(sy, ey) - 22).toFixed(1)}px,0) scale(1.15)`, opacity: 1, offset: 0.5 },
+      { transform: `translate3d(${ex.toFixed(1)}px,${ey.toFixed(1)}px,0) scale(.82)`, opacity: 0.25 },
+    ], { duration: 360, delay: delayMs, easing: "cubic-bezier(.22,.8,.36,1)", fill: "forwards" });
+    if (anim) anim.onfinish = () => tok.remove(); else tok.remove();
+  }
+  function spawnWinningChipShower(winCells, myWin) {
+    const gridRect = feltGrid.getBoundingClientRect?.();
+    if (gridRect?.width) {
+      const pool = ["rl_assets/images/chip-10.svg", "rl_assets/images/chip-50.svg", "rl_assets/images/chip-100.svg", "rl_assets/images/chip-1000.svg"];
+      for (let i = 0; i < 40; i++) {
+        const tok = imgEl(pool[i % pool.length], "", "rl-shower-chip");
+        const rx = gridRect.left + gridRect.width * (0.12 + Math.random() * 0.76);
+        const ry = gridRect.top + gridRect.height * (0.12 + Math.random() * 0.68);
+        tok.style.left = rx.toFixed(1) + "px"; tok.style.top = ry.toFixed(1) + "px";
+        flyLayer.append(tok);
+        const tRect = ((myWin > 0 && i % 4 === 0) ? playerAv : crowdBadge).getBoundingClientRect?.();
+        const tx = tRect ? (tRect.left + tRect.width * 0.5 - rx) : -120;
+        const ty = tRect ? (tRect.top + tRect.height * 0.5 - ry) : 120;
+        const anim = tok.animate?.([
+          { transform: "scale(0.4) translateY(-16px)", opacity: 0 },
+          { transform: "scale(1.05) translateY(0px)", opacity: 1, offset: 0.22 },
+          { transform: "scale(1.0) translateY(0px)", opacity: 1, offset: 0.55 },
+          { transform: `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) scale(0.55)`, opacity: 0 },
+        ], { duration: 1350, delay: i * 16, easing: "cubic-bezier(.25,.8,.3,1)", fill: "forwards" });
+        if (anim) anim.onfinish = () => tok.remove(); else tok.remove();
+      }
+    }
+    if (myWin > 0 && winCells.length) {
+      for (let k = 0; k < 5; k++) flyChip(winCells[0], playerAv, "rl_assets/images/chip-1000.svg", k * 80);
+    }
+  }
+  function placeUserBet(key, targetBtn) {
+    if (phase !== "betting") { showToast(tr("No more bets")); return; }
+    if (totalRs() < selectedChip) { showToast(tr("Insufficient cash!")); return; }
+    wallet.cash = Math.round((wallet.cash - selectedChip) * 100) / 100;
+    myBets[key] = (myBets[key] || 0) + selectedChip;
+    saveWallet();
+    flyChip(chipBtns.find(c => c.val === selectedChip)?.btn || playerBox, targetBtn, chipSrcFor(selectedChip));
+    pushChipVisual(key, selectedChip);
+    playCsSfx("rr_sfx_chip_place", 0.9, 25);
+    syncCounters();
+  }
+  function repeatPreviousBets() {
+    if (phase !== "betting") return;
+    const prevTot = sumMap(lastRoundBets);
+    if (prevTot <= 0) return;
+    if (totalRs() < prevTot) { showToast(tr("Insufficient cash!")); return; }
+    wallet.cash = Math.round((wallet.cash - prevTot) * 100) / 100;
+    saveWallet();
+    for (const [k, amt] of Object.entries(lastRoundBets)) {
+      myBets[k] = (myBets[k] || 0) + amt;
+      pushChipVisual(k, amt);
+      flyChip(repeatBtn, cellMap.get(k)?.btn, chipSrcFor(amt));
+    }
+    playCsSfx("rr_sfx_chip_place", 0.95, 30);
+    syncCounters();
+  }
+  function drawWheel() {
+    const rect = wheelSide.getBoundingClientRect?.();
+    const sz = Math.max(200, Math.round(Math.min(rect?.width || 300, rect?.height || 300)));
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (wheelCanvas.width !== Math.round(sz * dpr) || wheelCanvas.height !== Math.round(sz * dpr)) {
+      wheelCanvas.width = Math.round(sz * dpr); wheelCanvas.height = Math.round(sz * dpr);
+    }
+    const ctx = wheelCanvas.getContext?.("2d");
+    if (!ctx) return;
+    const R = sz * 0.5, cx = R, cy = R, step = (Math.PI * 2) / 37;
+    ctx.save(); ctx.scale(dpr, dpr); ctx.clearRect(0, 0, sz, sz);
+    if (wheelCropImg && wheelCropImg.complete && wheelCropImg.naturalWidth) {
+      ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R * 0.98, 0, Math.PI * 2); ctx.clip();
+      ctx.drawImage(wheelCropImg, 0, 0, sz, sz); ctx.restore();
+    } else {
+      ctx.beginPath(); ctx.arc(cx, cy, R * 0.96, 0, Math.PI * 2); ctx.fillStyle = "#5c240c"; ctx.fill();
+    }
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(wheelAngle);
+    const rNumOut = R * 0.775, rNumIn = R * 0.615, rCupIn = R * 0.485;
+    ctx.font = `900 ${Math.max(8, Math.round(R * 0.068))}px system-ui, sans-serif`;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    for (let i = 0; i < 37; i++) {
+      const num = RR_WHEEL_SEQ[i], aMid = i * step - Math.PI / 2, a0 = aMid - step / 2, a1 = aMid + step / 2, col = rrNumColor(num);
+      ctx.beginPath(); ctx.arc(0, 0, rNumOut, a0, a1); ctx.arc(0, 0, rNumIn, a1, a0, true); ctx.closePath();
+      ctx.fillStyle = col === "grn" ? "#15803d" : (col === "red" ? "#c81e1e" : "#111622"); ctx.fill();
+      ctx.beginPath(); ctx.arc(0, 0, rNumIn, a0, a1); ctx.arc(0, 0, rCupIn, a1, a0, true); ctx.closePath();
+      ctx.fillStyle = col === "grn" ? "#14532d" : (col === "red" ? "#7f1d1d" : "#070a12"); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(Math.cos(a0) * rCupIn, Math.sin(a0) * rCupIn); ctx.lineTo(Math.cos(a0) * rNumOut, Math.sin(a0) * rNumOut);
+      ctx.strokeStyle = "#fde047"; ctx.lineWidth = 1.2; ctx.stroke();
+      ctx.save();
+      const rt = (rNumOut + rNumIn) * 0.5;
+      ctx.translate(Math.cos(aMid) * rt, Math.sin(aMid) * rt); ctx.rotate(aMid + Math.PI / 2);
+      ctx.fillStyle = "#ffffff"; ctx.fillText(String(num), 0, 0);
+      ctx.restore();
+    }
+    ctx.beginPath(); ctx.arc(0, 0, rCupIn, 0, Math.PI * 2);
+    const cg = ctx.createRadialGradient(0, 0, R * 0.04, 0, 0, rCupIn);
+    cg.addColorStop(0, "#7c2d12"); cg.addColorStop(0.65, "#4a1909"); cg.addColorStop(1, "#260b03");
+    ctx.fillStyle = cg; ctx.fill(); ctx.strokeStyle = "#facc15"; ctx.lineWidth = 2; ctx.stroke();
+    for (let s = 0; s < 4; s++) {
+      ctx.save(); ctx.rotate(s * (Math.PI / 2)); ctx.fillStyle = "#fde047"; ctx.strokeStyle = "#78350f"; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.roundRect(-R * 0.022, -R * 0.34, R * 0.044, R * 0.68, 4); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, -R * 0.34, R * 0.036, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+    ctx.beginPath(); ctx.arc(0, 0, R * 0.11, 0, Math.PI * 2); ctx.fillStyle = "#facc15"; ctx.fill(); ctx.strokeStyle = "#78350f"; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.restore();
+
+    const bx = cx + Math.cos(ballAngle) * (R * ballRadiusFrac), by = cy + Math.sin(ballAngle) * (R * ballRadiusFrac), br = Math.max(4, R * 0.034);
+    ctx.beginPath(); ctx.arc(bx + 1.5, by + 2, br, 0, Math.PI * 2); ctx.fillStyle = "rgba(0,0,0,0.55)"; ctx.fill();
+    const bg = ctx.createRadialGradient(bx - br * 0.35, by - br * 0.35, br * 0.1, bx, by, br);
+    bg.addColorStop(0, "#ffffff"); bg.addColorStop(0.7, "#f1f5f9"); bg.addColorStop(1, "#94a3b8");
+    ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.fillStyle = bg; ctx.fill();
+    ctx.restore();
+  }
+  function startWheelSpin() {
+    if (phase !== "betting") return;
+    phase = "spinning"; timerCircle.hidden = true; winBoxPopup.hidden = true;
+    wheelSide.classList.add("is-expanded");
+    showPhaseBanner(tr("No more bets"), 1800);
+    lastRoundBets = { ...myBets }; syncCounters();
+    const winNum = Math.floor(Math.random() * 37), winIdx = RR_WHEEL_SEQ.indexOf(winNum), step = (Math.PI * 2) / 37, twoPi = Math.PI * 2;
+    const rotor0 = wheelAngle, rotorEnd = rotor0 - twoPi * (3.8 + Math.random() * 0.5);
+    const pocket0 = rotor0 + winIdx * step - Math.PI / 2;
+    let startOffset = ((ballAngle - pocket0) % twoPi + twoPi) % twoPi;
+    if (startOffset < 0.35) startOffset += twoPi;
+    spinPlan = { winNum, winIdx, startPerf: performance.now(), durMs: 6500, rotor0, rotorEnd, totalRelDelta: startOffset + twoPi * 5, droppedSfx: false };
+    playCsSfx("rr_sfx_wheel_spin", 0.85, 50);
+  }
+  function finishSpinAndPayout(winNum) {
+    if (phase === "payout") return;
+    phase = "payout"; wheelSide.classList.remove("is-expanded");
+    playCsSfx("rr_sfx_wheel_stop", 0.95, 50);
+    history.push(winNum); if (history.length > 24) history = history.slice(-24);
+    renderHistory();
+    const col = rrNumColor(winNum);
+    winBoxPopup.className = `rl-wheel-winbox c-${col}`; winBoxPopup.textContent = String(winNum); winBoxPopup.hidden = false;
+    const winCellEls = [];
+    for (const [key, entry] of cellMap.entries()) {
+      if (evalWinMult(key, winNum) > 0) { entry.btn.classList.add("is-win"); winCellEls.push(entry.btn); }
+    }
+    let myWin = 0;
+    for (const [key, amt] of Object.entries(myBets)) myWin += amt * evalWinMult(key, winNum);
+    myWin = Math.round(myWin * 100) / 100;
+    if (myWin > 0) {
+      wallet.cash = Math.round((wallet.cash + myWin) * 100) / 100; saveWallet();
+      playCsSfx("rr_sfx_big_win", 1.0, 80); showToast(`${tr("YOU WIN")} ₹${fmtMoney(myWin)}!`);
+    } else playCsSfx("rr_sfx_win", 0.75, 80);
+    after(() => spawnWinningChipShower(winCellEls, myWin), 450);
+    syncCounters();
+    after(() => { winBoxPopup.hidden = true; beginBettingRound(); }, 5200);
+  }
+  function beginBettingRound() {
+    phase = "betting"; countdown = 17; myBets = {}; crowdBets = {}; cellChipStacks = {};
+    for (const entry of cellMap.values()) { entry.btn.classList.remove("is-win"); entry.chipsLayer.replaceChildren(); }
+    timerCircle.hidden = false; timerNumEl.textContent = "17";
+    onlineCount = 348 + Math.floor(Math.random() * 8); crowdNumEl.textContent = String(onlineCount);
+    syncCounters(); playCsSfx("rr_sfx_round_start", 0.85, 80); showPhaseBanner(tr("Place Your Bet"), 1600);
+  }
+  function frameLoop(nowPerf) {
+    if (!alive) return;
+    if (phase === "spinning" && spinPlan) {
+      const t = Math.min(1, (nowPerf - spinPlan.startPerf) / spinPlan.durMs);
+      wheelAngle = spinPlan.rotor0 + (spinPlan.rotorEnd - spinPlan.rotor0) * (1 - Math.pow(1 - t, 3.2));
+      const step = (Math.PI * 2) / 37, livePocketAng = wheelAngle + spinPlan.winIdx * step - Math.PI / 2, settleT = 0.86;
+      if (t < settleT) {
+        const u = t / settleT;
+        ballAngle = livePocketAng + spinPlan.totalRelDelta * Math.pow(1 - u, 2.5);
+        if (u < 0.74) ballRadiusFrac = 0.81 - 0.03 * (u / 0.74);
+        else {
+          if (!spinPlan.droppedSfx) { spinPlan.droppedSfx = true; playCsSfx("rr_sfx_ball_drop", 0.95, 50); }
+          const dt = (u - 0.74) / 0.26;
+          ballRadiusFrac = 0.78 - 0.23 * dt + Math.abs(Math.sin(dt * Math.PI * 3)) * Math.pow(1 - dt, 1.5) * 0.05;
+        }
+      } else { ballRadiusFrac = 0.55; ballAngle = livePocketAng; }
+      if (t >= 1) { const wNum = spinPlan.winNum; spinPlan = null; finishSpinAndPayout(wNum); }
+    } else {
+      wheelAngle -= 0.0025;
+      const step = (Math.PI * 2) / 37, idx = Math.max(0, RR_WHEEL_SEQ.indexOf(history[history.length - 1] ?? 9));
+      ballAngle = wheelAngle + idx * step - Math.PI / 2; ballRadiusFrac = 0.55;
+    }
+    drawWheel();
+    rafId = requestAnimationFrame(frameLoop);
+  }
+  if (typeof requestAnimationFrame === "function") rafId = requestAnimationFrame(frameLoop);
+
+  const CROWD_KEYS = ["red", "black", "even", "odd", "low", "high", "d1", "d2", "d3", "row1", "row2", "row3", "n0", "n7", "n9", "n14", "n17", "n23", "n25", "n32"];
+  const CROWD_VALS = [10, 50, 100, 100, 500, 1000];
+  every(() => {
+    if (phase !== "betting") return;
+    const count = 3 + Math.floor(Math.random() * 4);
+    for (let i = 0; i < count; i++) {
+      const k = CROWD_KEYS[Math.floor(Math.random() * CROWD_KEYS.length)];
+      const v = CROWD_VALS[Math.floor(Math.random() * CROWD_VALS.length)];
+      crowdBets[k] = (crowdBets[k] || 0) + v;
+      pushChipVisual(k, v);
+      if (flyLayer.children.length < 24) flyChip(crowdBadge, cellMap.get(k)?.btn, chipSrcFor(v), i * 55);
+    }
+    playCsSfx("rr_sfx_chip_place", 0.32, 260);
+    syncCounters();
+  }, 520);
+
+  every(() => {
+    if (phase !== "betting") return;
+    countdown -= 1;
+    if (countdown <= 0) { startWheelSpin(); return; }
+    timerNumEl.textContent = String(countdown);
+    playCsSfx(countdown <= 4 ? "rr_sfx_warn" : "rr_sfx_tick", 0.6, 200);
+  }, 1000);
+
+  function openHistoryModal() {
+    const dlg = el("dialog", "rr-modal"), hd = el("div", "rr-modal-head"), xBtn = button("✕", () => dlg.close());
+    xBtn.className = "rr-modal-close"; hd.append(el("h3", "", tr("Last Results")), xBtn);
+    const wrap = el("div", "rl-hist-nums"); wrap.style.flexWrap = "wrap";
+    wrap.append(...history.slice().reverse().map(n => el("span", `rl-h-pill c-${rrNumColor(n)}`, String(n))));
+    dlg.append(hd, wrap); shell.append(dlg); dlg.addEventListener("close", () => dlg.remove(), { once: true }); dlg.showModal();
+  }
+  function openRulesModal() {
+    const dlg = el("dialog", "rr-modal"), hd = el("div", "rr-modal-head"), xBtn = button("✕", () => dlg.close());
+    xBtn.className = "rr-modal-close"; hd.append(el("h3", "", tr("Roulette Rules")), xBtn);
+    const body = el("div", "");
+    [["Straight Number (0..36)", "36x"], ["Row (1st / 2nd / 3rd row)", "3x"], ["Dozen (1st / 2nd / 3rd 12)", "3x"], ["1-18 / 19-36 / Even / Odd / Red / Black", "2x"]].forEach(([k, v]) => {
+      const r = el("div", "rr-list-row"); r.append(el("span", "", k), el("strong", "", v)); body.append(r);
+    });
+    dlg.append(hd, body); shell.append(dlg); dlg.addEventListener("close", () => dlg.remove(), { once: true }); dlg.showModal();
+  }
+
+  hubCleanup = () => {
+    alive = false;
+    if (rafId && typeof cancelAnimationFrame === "function") cancelAnimationFrame(rafId);
+    while (timers.length) clearTimeout(timers.pop());
+    while (intervals.length) clearInterval(intervals.pop());
+    if (refAudio) { try { refAudio.pause(); refAudio.src = ""; } catch {} }
+    flyLayer.replaceChildren();
+    setHrBgm("");
+  };
+
+  renderHistory();
+  beginBettingRound();
+}
+
 function openTeenPattiLobby(initialTab = "Teen Patti") {
   stopCountdown();
   hubCleanup();
@@ -7304,12 +7813,18 @@ function syncMusic() {
   }
   const vol = Math.min(1, Math.max(0, musicVolume / 100));
   const isTpTable = !hubScreen.hidden && hubScreen.className === "hub-tptable";
+  const isClassicRl = !hubScreen.hidden && hubScreen.className === "hub-classicroulette";
   const isArenaWav = !hubScreen.hidden && (
     hubScreen.className === "hub-horseracing" ||
     hubScreen.className === "hub-cricketstar" ||
     hubScreen.className === "hub-royalroulette"
   );
-  if (isTpTable) {
+  if (isClassicRl) {
+    lobbyBgm.pause();
+    gameBgm.pause();
+    tpLoungeBgm.pause();
+    stopHrBgm(false);
+  } else if (isTpTable) {
     lobbyBgm.pause();
     gameBgm.pause();
     stopHrBgm(false);
@@ -7570,7 +8085,7 @@ document.addEventListener("click", event => {
     playCsSfx("cs_sfx_click", 0.85, 25);
     return;
   }
-  if (btn.closest(".hub-royalroulette")) {
+  if (btn.closest(".hub-royalroulette, .hub-classicroulette")) {
     playCsSfx("rr_sfx_click", 0.85, 25);
     return;
   }
