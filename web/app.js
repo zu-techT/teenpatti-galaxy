@@ -4511,7 +4511,7 @@ function openRoyalRouletteArena() {
   resultsPill.append(el("span", "rr-res-title", "Last Results"), resBallsEl, el("span", "", "›"));
   statusRow.append(timerBanner, resultsPill);
 
-  // Emerald Betting Board (exact pixel fit to rr_table.png lines)
+  // Emerald Betting Board (exact white-line lock verified from 60411.jpg)
   const boardPanel = el("div", "rr-board-panel");
   const slotMap = new Map();
   function registerBetBtn(key, btn, l, t, w, h) {
@@ -4527,38 +4527,38 @@ function openRoyalRouletteArena() {
     return btn;
   }
 
-  // Zero (0)
+  // Zero (0): 5.35% -> 48.85%
   const zeroBtn = button("0", () => {});
   zeroBtn.className = "rr-bet-cell c-grn";
   zeroBtn.setAttribute("data-bet", "n0");
-  registerBetBtn("n0", zeroBtn, 2.70, 4.65, 8.65, 40.65);
+  registerBetBtn("n0", zeroBtn, 2.60, 5.35, 8.75, 43.50);
 
-  // Numbers 1..36 & 2-to-1 Columns
+  // Numbers 1..36 & 2-to-1 Columns: 3 rows x 14.50% = 43.50% (5.35% -> 48.85%)
   for (let row = 0; row < 3; row++) {
-    const rowTop = 4.65 + row * 13.55;
+    const rowTop = 5.35 + row * 14.50;
     for (let col = 0; col < 12; col++) {
       const n = col * 3 + (3 - row);
       const b = button(String(n), () => {});
       b.className = `rr-bet-cell c-${rrNumColor(n)}`;
       b.setAttribute("data-bet", `n${n}`);
-      registerBetBtn(`n${n}`, b, 11.35 + col * 6.55, rowTop, 6.55, 13.55);
+      registerBetBtn(`n${n}`, b, 11.35 + col * 6.55, rowTop, 6.55, 14.50);
     }
     const colKey = `col${3 - row}`;
     const colBtn = button("2 to 1", () => {});
     colBtn.className = "rr-bet-cell is-col";
     colBtn.setAttribute("data-bet", colKey);
-    registerBetBtn(colKey, colBtn, 89.95, rowTop, 7.70, 13.55);
+    registerBetBtn(colKey, colBtn, 89.95, rowTop, 7.75, 14.50);
   }
 
-  // Dozens: 1st 12, 2nd 12, 3rd 12
+  // Dozens (1st 12, 2nd 12, 3rd 12): 48.85% -> 59.65%
   [["d1", "1st 12"], ["d2", "2nd 12"], ["d3", "3rd 12"]].forEach(([k, lbl], idx) => {
     const b = button(lbl, () => {});
     b.className = "rr-bet-cell rr-doz-cell";
     b.setAttribute("data-bet", k);
-    registerBetBtn(k, b, 11.35 + idx * 26.20, 45.30, 26.20, 11.40);
+    registerBetBtn(k, b, 11.35 + idx * 26.20, 48.85, 26.20, 10.80);
   });
 
-  // Outside Bets: 1-18, EVEN, RED, BLACK, ODD, 19-36
+  // Outside Bets (1-18, EVEN, RED, BLACK, ODD, 19-36): 59.65% -> 70.65%
   [
     ["low", "1 - 18", ""],
     ["even", "EVEN", ""],
@@ -4571,15 +4571,15 @@ function openRoyalRouletteArena() {
     b.className = "rr-bet-cell rr-out-cell";
     b.setAttribute("data-bet", k);
     if (dCls) b.append(el("span", `rr-diamond ${dCls}`));
-    registerBetBtn(k, b, 11.35 + idx * 13.10, 56.70, 13.10, 11.70);
+    registerBetBtn(k, b, 11.35 + idx * 13.10, 59.65, 13.10, 11.00);
   });
 
-  // Bottom 7 Quick-Bet Buttons
+  // Bottom 7 Quick-Bet Cards: 74.45% -> 94.60%
   ["red", "black", "n0", "even", "odd", "high", "low"].forEach((k, idx) => {
     const b = button("", () => {});
     b.className = "rr-bet-cell rr-qb-btn";
     b.setAttribute("data-bet", k);
-    registerBetBtn(k, b, 3.35 + idx * 13.52, 73.60, 12.35, 19.80);
+    registerBetBtn(k, b, 3.30 + idx * 13.54, 74.45, 12.30, 20.15);
   });
 
   desk.append(statusRow, boardPanel);
