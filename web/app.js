@@ -4684,8 +4684,6 @@ function openRoyalRouletteArena() {
     const pulseKeys = animateKeys instanceof Set ? animateKeys : new Set(animateKeys ? [animateKeys] : []);
     for (const [key, list] of slotMap.entries()) {
       const myAmt = myBets[key] || 0;
-      const botAmt = botBets[key] || 0;
-      const tot = myAmt + botAmt;
       list.forEach(({ btn, chipsBox }) => {
         btn.classList.toggle("is-my", myAmt > 0);
         if (pulseKeys.has(key)) {
@@ -4694,14 +4692,14 @@ function openRoyalRouletteArena() {
           btn.classList.add("rr-bet-land");
           after(() => btn.classList.remove("rr-bet-land"), 460);
         }
-        if (tot <= 0) {
+        if (myAmt <= 0) {
           chipsBox.replaceChildren();
           return;
         }
         const stack = el("div", "rr-cell-stack" + (pulseKeys.has(key) ? " rr-chip-drop" : ""));
-        stack.append(imgEl(chipImgFor(myAmt || botAmt), ""));
-        if (tot >= 500) stack.append(imgEl(chipImgFor(tot / 2), ""));
-        const lbl = el("span", `rr-cell-amt${myAmt > 0 ? "" : " is-bot"}`, fmtCompact(myAmt > 0 ? myAmt : tot));
+        stack.append(imgEl(chipImgFor(myAmt), ""));
+        if (myAmt >= 500) stack.append(imgEl(chipImgFor(myAmt / 2), ""));
+        const lbl = el("span", "rr-cell-amt", fmtCompact(myAmt));
         chipsBox.replaceChildren(stack, lbl);
       });
     }
@@ -5096,7 +5094,7 @@ function openRoyalRouletteArena() {
 
     const winCellEls = [];
     for (const [key, list] of slotMap.entries()) {
-      if (rrWinReturnMult(key, winNum) > 0) {
+      if ((myBets[key] || 0) > 0 && rrWinReturnMult(key, winNum) > 0) {
         list.forEach(({ btn }) => {
           btn.classList.add("is-win");
           winCellEls.push(btn);
