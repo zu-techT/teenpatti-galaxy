@@ -19,4 +19,9 @@ flutter:
     - web/cs_assets/
     - web/cs_audio/
     - web/rr_assets/
+    - web/rl_assets/
+    - web/rl_assets/images/
+    - web/rl_assets/icons/
+    - web/rl_assets/avatars/
+    - web/rl_assets/audio/
     - web/rr_audio/
