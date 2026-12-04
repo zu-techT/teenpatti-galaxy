@@ -4467,6 +4467,8 @@ function openRoyalRouletteArena() {
   wheelCanvas.className = "rr-wheel-canvas";
   const wheelFullImg = typeof Image === "function" ? new Image() : null;
   if (wheelFullImg) wheelFullImg.src = "rr_assets/rr_wheel_full.png";
+  const wheelHubImg = typeof Image === "function" ? new Image() : null;
+  if (wheelHubImg) wheelHubImg.src = "rr_assets/rr_wheel_hub.png";
   wheelStage.append(
     wheelCanvas,
     imgEl("rr_assets/rr_wheel_bowl.png", "Wheel", "rr-wheel-bowl"),
@@ -4915,7 +4917,7 @@ function openRoyalRouletteArena() {
       ctx.restore();
     }
 
-    // Rotating real mahogany-gold wheel from zip (approved_wheel.png) clipped to inner rotor!
+    // Rotating mahogany-gold wheel clipped to inner rotor with stationary 3D lighting
     if (wheelFullImg && wheelFullImg.complete && wheelFullImg.naturalWidth) {
       ctx.save();
       ctx.beginPath();
@@ -4927,11 +4929,32 @@ function openRoyalRouletteArena() {
       const drawH = sz * 1.08;
       ctx.drawImage(wheelFullImg, -drawW * 0.495, -drawH * 0.478, drawW, drawH);
       ctx.restore();
+
+      // Stationary studio light & rim depth so 3D reflection stays fixed in space
+      const sheen = ctx.createRadialGradient(cx - R * 0.22, cy - R * 0.24, R * 0.05, cx, cy, R * 0.77);
+      sheen.addColorStop(0, "rgba(255, 250, 225, 0.16)");
+      sheen.addColorStop(0.55, "rgba(255, 255, 255, 0.0)");
+      sheen.addColorStop(0.86, "rgba(0, 0, 0, 0.16)");
+      sheen.addColorStop(1, "rgba(0, 0, 0, 0.42)");
+      ctx.beginPath();
+      ctx.arc(cx, cy, R * 0.77, 0, Math.PI * 2);
+      ctx.fillStyle = sheen;
+      ctx.fill();
     } else {
       ctx.beginPath();
       ctx.arc(cx, cy, R * 0.76, 0, Math.PI * 2);
       ctx.fillStyle = "#3a1609";
       ctx.fill();
+    }
+
+    // 3D Brass Center Turret Hub
+    if (wheelHubImg && wheelHubImg.complete && wheelHubImg.naturalWidth) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(rotorAngle * 0.65);
+      const hubSz = sz * 0.34;
+      ctx.drawImage(wheelHubImg, -hubSz * 0.5, -hubSz * 0.5, hubSz, hubSz);
+      ctx.restore();
     }
 
     // 3D Ivory Roulette Ball
@@ -4968,22 +4991,23 @@ function openRoyalRouletteArena() {
     const winNum = Math.floor(Math.random() * 37);
     const winIdx = RR_WHEEL_SEQ.indexOf(winNum);
     const step = (Math.PI * 2) / 37;
+    const twoPi = Math.PI * 2;
     const rotor0 = rotorAngle;
-    const rotorEnd = rotor0 + Math.PI * 2 * (3.1 + Math.random() * 0.5);
-    const pocketAtEnd = rotorEnd + winIdx * step - Math.PI / 2;
+    const rotorEnd = rotor0 + twoPi * (4.2 + Math.random() * 0.6);
     const ball0 = ballAngle;
-    let ballEnd = pocketAtEnd;
-    while (ballEnd > ball0 - Math.PI * 2 * 5.2) ballEnd -= Math.PI * 2;
+    const pocket0 = rotor0 + winIdx * step - Math.PI / 2;
+    let startOffset = ((ball0 - pocket0) % twoPi + twoPi) % twoPi;
+    if (startOffset < 0.35) startOffset += twoPi;
+    const totalRelDelta = startOffset + twoPi * 5;
 
     spinPlan = {
       winNum,
       winIdx,
       startPerf: performance.now(),
-      durMs: 5000,
+      durMs: 5400,
       rotor0,
       rotorEnd,
-      ball0,
-      ballEnd,
+      totalRelDelta,
       droppedSfx: false,
     };
     startLoopSfx("rr_sfx_wheel_spin", 0.72);
@@ -5026,10 +5050,11 @@ function openRoyalRouletteArena() {
     if (myWin > 0) {
       wallet.cash = Math.round((wallet.cash + myWin) * 100) / 100;
       saveWallet();
+      profPill.classList.add("is-win");
       for (let k = 0; k < 4; k++) {
         after(() => flyChip(primaryWinEl, balPill, "rr_assets/rr_chip_10k.png"), k * 90);
       }
-      floatGain(balPill, myWin);
+      floatGain(profPill, myWin);
       spawnConfetti(myWin >= myStake * 5 ? 64 : 28);
       playCsSfx(myWin >= myStake * 5 ? "rr_sfx_big_win" : "rr_sfx_win", 1.0, 80);
     } else if (myStake > 0) {
@@ -5074,6 +5099,7 @@ function openRoyalRouletteArena() {
     myBets = {};
     botBets = {};
     betUndoStack = [];
+    profPill.classList.remove("is-win");
     bots.forEach((b, i) => {
       b.bets = {};
       botDom[i].card.classList.remove("is-win");
@@ -5102,29 +5128,31 @@ function openRoyalRouletteArena() {
     if (!alive) return;
     if (phase === "spinning" && spinPlan) {
       const t = Math.min(1, (nowPerf - spinPlan.startPerf) / spinPlan.durMs);
-      const easeR = 1 - Math.pow(1 - t, 2.2);
+      const easeR = 1 - Math.pow(1 - t, 3.6);
       rotorAngle = spinPlan.rotor0 + (spinPlan.rotorEnd - spinPlan.rotor0) * easeR;
 
       const step = (Math.PI * 2) / 37;
       const livePocketAng = rotorAngle + spinPlan.winIdx * step - Math.PI / 2;
-      if (t < 0.64) {
-        const bt = t / 0.64;
-        const easeB = 1 - Math.pow(1 - bt, 1.55);
-        ballAngle = spinPlan.ball0 + (spinPlan.ballEnd - spinPlan.ball0) * (easeB * 0.82);
-        ballRadiusFrac = 0.785;
-      } else if (t < 0.88) {
-        if (!spinPlan.droppedSfx) {
-          spinPlan.droppedSfx = true;
-          stopSpinLoops();
-          playCsSfx("rr_sfx_ball_drop", 0.95, 50);
+      const settleT = 0.84;
+
+      if (t < settleT) {
+        const u = t / settleT;
+        const ballProg = 1 - Math.pow(1 - u, 2.55);
+        ballAngle = livePocketAng + spinPlan.totalRelDelta * (1 - ballProg);
+        if (u < 0.72) {
+          ballRadiusFrac = 0.785 - 0.025 * (u / 0.72);
+        } else {
+          if (!spinPlan.droppedSfx) {
+            spinPlan.droppedSfx = true;
+            stopSpinLoops();
+            playCsSfx("rr_sfx_ball_drop", 0.95, 50);
+          }
+          const dt = (u - 0.72) / 0.28;
+          const bounce = Math.abs(Math.sin(dt * Math.PI * 3)) * Math.pow(1 - dt, 1.5) * 0.055;
+          ballRadiusFrac = 0.76 - 0.26 * dt + bounce;
         }
-        const dt = (t - 0.64) / 0.24;
-        const bounce = Math.sin(dt * Math.PI * 4) * (1 - dt) * 0.045;
-        ballRadiusFrac = 0.785 - 0.305 * dt + bounce;
-        const freeAng = spinPlan.ball0 + (spinPlan.ballEnd - spinPlan.ball0) * (0.82 + 0.18 * dt);
-        ballAngle = freeAng * (1 - dt) + livePocketAng * dt;
       } else {
-        ballRadiusFrac = 0.48;
+        ballRadiusFrac = 0.50;
         ballAngle = livePocketAng;
       }
 
