@@ -5707,9 +5707,18 @@ function openClassicRouletteArena() {
     toastEl.textContent = msg; toastEl.hidden = false;
     after(() => { if (toastEl.textContent === msg) toastEl.hidden = true; }, 1800);
   }
-  function showPhaseBanner(text, ms = 1500) {
-    phaseBannerTxt.textContent = text; phaseBanner.hidden = false;
-    after(() => { if (phaseBannerTxt.textContent === text) phaseBanner.hidden = true; }, ms);
+  let bannerHideId = 0;
+  function showPhaseBanner(text, ms = 1400) {
+    if (bannerHideId) clearTimeout(bannerHideId);
+    phaseBannerTxt.textContent = text;
+    phaseBanner.hidden = false;
+    phaseBanner.style.animation = "none";
+    void phaseBanner.offsetWidth;
+    phaseBanner.style.animation = "";
+    bannerHideId = after(() => {
+      phaseBanner.hidden = true;
+      bannerHideId = 0;
+    }, ms);
   }
   function sumMap(obj) {
     let s = 0; for (const v of Object.values(obj)) s += v;
@@ -5809,83 +5818,336 @@ function openClassicRouletteArena() {
     playCsSfx("rr_sfx_chip_place", 0.95, 30);
     syncCounters();
   }
+  let ballTrail = [];
   function drawWheel() {
     const rect = wheelSide.getBoundingClientRect?.();
     const sz = Math.max(200, Math.round(Math.min(rect?.width || 300, rect?.height || 300)));
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     if (wheelCanvas.width !== Math.round(sz * dpr) || wheelCanvas.height !== Math.round(sz * dpr)) {
-      wheelCanvas.width = Math.round(sz * dpr); wheelCanvas.height = Math.round(sz * dpr);
+      wheelCanvas.width = Math.round(sz * dpr);
+      wheelCanvas.height = Math.round(sz * dpr);
     }
     const ctx = wheelCanvas.getContext?.("2d");
     if (!ctx) return;
-    const R = sz * 0.5, cx = R, cy = R, step = (Math.PI * 2) / 37;
-    ctx.save(); ctx.scale(dpr, dpr); ctx.clearRect(0, 0, sz, sz);
-    if (wheelCropImg && wheelCropImg.complete && wheelCropImg.naturalWidth) {
-      ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R * 0.98, 0, Math.PI * 2); ctx.clip();
-      ctx.drawImage(wheelCropImg, 0, 0, sz, sz); ctx.restore();
-    } else {
-      // Rich 3D Polished Mahogany Bowl + Gold Bezel + Brass Deflectors
-      const bowlGrad = ctx.createRadialGradient(cx - R * 0.2, cy - R * 0.2, R * 0.65, cx, cy, R * 0.98);
-      bowlGrad.addColorStop(0, "#7c2d12");
-      bowlGrad.addColorStop(0.55, "#4a1909");
-      bowlGrad.addColorStop(0.88, "#290c04");
-      bowlGrad.addColorStop(1, "#f59e0b");
-      ctx.beginPath(); ctx.arc(cx, cy, R * 0.97, 0, Math.PI * 2);
-      ctx.fillStyle = bowlGrad; ctx.fill();
-      ctx.lineWidth = 3; ctx.strokeStyle = "#fde047"; ctx.stroke();
 
-      ctx.beginPath(); ctx.arc(cx, cy, R * 0.87, 0, Math.PI * 2);
-      ctx.lineWidth = 1.5; ctx.strokeStyle = "rgba(253, 224, 71, 0.55)"; ctx.stroke();
+    const R = sz * 0.5;
+    const cx = R;
+    const cy = R;
+    const step = (Math.PI * 2) / 37;
 
-      for (let d = 0; d < 8; d++) {
-        const da = d * (Math.PI / 4);
-        ctx.save();
-        ctx.translate(cx + Math.cos(da) * R * 0.825, cy + Math.sin(da) * R * 0.825);
-        ctx.rotate(da);
-        ctx.beginPath();
-        ctx.moveTo(R * 0.032, 0); ctx.lineTo(0, R * 0.017);
-        ctx.lineTo(-R * 0.032, 0); ctx.lineTo(0, -R * 0.017);
-        ctx.closePath();
-        ctx.fillStyle = "#fde047"; ctx.fill();
-        ctx.restore();
-      }
+    ctx.save();
+    ctx.scale(dpr, dpr);
+    ctx.clearRect(0, 0, sz, sz);
+
+    // 1. Outer Beveled Gold Rim & Deep 3D Carved Mahogany Bowl
+    const outerRim = ctx.createLinearGradient(0, 0, sz, sz);
+    outerRim.addColorStop(0, "#fef08a");
+    outerRim.addColorStop(0.28, "#d97706");
+    outerRim.addColorStop(0.55, "#fde047");
+    outerRim.addColorStop(0.82, "#78350f");
+    outerRim.addColorStop(1, "#f59e0b");
+    ctx.beginPath();
+    ctx.arc(cx, cy, R * 0.985, 0, Math.PI * 2);
+    ctx.fillStyle = outerRim;
+    ctx.fill();
+
+    // Dark recessed outer lip
+    ctx.beginPath();
+    ctx.arc(cx, cy, R * 0.945, 0, Math.PI * 2);
+    ctx.fillStyle = "#1c0903";
+    ctx.fill();
+
+    // Rich Mahogany Ball Track Bowl
+    const bowlGrad = ctx.createRadialGradient(cx - R * 0.18, cy - R * 0.2, R * 0.58, cx, cy, R * 0.94);
+    bowlGrad.addColorStop(0, "#853114");
+    bowlGrad.addColorStop(0.45, "#5c200b");
+    bowlGrad.addColorStop(0.78, "#381105");
+    bowlGrad.addColorStop(1, "#1a0602");
+    ctx.beginPath();
+    ctx.arc(cx, cy, R * 0.935, 0, Math.PI * 2);
+    ctx.fillStyle = bowlGrad;
+    ctx.fill();
+
+    // Subtle wood grain rings inside mahogany bowl
+    [0.905, 0.875, 0.81].forEach((rf, idx) => {
+      ctx.beginPath();
+      ctx.arc(cx, cy, R * rf, 0, Math.PI * 2);
+      ctx.strokeStyle = idx === 2 ? "rgba(253, 224, 71, 0.45)" : "rgba(0, 0, 0, 0.28)";
+      ctx.lineWidth = idx === 2 ? 1.5 : 1;
+      ctx.stroke();
+    });
+
+    // 8 Beveled 3D Brass Diamond Ball Deflectors
+    for (let d = 0; d < 8; d++) {
+      const da = d * (Math.PI / 4);
+      const dx = cx + Math.cos(da) * R * 0.855;
+      const dy = cy + Math.sin(da) * R * 0.855;
+      ctx.save();
+      ctx.translate(dx, dy);
+      ctx.rotate(da);
+
+      // Shadow
+      ctx.beginPath();
+      ctx.moveTo(R * 0.036, 2);
+      ctx.lineTo(0, R * 0.021 + 2);
+      ctx.lineTo(-R * 0.036, 2);
+      ctx.lineTo(0, -R * 0.021 + 2);
+      ctx.closePath();
+      ctx.fillStyle = "rgba(0,0,0,0.5)";
+      ctx.fill();
+
+      // Faceted gold diamond
+      ctx.beginPath();
+      ctx.moveTo(R * 0.036, 0);
+      ctx.lineTo(0, R * 0.02);
+      ctx.lineTo(-R * 0.036, 0);
+      ctx.lineTo(0, -R * 0.02);
+      ctx.closePath();
+      const dGrad = ctx.createLinearGradient(-R * 0.03, -R * 0.02, R * 0.03, R * 0.02);
+      dGrad.addColorStop(0, "#fffbeb");
+      dGrad.addColorStop(0.45, "#facc15");
+      dGrad.addColorStop(1, "#92400e");
+      ctx.fillStyle = dGrad;
+      ctx.fill();
+      ctx.strokeStyle = "#451a03";
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
+      ctx.restore();
     }
-    ctx.save(); ctx.translate(cx, cy); ctx.rotate(wheelAngle);
-    const rNumOut = R * 0.775, rNumIn = R * 0.615, rCupIn = R * 0.485;
-    ctx.font = `900 ${Math.max(8, Math.round(R * 0.068))}px system-ui, sans-serif`;
-    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+
+    // 2. Spinning 37-Pocket Rotor Assembly
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(wheelAngle);
+
+    const rNumOut = R * 0.785;
+    const rNumIn = R * 0.625;
+    const rCupIn = R * 0.49;
+
+    // Outer metallic gold rotor bezel
+    ctx.beginPath();
+    ctx.arc(0, 0, rNumOut + 2.5, 0, Math.PI * 2);
+    ctx.fillStyle = "#b45309";
+    ctx.fill();
+
+    ctx.font = `900 ${Math.max(8, Math.round(R * 0.068))}px system-ui, -apple-system, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
     for (let i = 0; i < 37; i++) {
-      const num = RR_WHEEL_SEQ[i], aMid = i * step - Math.PI / 2, a0 = aMid - step / 2, a1 = aMid + step / 2, col = rrNumColor(num);
-      ctx.beginPath(); ctx.arc(0, 0, rNumOut, a0, a1); ctx.arc(0, 0, rNumIn, a1, a0, true); ctx.closePath();
-      ctx.fillStyle = col === "grn" ? "#15803d" : (col === "red" ? "#c81e1e" : "#111622"); ctx.fill();
-      ctx.beginPath(); ctx.arc(0, 0, rNumIn, a0, a1); ctx.arc(0, 0, rCupIn, a1, a0, true); ctx.closePath();
-      ctx.fillStyle = col === "grn" ? "#14532d" : (col === "red" ? "#7f1d1d" : "#070a12"); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(Math.cos(a0) * rCupIn, Math.sin(a0) * rCupIn); ctx.lineTo(Math.cos(a0) * rNumOut, Math.sin(a0) * rNumOut);
-      ctx.strokeStyle = "#fde047"; ctx.lineWidth = 1.2; ctx.stroke();
+      const num = RR_WHEEL_SEQ[i];
+      const aMid = i * step - Math.PI / 2;
+      const a0 = aMid - step / 2;
+      const a1 = aMid + step / 2;
+      const col = rrNumColor(num);
+
+      // Number Ring Sector with 3D radial shading
+      const secGrad = ctx.createRadialGradient(0, 0, rNumIn, 0, 0, rNumOut);
+      if (col === "grn") {
+        secGrad.addColorStop(0, "#15803d");
+        secGrad.addColorStop(1, "#22c55e");
+      } else if (col === "red") {
+        secGrad.addColorStop(0, "#991b1b");
+        secGrad.addColorStop(1, "#ef4444");
+      } else {
+        secGrad.addColorStop(0, "#090d16");
+        secGrad.addColorStop(1, "#1e293b");
+      }
+      ctx.beginPath();
+      ctx.arc(0, 0, rNumOut, a0, a1);
+      ctx.arc(0, 0, rNumIn, a1, a0, true);
+      ctx.closePath();
+      ctx.fillStyle = secGrad;
+      ctx.fill();
+
+      // Deep Recessed Pocket Cup (where the ball settles)
+      const cupGrad = ctx.createRadialGradient(0, 0, rCupIn, 0, 0, rNumIn);
+      if (col === "grn") {
+        cupGrad.addColorStop(0, "#052e16");
+        cupGrad.addColorStop(1, "#166534");
+      } else if (col === "red") {
+        cupGrad.addColorStop(0, "#450a0a");
+        cupGrad.addColorStop(1, "#991b1b");
+      } else {
+        cupGrad.addColorStop(0, "#02040a");
+        cupGrad.addColorStop(1, "#0f172a");
+      }
+      ctx.beginPath();
+      ctx.arc(0, 0, rNumIn, a0, a1);
+      ctx.arc(0, 0, rCupIn, a1, a0, true);
+      ctx.closePath();
+      ctx.fillStyle = cupGrad;
+      ctx.fill();
+
+      // 3D Raised Gold Pocket Divider Fret (shadow + bright highlight edge)
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a0 + 0.008) * rCupIn, Math.sin(a0 + 0.008) * rCupIn);
+      ctx.lineTo(Math.cos(a0 + 0.008) * rNumOut, Math.sin(a0 + 0.008) * rNumOut);
+      ctx.strokeStyle = "rgba(0, 0, 0, 0.55)";
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a0) * rCupIn, Math.sin(a0) * rCupIn);
+      ctx.lineTo(Math.cos(a0) * rNumOut, Math.sin(a0) * rNumOut);
+      ctx.strokeStyle = "#fde047";
+      ctx.lineWidth = 1.25;
+      ctx.stroke();
+
+      // Crisp White Number with subtle shadow
       ctx.save();
       const rt = (rNumOut + rNumIn) * 0.5;
-      ctx.translate(Math.cos(aMid) * rt, Math.sin(aMid) * rt); ctx.rotate(aMid + Math.PI / 2);
-      ctx.fillStyle = "#ffffff"; ctx.fillText(String(num), 0, 0);
+      ctx.translate(Math.cos(aMid) * rt, Math.sin(aMid) * rt);
+      ctx.rotate(aMid + Math.PI / 2);
+      ctx.fillStyle = "rgba(0,0,0,0.65)";
+      ctx.fillText(String(num), 0, 1);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText(String(num), 0, 0);
       ctx.restore();
     }
-    ctx.beginPath(); ctx.arc(0, 0, rCupIn, 0, Math.PI * 2);
-    const cg = ctx.createRadialGradient(0, 0, R * 0.04, 0, 0, rCupIn);
-    cg.addColorStop(0, "#7c2d12"); cg.addColorStop(0.65, "#4a1909"); cg.addColorStop(1, "#260b03");
-    ctx.fillStyle = cg; ctx.fill(); ctx.strokeStyle = "#facc15"; ctx.lineWidth = 2; ctx.stroke();
-    for (let s = 0; s < 4; s++) {
-      ctx.save(); ctx.rotate(s * (Math.PI / 2)); ctx.fillStyle = "#fde047"; ctx.strokeStyle = "#78350f"; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.roundRect(-R * 0.022, -R * 0.34, R * 0.044, R * 0.68, 4); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.arc(0, -R * 0.34, R * 0.036, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.restore();
-    }
-    ctx.beginPath(); ctx.arc(0, 0, R * 0.11, 0, Math.PI * 2); ctx.fillStyle = "#facc15"; ctx.fill(); ctx.strokeStyle = "#78350f"; ctx.lineWidth = 1.5; ctx.stroke();
-    ctx.restore();
 
-    const bx = cx + Math.cos(ballAngle) * (R * ballRadiusFrac), by = cy + Math.sin(ballAngle) * (R * ballRadiusFrac), br = Math.max(4, R * 0.034);
-    ctx.beginPath(); ctx.arc(bx + 1.5, by + 2, br, 0, Math.PI * 2); ctx.fillStyle = "rgba(0,0,0,0.55)"; ctx.fill();
-    const bg = ctx.createRadialGradient(bx - br * 0.35, by - br * 0.35, br * 0.1, bx, by, br);
-    bg.addColorStop(0, "#ffffff"); bg.addColorStop(0.7, "#f1f5f9"); bg.addColorStop(1, "#94a3b8");
-    ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.fillStyle = bg; ctx.fill();
+    // Concentric 3D Gold Separator Rings
+    [rNumOut, rNumIn, rCupIn].forEach((rad, idx) => {
+      ctx.beginPath();
+      ctx.arc(0, 0, rad, 0, Math.PI * 2);
+      ctx.strokeStyle = idx === 1 ? "#fef08a" : "#eab308";
+      ctx.lineWidth = idx === 2 ? 2.4 : 1.5;
+      ctx.stroke();
+    });
+
+    // Polished Mahogany Center Cone with rotating wood-grain sheen
+    ctx.beginPath();
+    ctx.arc(0, 0, rCupIn - 1, 0, Math.PI * 2);
+    const cg = ctx.createRadialGradient(0, 0, R * 0.04, 0, 0, rCupIn);
+    cg.addColorStop(0, "#9a3412");
+    cg.addColorStop(0.55, "#5c200b");
+    cg.addColorStop(1, "#240902");
+    ctx.fillStyle = cg;
+    ctx.fill();
+
+    for (let g = 0; g < 4; g++) {
+      const ga = g * (Math.PI / 2) + 0.3;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.arc(0, 0, rCupIn - 1.5, ga, ga + 0.32);
+      ctx.closePath();
+      ctx.fillStyle = g % 2 === 0 ? "rgba(253, 224, 71, 0.09)" : "rgba(0, 0, 0, 0.16)";
+      ctx.fill();
+    }
+
+    // 3D Sculpted 4-Spoke Golden Brass Turret Handle
+    for (let s = 0; s < 4; s++) {
+      ctx.save();
+      ctx.rotate(s * (Math.PI / 2));
+
+      // Arm cast shadow
+      ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+      ctx.beginPath();
+      ctx.roundRect(-R * 0.02 + 2, -R * 0.34 + 3, R * 0.04, R * 0.68, 4);
+      ctx.fill();
+
+      // Metallic brass arm
+      const armGrad = ctx.createLinearGradient(-R * 0.022, 0, R * 0.022, 0);
+      armGrad.addColorStop(0, "#78350f");
+      armGrad.addColorStop(0.35, "#fef08a");
+      armGrad.addColorStop(0.7, "#eab308");
+      armGrad.addColorStop(1, "#451a03");
+      ctx.fillStyle = armGrad;
+      ctx.beginPath();
+      ctx.roundRect(-R * 0.02, -R * 0.34, R * 0.04, R * 0.68, 4);
+      ctx.fill();
+
+      // Knurled Brass Ball Ends
+      [-R * 0.34, R * 0.34].forEach(ky => {
+        const kGrad = ctx.createRadialGradient(-R * 0.012, ky - R * 0.012, 1, 0, ky, R * 0.036);
+        kGrad.addColorStop(0, "#fffbeb");
+        kGrad.addColorStop(0.55, "#facc15");
+        kGrad.addColorStop(1, "#78350f");
+        ctx.beginPath();
+        ctx.arc(0, ky, R * 0.036, 0, Math.PI * 2);
+        ctx.fillStyle = kGrad;
+        ctx.fill();
+        ctx.strokeStyle = "#451a03";
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+      });
+      ctx.restore();
+    }
+
+    // Center Multi-Tiered Golden Turret Finial
+    ctx.beginPath();
+    ctx.arc(2, 3, R * 0.135, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(0,0,0,0.5)";
+    ctx.fill();
+
+    const hubGrad = ctx.createRadialGradient(-R * 0.04, -R * 0.04, R * 0.01, 0, 0, R * 0.13);
+    hubGrad.addColorStop(0, "#fffbeb");
+    hubGrad.addColorStop(0.45, "#facc15");
+    hubGrad.addColorStop(0.85, "#b45309");
+    hubGrad.addColorStop(1, "#451a03");
+    ctx.beginPath();
+    ctx.arc(0, 0, R * 0.13, 0, Math.PI * 2);
+    ctx.fillStyle = hubGrad;
+    ctx.fill();
+    ctx.strokeStyle = "#fef08a";
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(-R * 0.015, -R * 0.015, R * 0.065, 0, Math.PI * 2);
+    ctx.fillStyle = "#fef9c3";
+    ctx.fill();
+
+    ctx.restore(); // end rotor rotation
+
+    // 3. Stationary Overhead Studio Light Sheen & Bowl Depth Shadow
+    const studioSheen = ctx.createRadialGradient(cx - R * 0.28, cy - R * 0.28, R * 0.05, cx, cy, R * 0.94);
+    studioSheen.addColorStop(0, "rgba(255, 252, 230, 0.20)");
+    studioSheen.addColorStop(0.45, "rgba(255, 255, 255, 0.0)");
+    studioSheen.addColorStop(0.85, "rgba(0, 0, 0, 0.18)");
+    studioSheen.addColorStop(1, "rgba(0, 0, 0, 0.42)");
+    ctx.beginPath();
+    ctx.arc(cx, cy, R * 0.94, 0, Math.PI * 2);
+    ctx.fillStyle = studioSheen;
+    ctx.fill();
+
+    // 4. Glossy 3D Ivory Ball + Dynamic Motion Trail
+    const bx = cx + Math.cos(ballAngle) * (R * ballRadiusFrac);
+    const by = cy + Math.sin(ballAngle) * (R * ballRadiusFrac);
+    const br = Math.max(4.2, R * 0.036);
+
+    if (phase === "spinning") {
+      ballTrail.push({ x: bx, y: by });
+      if (ballTrail.length > 7) ballTrail.shift();
+      for (let ti = 0; ti < ballTrail.length - 1; ti++) {
+        const pt = ballTrail[ti];
+        const frac = (ti + 1) / ballTrail.length;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, br * (0.45 + 0.45 * frac), 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 255, 255, ${(frac * 0.26).toFixed(2)})`;
+        ctx.fill();
+      }
+    } else if (ballTrail.length) {
+      ballTrail = [];
+    }
+
+    // Ball drop shadow
+    ctx.beginPath();
+    ctx.arc(bx + 2, by + 2.6, br, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(0, 0, 0, 0.62)";
+    ctx.fill();
+
+    // 3D Pearl Ball shading
+    const bg = ctx.createRadialGradient(bx - br * 0.36, by - br * 0.36, br * 0.08, bx, by, br);
+    bg.addColorStop(0, "#ffffff");
+    bg.addColorStop(0.55, "#f8fafc");
+    bg.addColorStop(0.85, "#cbd5e1");
+    bg.addColorStop(1, "#64748b");
+    ctx.beginPath();
+    ctx.arc(bx, by, br, 0, Math.PI * 2);
+    ctx.fillStyle = bg;
+    ctx.fill();
+
     ctx.restore();
   }
   function startWheelSpin() {
