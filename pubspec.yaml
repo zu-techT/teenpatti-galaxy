@@ -11,14 +11,6 @@ flutter:
   uses-material-design: true
   assets:
     - web/
-    - web/cards/
-    - web/tp_assets/
-    - web/tp_audio/
-    - web/hr_assets/
-    - web/hr_audio/
-    - web/cs_assets/
-    - web/cs_audio/
-    - web/rr_assets/
     - web/sr_assets/
     - web/sr_assets/audio/
     - web/sr_assets/cars/
@@ -28,6 +20,14 @@ flutter:
     - web/sr_assets/nav/
     - web/sr_assets/scene/
     - web/sr_assets/scene/details/
+    - web/cards/
+    - web/tp_assets/
+    - web/tp_audio/
+    - web/hr_assets/
+    - web/hr_audio/
+    - web/cs_assets/
+    - web/cs_audio/
+    - web/rr_assets/
     - web/jm_assets/
     - web/jm_assets/chips/
     - web/rl_assets/

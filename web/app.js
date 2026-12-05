@@ -6757,6 +6757,7 @@ function openStreetRaceArena() {
   const footer = el("footer", "sr-footer");
   const avWrap = el("div", "sr-avatar-wrap");
   const avImg = document.createElement("img"); avImg.className = "sr-avatar-img";
+  avImg.onerror = () => { avImg.src = "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2232%22%20fill%3D%22%230284c7%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2225%22%20r%3D%2211%22%20fill%3D%22%23fde68a%22/%3E%3Cpath%20d%3D%22M14%2058c4-13%2012-17%2018-17s14%204%2018%2017%22%20fill%3D%22%230f172a%22/%3E%3C/svg%3E"; };
   avImg.src = profile?.photo || "sr_assets/hud/details/avatar.png";
   const onlinePill = el("span", "sr-online-pill", String(onlineCount));
   avWrap.append(avImg, onlinePill);
@@ -6985,8 +6986,12 @@ function openStreetRaceArena() {
         }
       }
     } else {
-      ctx.fillStyle = "#111827";
-      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = "#0b1324"; ctx.fillRect(0, 0, w, h);
+      ctx.save(); ctx.translate(w * 0.5, h * 0.55); ctx.rotate(-ang);
+      ctx.fillStyle = "#1e293b"; ctx.fillRect(-w, -h * 0.22, w * 2, h * 0.44);
+      ctx.strokeStyle = "#facc15"; ctx.lineWidth = 3; ctx.strokeRect(-w, -h * 0.21, w * 2, h * 0.42);
+      ctx.strokeStyle = "rgba(255,255,255,0.65)"; ctx.setLineDash([28, 24]); ctx.lineDashOffset = scrollDist * 1.4;
+      ctx.beginPath(); ctx.moveTo(-w, 0); ctx.lineTo(w, 0); ctx.stroke(); ctx.restore();
     }
 
     const vig = ctx.createRadialGradient(w * 0.5, h * 0.45, h * 0.2, w * 0.5, h * 0.45, w * 0.72);
@@ -7034,12 +7039,19 @@ function openStreetRaceArena() {
       });
     }
 
+    const drawFallbackCar = (cx, cy, bodyCol, stripeCol) => {
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(-ang);
+      ctx.fillStyle = "rgba(0,0,0,0.45)"; ctx.beginPath(); ctx.ellipse(0, 8, carW * 0.48, carH * 0.26, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = bodyCol; ctx.beginPath(); ctx.roundRect(-carW * 0.45, -carH * 0.24, carW * 0.9, carH * 0.48, 9); ctx.fill();
+      ctx.fillStyle = "#0f172a"; ctx.beginPath(); ctx.roundRect(-carW * 0.16, -carH * 0.18, carW * 0.38, carH * 0.36, 5); ctx.fill();
+      ctx.fillStyle = stripeCol; ctx.fillRect(-carW * 0.4, -2, carW * 0.8, 4); ctx.restore();
+    };
     if (carYellow.complete && carYellow.naturalWidth) {
       ctx.drawImage(carYellow, baseCarX - carW * 0.55, baseCarY - carH * 0.65, carW, carH);
-    }
+    } else { drawFallbackCar(baseCarX - carW * 0.1, baseCarY - carH * 0.35, "#facc15", "#111827"); }
     if (carTeal.complete && carTeal.naturalWidth) {
       ctx.drawImage(carTeal, baseCarX + carW * 0.02, baseCarY - carH * 0.35, carW * 1.04, carH * 1.04);
-    }
+    } else { drawFallbackCar(baseCarX + carW * 0.45, baseCarY + carH * 0.12, "#14b8a6", "#fef08a"); }
 
     if (phase === "crashed") {
       const px = baseCarX + carW * 1.08;
