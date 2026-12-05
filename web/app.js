@@ -58,7 +58,8 @@ const horseRacing = ["Horse Racing", "🐎", "Racing", "#ca8a04", timing, 13, 34
 const cricketStar = ["Cricket Star", "🏏", "Sports", "#0284c7", timing, 15, 46];
 const classicRoulette = ["Roulette", "🎡", "Casino", "#15803d", timing, 15, 49];
 const jhandiMunda = ["Jhandi Munda", "🎲", "Casino", "#0f766e", timing, 15, 50];
-themes.splice(1, 0, jhandiMunda, dragonTiger, horseRacing, cricketStar, classicRoulette);
+const streetRace = ["Street Race", "🏎️", "Crash", "#0284c7", timing, 15, 51];
+themes.splice(1, 0, streetRace, jhandiMunda, dragonTiger, horseRacing, cricketStar, classicRoulette);
 const challengeCount = themes.length;
 const get = selector => document.querySelector(selector);
 const tiles = get("#tiles");
@@ -211,6 +212,8 @@ function renderPoints() {
   if (csBal) csBal.textContent = `₹ ${formatTpAmount(totalRs())}`;
   const rrBal = get("#rr-wallet-bal");
   if (rrBal) rrBal.textContent = `₹ ${formatTpAmount(totalRs())}`;
+  const srBal = get("#sr-wallet-bal");
+  if (srBal) srBal.textContent = `₹${formatTpAmount(totalRs())}`;
   const jmBal = get("#jm-wallet-bal");
   if (jmBal) jmBal.textContent = `₹ ${formatTpAmount(totalRs())}`;
   const rlBal = get("#rl-wallet-bal");
@@ -277,6 +280,8 @@ function decorateTile(tile, theme) {
     tile.className = "tile rl-tile";
   } else if (theme?.[0] === "Jhandi Munda") {
     tile.className = "tile jm-tile";
+  } else if (theme?.[0] === "Street Race") {
+    tile.className = "tile sr-tile";
   } else if (theme?.[0] === "Roulette VIP" || theme?.[0] === "Royal Roulette") {
     tile.className = "tile rr-tile";
   } else if (art >= 12 && art < 32) {
@@ -366,6 +371,10 @@ function openGame(theme) {
   }
   if (theme?.[0] === "Jhandi Munda") {
     openJhandiMundaArena();
+    return;
+  }
+  if (theme?.[0] === "Street Race") {
+    openStreetRaceArena();
     return;
   }
   if (theme?.[0] === "Roulette VIP" || theme?.[0] === "Royal Roulette") {
@@ -6645,6 +6654,511 @@ function openJhandiMundaArena() {
   renderBoxHistories(); beginBettingRound();
 }
 
+function openStreetRaceArena() {
+  stopCountdown();
+  hubCleanup();
+  if (drawer.open) drawer.close();
+  if (featureModal.open) featureModal.close();
+  if (dialog.open) { reset(); dialog.close(); }
+  hubBackHandler = null;
+  hubScreen.className = "hub-streetrace";
+  inGameMusic = true;
+
+  const BET_STEPS = [10, 20, 50, 100, 200, 500, 1000, 2000, 5000];
+  const AUTO_MULTS = [1.1, 1.2, 1.5, 2.0, 3.0, 5.0, 10.0];
+  const BOTS = ["player_LFESS", "Zangestsu", "player_UVBI", "player_TIW0y", "Mr Rahu", "Aarav_77", "Vikram_X"];
+
+  const loadImg = src => { const im = new Image(); im.src = src; return im; };
+  const cityImg = loadImg("sr_assets/scene/city_clean.png");
+  const carYellow = loadImg("sr_assets/cars/yellow.png");
+  const carTeal = loadImg("sr_assets/cars/teal.png");
+
+  const sfxMap = {};
+  ["acceleration","collision","countdown_tick","engine_idle","nitro_boost","race_finish","start_signal","tyre_skid","ui_click"].forEach(k => {
+    const a = new Audio(`sr_assets/audio/${k}.wav`);
+    if (k === "engine_idle") a.loop = true;
+    sfxMap[k] = a;
+  });
+  function playSrSfx(name, vol = 0.85) {
+    if (!soundVolume) return;
+    const a = sfxMap[name];
+    if (!a) return;
+    try {
+      a.volume = Math.min(1, (soundVolume / 100) * vol);
+      if (name !== "engine_idle") a.currentTime = 0;
+      a.play().catch(() => {});
+    } catch {}
+  }
+  function stopSrSfx(name) {
+    const a = sfxMap[name];
+    if (a) { try { a.pause(); a.currentTime = 0; } catch {} }
+  }
+
+  let alive = true, rafId = 0, lastPerf = performance.now();
+  const timers = [], intervals = [];
+  const after = (fn, ms) => { const id = setTimeout(() => { if (alive) fn(); }, ms); timers.push(id); return id; };
+  const every = (fn, ms) => { const id = setInterval(() => { if (alive) fn(); }, ms); intervals.push(id); return id; };
+
+  let history = [1.14, 5.61, 2.52, 1.02, 3.09, 1.31, 2.63, 4.40, 4.86, 1.87, 1.42];
+  let betIdx = 0, autoBet = false, autoCash = false, autoMultIdx = 0;
+  let phase = "betting", betCountdown = 6, onlineCount = 141;
+  let activeBet = 0, queuedBet = 0, cashedOutThisRound = false;
+  let mult = 1.00, crashPoint = 1.85, raceElapsed = 0, scrollDist = 0, crashAnim = 0;
+  let botCashouts = [];
+
+  const shell = el("section", "sr-shell");
+  const canvas = document.createElement("canvas");
+  canvas.className = "sr-canvas";
+
+  const topBar = el("header", "sr-topbar");
+  const topLeft = el("div", "sr-top-left");
+  const backBtn = button("", closeHubScreen); backBtn.className = "sr-round-btn";
+  const backImg = document.createElement("img"); backImg.src = "sr_assets/nav/back.png"; backImg.alt = "<";
+  backImg.onerror = () => { backBtn.textContent = "‹"; }; backBtn.append(backImg);
+  const infoBtn = button("i", openGuideModal); infoBtn.className = "sr-round-btn";
+  topLeft.append(backBtn, infoBtn);
+
+  const histBar = el("div", "sr-hist-bar");
+  const histList = el("div", "sr-hist-list");
+  const histMore = button("⌄", openHistoryModal); histMore.className = "sr-hist-more";
+  histBar.append(histList, histMore);
+
+  const topRight = el("div", "sr-top-right");
+  const balPill = el("div", "sr-bal-pill");
+  const balValEl = el("span", "sr-bal-val", `₹${Math.round(totalRs())}`); balValEl.id = "sr-wallet-bal";
+  const addBtn = button("", () => openAddCashScreen(500, openStreetRaceArena)); addBtn.className = "sr-add-btn";
+  addBtn.innerHTML = `<span class="sr-add-coin">₹</span><span class="sr-add-txt"><strong>ADD</strong><small>teenpatti.com</small></span>`;
+  balPill.append(balValEl, addBtn);
+  const menuBtn = button("≡", () => {
+    soundVolume = soundVolume ? 0 : 80; musicVolume = musicVolume ? 0 : 80;
+    store("codexmaster-sound", soundVolume); store("codexmaster-music", musicVolume);
+    if (!soundVolume) stopSrSfx("engine_idle");
+    showToast(soundVolume ? "Sound ON" : "Muted");
+  });
+  menuBtn.className = "sr-round-btn";
+  topRight.append(balPill, menuBtn);
+  topBar.append(topLeft, histBar, topRight);
+
+  const centerStage = el("div", "sr-center-stage");
+  const betBanner = el("div", "sr-bet-banner");
+  const betBannerTxt = el("span", "", "MAKE YOUR BETS: 6s...");
+  betBanner.append(betBannerTxt);
+
+  const multHud = el("div", "sr-mult-hud"); multHud.hidden = true;
+  const multArc = el("div", "sr-mult-arc");
+  const multValEl = el("div", "sr-mult-val", "1.00x");
+  multHud.append(multArc, multValEl);
+
+  const crashBanner = el("div", "sr-crash-banner"); crashBanner.hidden = true;
+  const crashBannerTxt = el("span", "", "Crashed! 1.00x");
+  crashBanner.append(crashBannerTxt);
+  centerStage.append(betBanner, multHud, crashBanner);
+
+  const footer = el("footer", "sr-footer");
+  const avWrap = el("div", "sr-avatar-wrap");
+  const avImg = document.createElement("img"); avImg.className = "sr-avatar-img";
+  avImg.src = profile?.photo || "sr_assets/hud/details/avatar.png";
+  const onlinePill = el("span", "sr-online-pill", String(onlineCount));
+  avWrap.append(avImg, onlinePill);
+
+  const stepper = el("div", "sr-stepper");
+  const minusBtn = button("−", () => { playSrSfx("ui_click", 0.7); betIdx = Math.max(0, betIdx - 1); syncUi(); });
+  minusBtn.className = "sr-step-btn";
+  const betBox = el("div", "sr-bet-box");
+  const betValEl = el("strong", "", "10");
+  betBox.append(el("small", "", "BET"), betValEl);
+  betBox.addEventListener("click", () => { playSrSfx("ui_click", 0.7); betIdx = (betIdx + 1) % BET_STEPS.length; syncUi(); });
+  const plusBtn = button("+", () => { playSrSfx("ui_click", 0.7); betIdx = Math.min(BET_STEPS.length - 1, betIdx + 1); syncUi(); });
+  plusBtn.className = "sr-step-btn";
+  stepper.append(minusBtn, betBox, plusBtn);
+
+  const toggles = el("div", "sr-toggles");
+  const autoBetCol = el("div", "sr-tog-col");
+  const autoBetSw = button("", () => { playSrSfx("ui_click", 0.7); autoBet = !autoBet; syncUi(); });
+  autoBetSw.className = "sr-switch";
+  autoBetCol.append(el("span", "sr-tog-lbl", "Auto Bet"), autoBetSw);
+
+  const autoCashCol = el("div", "sr-tog-col");
+  const autoCashRow = el("div", "sr-tog-row");
+  const autoCashSw = button("", () => { playSrSfx("ui_click", 0.7); autoCash = !autoCash; syncUi(); });
+  autoCashSw.className = "sr-switch";
+  const autoMultBtn = button("1.1x", () => { playSrSfx("ui_click", 0.7); autoMultIdx = (autoMultIdx + 1) % AUTO_MULTS.length; syncUi(); });
+  autoMultBtn.className = "sr-auto-mult";
+  autoCashRow.append(autoCashSw, autoMultBtn);
+  autoCashCol.append(el("span", "sr-tog-lbl", "Auto Cash Out"), autoCashRow);
+  toggles.append(autoBetCol, autoCashCol);
+
+  const actionBtn = button("", handleActionClick);
+  actionBtn.className = "sr-action-btn";
+  footer.append(avWrap, stepper, toggles, actionBtn);
+
+  const toastEl = el("div", "sr-toast", ""); toastEl.hidden = true;
+  shell.append(canvas, topBar, centerStage, footer, toastEl);
+  hubScreen.replaceChildren(shell);
+  hubScreen.hidden = false;
+
+  function showToast(msg) {
+    toastEl.textContent = msg; toastEl.hidden = false;
+    after(() => { if (toastEl.textContent === msg) toastEl.hidden = true; }, 1700);
+  }
+  function renderHistory() {
+    histList.replaceChildren(...history.slice(0, 11).map(v => {
+      const cls = v < 2 ? "is-low" : (v < 5 ? "is-mid" : "is-high");
+      return el("span", `sr-h-item ${cls}`, `${v.toFixed(2)}x`);
+    }));
+  }
+  function syncUi() {
+    const curBet = BET_STEPS[betIdx];
+    betValEl.textContent = String(curBet);
+    balValEl.textContent = `₹${Math.round(totalRs())}`;
+    autoBetSw.classList.toggle("is-on", autoBet);
+    autoCashSw.classList.toggle("is-on", autoCash);
+    autoMultBtn.textContent = `${AUTO_MULTS[autoMultIdx].toFixed(1)}x`;
+    renderPoints();
+
+    actionBtn.classList.remove("is-cashout", "is-cancel");
+    if (phase === "betting") {
+      if (activeBet > 0) {
+        actionBtn.classList.add("is-cancel");
+        actionBtn.innerHTML = `<strong>Cancel</strong><small>₹${activeBet}</small>`;
+      } else {
+        actionBtn.innerHTML = `<strong>Bet</strong><small>₹${curBet}</small>`;
+      }
+    } else if (phase === "racing") {
+      if (activeBet > 0 && !cashedOutThisRound) {
+        actionBtn.classList.add("is-cashout");
+        actionBtn.innerHTML = `<strong>Cash Out</strong><small>₹${(activeBet * mult).toFixed(2)}</small>`;
+      } else if (queuedBet > 0) {
+        actionBtn.classList.add("is-cancel");
+        actionBtn.innerHTML = `<strong>Cancel Next</strong><small>₹${queuedBet}</small>`;
+      } else {
+        actionBtn.innerHTML = `<strong>Bet on next round</strong><small>₹${curBet}</small>`;
+      }
+    } else {
+      if (queuedBet > 0) {
+        actionBtn.classList.add("is-cancel");
+        actionBtn.innerHTML = `<strong>Cancel Next</strong><small>₹${queuedBet}</small>`;
+      } else {
+        actionBtn.innerHTML = `<strong>Bet on next round</strong><small>₹${curBet}</small>`;
+      }
+    }
+  }
+
+  function placeBetAmount(amt) {
+    if (totalRs() < amt) { showToast(tr("Insufficient cash!")); return false; }
+    wallet.cash = Math.round((wallet.cash - amt) * 100) / 100;
+    saveWallet();
+    return true;
+  }
+
+  function performCashOut(multAtCash) {
+    if (activeBet <= 0 || cashedOutThisRound) return;
+    cashedOutThisRound = true;
+    const winAmt = Math.round(activeBet * multAtCash * 100) / 100;
+    wallet.cash = Math.round((wallet.cash + winAmt) * 100) / 100;
+    saveWallet();
+    playSrSfx("race_finish", 0.95);
+    spawnBotPopup(`YOU +₹${winAmt.toFixed(0)}`, true);
+    showToast(`Cashed Out at ${multAtCash.toFixed(2)}x (+₹${winAmt.toFixed(2)})!`);
+    syncUi();
+  }
+
+  function handleActionClick() {
+    playSrSfx("ui_click", 0.85);
+    const curBet = BET_STEPS[betIdx];
+    if (phase === "betting") {
+      if (activeBet > 0) {
+        wallet.cash = Math.round((wallet.cash + activeBet) * 100) / 100;
+        activeBet = 0; saveWallet();
+      } else if (placeBetAmount(curBet)) {
+        activeBet = curBet;
+      }
+    } else if (phase === "racing" && activeBet > 0 && !cashedOutThisRound) {
+      performCashOut(mult);
+    } else {
+      if (queuedBet > 0) {
+        wallet.cash = Math.round((wallet.cash + queuedBet) * 100) / 100;
+        queuedBet = 0; saveWallet();
+      } else if (placeBetAmount(curBet)) {
+        queuedBet = curBet;
+      }
+    }
+    syncUi();
+  }
+
+  function spawnBotPopup(label, isSelf = false) {
+    const tag = el("div", "sr-live-cashout", label);
+    tag.style.left = (34 + Math.random() * 14).toFixed(1) + "%";
+    tag.style.top = (62 + Math.random() * 8).toFixed(1) + "%";
+    if (isSelf) { tag.style.borderColor = "#fde047"; tag.style.color = "#fde047"; }
+    centerStage.append(tag);
+    after(() => tag.remove(), 1350);
+  }
+
+  function generateCrashPoint() {
+    const r = Math.random();
+    if (r < 0.08) return 1.01 + Math.random() * 0.08;
+    const raw = 0.96 / (1 - r);
+    return Math.min(999, Math.max(1.04, Math.round(raw * 100) / 100));
+  }
+
+  function beginBettingPhase() {
+    phase = "betting";
+    betCountdown = 6;
+    mult = 1.00;
+    raceElapsed = 0;
+    crashAnim = 0;
+    cashedOutThisRound = false;
+    activeBet = queuedBet;
+    queuedBet = 0;
+    if (activeBet === 0 && autoBet && placeBetAmount(BET_STEPS[betIdx])) {
+      activeBet = BET_STEPS[betIdx];
+    }
+    betBanner.hidden = false;
+    betBannerTxt.textContent = `MAKE YOUR BETS: ${betCountdown}s...`;
+    multHud.hidden = true;
+    crashBanner.hidden = true;
+    onlineCount = 138 + Math.floor(Math.random() * 8);
+    onlinePill.textContent = String(onlineCount);
+    playSrSfx("engine_idle", 0.35);
+    syncUi();
+  }
+
+  function startRacePhase() {
+    phase = "racing";
+    raceElapsed = 0;
+    mult = 1.00;
+    crashPoint = generateCrashPoint();
+    botCashouts = BOTS.slice(0, 4).map(name => ({
+      name,
+      at: +(1.08 + Math.random() * 1.45).toFixed(2),
+      done: false,
+    }));
+    betBanner.hidden = true;
+    crashBanner.hidden = true;
+    multHud.hidden = false;
+    multValEl.textContent = "1.00x";
+    stopSrSfx("engine_idle");
+    playSrSfx("start_signal", 0.9);
+    after(() => playSrSfx("acceleration", 0.75), 180);
+    after(() => playSrSfx("nitro_boost", 0.7), 900);
+    syncUi();
+  }
+
+  function triggerCrashPhase() {
+    phase = "crashed";
+    crashAnim = 0.01;
+    mult = crashPoint;
+    multHud.hidden = true;
+    crashBanner.hidden = false;
+    crashBannerTxt.textContent = `Crashed! ${crashPoint.toFixed(2)}x`;
+    history.unshift(crashPoint);
+    if (history.length > 24) history.pop();
+    renderHistory();
+    playSrSfx("tyre_skid", 0.85);
+    after(() => playSrSfx("collision", 0.95), 90);
+    activeBet = 0;
+    syncUi();
+    after(() => beginBettingPhase(), 2800);
+  }
+
+  function drawScene(dt) {
+    const rect = shell.getBoundingClientRect?.();
+    const w = Math.max(320, Math.round(rect?.width || 800));
+    const h = Math.max(200, Math.round(rect?.height || 400));
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    }
+    const ctx = canvas.getContext?.("2d");
+    if (!ctx) return;
+    ctx.save();
+    ctx.scale(dpr, dpr);
+
+    const ang = 0.455;
+    const ox = -((scrollDist * Math.cos(ang)) % w);
+    const oy = ((scrollDist * Math.sin(ang)) % h);
+    if (cityImg.complete && cityImg.naturalWidth) {
+      for (let gx = -1; gx <= 1; gx++) {
+        for (let gy = -1; gy <= 1; gy++) {
+          ctx.drawImage(cityImg, ox + gx * w, oy + gy * h, w + 1, h + 1);
+        }
+      }
+    } else {
+      ctx.fillStyle = "#111827";
+      ctx.fillRect(0, 0, w, h);
+    }
+
+    const vig = ctx.createRadialGradient(w * 0.5, h * 0.45, h * 0.2, w * 0.5, h * 0.45, w * 0.72);
+    vig.addColorStop(0, "rgba(0,0,0,0.06)");
+    vig.addColorStop(1, "rgba(2,6,18,0.46)");
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, w, h);
+
+    if (phase === "racing") {
+      ctx.strokeStyle = "rgba(186, 230, 253, 0.22)";
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 10; i++) {
+        const sx = ((i * 197 + scrollDist * 1.4) % (w + 160)) - 80;
+        const sy = ((i * 113 - scrollDist * 0.7 + h * 10) % h);
+        ctx.beginPath();
+        ctx.moveTo(w - sx, sy);
+        ctx.lineTo(w - sx - 55, sy + 27);
+        ctx.stroke();
+      }
+    }
+
+    const jitter = phase === "betting" ? Math.sin(performance.now() * 0.045) * 1.2 : Math.sin(performance.now() * 0.08) * 1.8;
+    const surge = phase === "racing" ? Math.min(w * 0.08, raceElapsed * 14) : 0;
+    const baseCarX = w * 0.25 + surge * Math.cos(ang);
+    const baseCarY = h * 0.69 - surge * Math.sin(ang) + jitter;
+    const carW = Math.max(66, w * 0.095);
+    const carH = carW * 0.62;
+
+    if (phase === "racing") {
+      [0, 1].forEach(idx => {
+        const fx = baseCarX + (idx === 0 ? -carW * 0.42 : carW * 0.14);
+        const fy = baseCarY + (idx === 0 ? carH * 0.18 : carH * 0.34);
+        const flen = 18 + Math.random() * 16;
+        const grad = ctx.createLinearGradient(fx, fy, fx - flen, fy + flen * 0.5);
+        grad.addColorStop(0, "#ffffff");
+        grad.addColorStop(0.4, "#38bdf8");
+        grad.addColorStop(1, "rgba(59,130,246,0)");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(fx, fy - 4);
+        ctx.lineTo(fx - flen, fy + flen * 0.5);
+        ctx.lineTo(fx + 5, fy + 5);
+        ctx.closePath();
+        ctx.fill();
+      });
+    }
+
+    if (carYellow.complete && carYellow.naturalWidth) {
+      ctx.drawImage(carYellow, baseCarX - carW * 0.55, baseCarY - carH * 0.65, carW, carH);
+    }
+    if (carTeal.complete && carTeal.naturalWidth) {
+      ctx.drawImage(carTeal, baseCarX + carW * 0.02, baseCarY - carH * 0.35, carW * 1.04, carH * 1.04);
+    }
+
+    if (phase === "crashed") {
+      const px = baseCarX + carW * 1.08;
+      const py = baseCarY - carH * 0.72;
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(-0.46);
+      ctx.fillStyle = "rgba(0,0,0,0.55)";
+      ctx.fillRect(-34, -14, 72, 34);
+      ctx.fillStyle = "#f8fafc";
+      ctx.strokeStyle = "#1e293b";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(-36, -18, 72, 32, 6);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#1d4ed8";
+      ctx.fillRect(-34, -4, 68, 7);
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(-24, -14, 16, 24);
+      const flash = Math.floor(performance.now() / 110) % 2 === 0;
+      ctx.fillStyle = flash ? "#ef4444" : "#3b82f6";
+      ctx.fillRect(-4, -12, 8, 10);
+      ctx.fillStyle = flash ? "#3b82f6" : "#ef4444";
+      ctx.fillRect(-4, 0, 8, 10);
+      ctx.restore();
+
+      const blastR = Math.min(48, 16 + crashAnim * 90);
+      const bGrad = ctx.createRadialGradient(px - 22, py + 12, 3, px - 22, py + 12, blastR);
+      bGrad.addColorStop(0, "rgba(255,255,255,0.95)");
+      bGrad.addColorStop(0.4, "rgba(251,146,60,0.85)");
+      bGrad.addColorStop(1, "rgba(220,38,38,0)");
+      ctx.fillStyle = bGrad;
+      ctx.beginPath();
+      ctx.arc(px - 22, py + 12, blastR, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+
+  function loop(now) {
+    if (!alive) return;
+    const dt = Math.min(0.05, (now - lastPerf) / 1000);
+    lastPerf = now;
+
+    if (phase === "racing") {
+      raceElapsed += dt;
+      mult = +(Math.pow(Math.E, 0.115 * raceElapsed)).toFixed(2);
+      scrollDist += (190 + raceElapsed * 95) * dt;
+      multValEl.textContent = `${mult.toFixed(2)}x`;
+
+      if (autoCash && activeBet > 0 && !cashedOutThisRound && mult >= AUTO_MULTS[autoMultIdx]) {
+        performCashOut(AUTO_MULTS[autoMultIdx]);
+      }
+
+      for (const b of botCashouts) {
+        if (!b.done && mult >= b.at) {
+          b.done = true;
+          spawnBotPopup(`${b.name} ${b.at.toFixed(2)}x`);
+        }
+      }
+
+      if (activeBet > 0 && !cashedOutThisRound) syncUi();
+      if (mult >= crashPoint) triggerCrashPhase();
+    } else if (phase === "crashed") {
+      crashAnim += dt;
+    }
+
+    drawScene(dt);
+    rafId = requestAnimationFrame(loop);
+  }
+  rafId = requestAnimationFrame(loop);
+
+  every(() => {
+    if (phase !== "betting") return;
+    betCountdown -= 1;
+    if (betCountdown <= 0) {
+      startRacePhase();
+      return;
+    }
+    betBannerTxt.textContent = `MAKE YOUR BETS: ${betCountdown}s...`;
+    if (betCountdown <= 3) playSrSfx("countdown_tick", 0.7);
+  }, 1000);
+
+  function openGuideModal() {
+    const dlg = el("dialog", "rr-modal"), hd = el("div", "rr-modal-head"), xBtn = button("✕", () => dlg.close());
+    xBtn.className = "rr-modal-close"; hd.append(el("h3", "", "999x Multiplier — How to Play"), xBtn);
+    const body = el("div", "");
+    [
+      ["1. Bet Now", "Place a bet before the 6s timer ends and watch the cars race!"],
+      ["2. Cash Out", "Tap Cash Out before the Police SUV crashes into the cars to lock your multiplier."],
+      ["3. Auto Cash Out", "Enable Auto Cash Out (1.1x – 10.0x) to collect winnings automatically."],
+    ].forEach(([k, v]) => {
+      const r = el("div", "rr-list-row"); r.append(el("strong", "", k), el("span", "", v)); body.append(r);
+    });
+    dlg.append(hd, body); shell.append(dlg); dlg.addEventListener("close", () => dlg.remove(), { once: true }); dlg.showModal();
+  }
+
+  function openHistoryModal() {
+    const dlg = el("dialog", "rr-modal"), hd = el("div", "rr-modal-head"), xBtn = button("✕", () => dlg.close());
+    xBtn.className = "rr-modal-close"; hd.append(el("h3", "", "Recent Crash Multipliers"), xBtn);
+    const wrap = el("div", "sr-hist-list"); wrap.style.flexWrap = "wrap";
+    wrap.append(...history.map(v => el("span", `sr-h-item ${v < 2 ? "is-low" : (v < 5 ? "is-mid" : "is-high")}`, `${v.toFixed(2)}x`)));
+    dlg.append(hd, wrap); shell.append(dlg); dlg.addEventListener("close", () => dlg.remove(), { once: true }); dlg.showModal();
+  }
+
+  hubCleanup = () => {
+    alive = false;
+    if (rafId) cancelAnimationFrame(rafId);
+    while (timers.length) clearTimeout(timers.pop());
+    while (intervals.length) clearInterval(intervals.pop());
+    Object.keys(sfxMap).forEach(stopSrSfx);
+    setHrBgm("");
+  };
+
+  renderHistory();
+  beginBettingPhase();
+}
+
 function openTeenPattiLobby(initialTab = "Teen Patti") {
   stopCountdown();
   hubCleanup();
@@ -8468,6 +8982,7 @@ function syncMusic() {
   }
   const vol = Math.min(1, Math.max(0, musicVolume / 100));
   const isTpTable = !hubScreen.hidden && hubScreen.className === "hub-tptable";
+  const isStreetRace = !hubScreen.hidden && hubScreen.className === "hub-streetrace";
   const isJhandiMunda = !hubScreen.hidden && hubScreen.className === "hub-jhandimunda";
   const isClassicRl = !hubScreen.hidden && hubScreen.className === "hub-classicroulette";
   const isArenaWav = !hubScreen.hidden && (

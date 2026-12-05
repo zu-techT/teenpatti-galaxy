@@ -19,6 +19,15 @@ flutter:
     - web/cs_assets/
     - web/cs_audio/
     - web/rr_assets/
+    - web/sr_assets/
+    - web/sr_assets/audio/
+    - web/sr_assets/cars/
+    - web/sr_assets/controls/
+    - web/sr_assets/hud/
+    - web/sr_assets/hud/details/
+    - web/sr_assets/nav/
+    - web/sr_assets/scene/
+    - web/sr_assets/scene/details/
     - web/jm_assets/
     - web/jm_assets/chips/
     - web/rl_assets/
