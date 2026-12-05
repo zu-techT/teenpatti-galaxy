@@ -5479,17 +5479,51 @@ function openRoyalRouletteArena() {
   }
 
   function openRulesModal() {
-    openRrModal(tr("Rules"), body => {
-      [
-        ["Straight (0..36)", "35 : 1 (36x)"],
-        ["Dozen / Column (2 to 1)", "2 : 1 (3x)"],
-        ["Red / Black / Even / Odd / 1-18 / 19-36", "1 : 1 (2x)"],
-      ].forEach(([k, v]) => {
-        const r = el("div", "rr-list-row");
-        r.append(el("span", "", k), el("strong", "", v));
-        body.append(r);
-      });
+    const dlg = el("dialog", "jm-r-modal");
+    const hd = el("div", "jm-r-head");
+    const title = el("h3", "jm-r-title");
+    title.innerHTML = `<span>🎲</span><span>${tr("Jhandi Munda Rules")}</span>`;
+    const xBtn = button("", () => dlg.close());
+    xBtn.className = "jm-r-close";
+    xBtn.setAttribute("aria-label", "Close");
+    xBtn.innerHTML = `<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M2 2L12 12M12 2L2 12"/></svg>`;
+    hd.append(title, xBtn);
+
+    const body = el("div", "jm-r-body");
+    const steps = el("div", "jm-r-steps");
+    steps.innerHTML = `
+      <div class="jm-r-step"><strong>1. Select Chip</strong><span>10 to 10,000</span></div>
+      <div class="jm-r-step"><strong>2. Place Bet</strong><span>Tap any symbol box</span></div>
+      <div class="jm-r-step"><strong>3. 6 Dice Roll</strong><span>2+ matches win!</span></div>
+    `;
+
+    const syms = el("div", "jm-r-syms");
+    [["👑","Crown"],["🌺","Flower"],["🌿","Leaf"],["♠️","Spade"],["⚜️","Fleur"],["🚩","Flag"]].forEach(([ic, nm]) => {
+      const s = el("div", "jm-r-sym");
+      s.innerHTML = `<b>${ic}</b><span>${nm}</span>`;
+      syms.append(s);
     });
+
+    const rows = el("div", "jm-r-rows");
+    [
+      ["2 Matching Dice", "2x Payout", false],
+      ["3 Matching Dice", "3x Payout", false],
+      ["4 Matching Dice", "4x Payout", false],
+      ["5 Matching Dice", "5x Payout", true],
+      ["6 Matching Dice", "6x Payout", true],
+    ].forEach(([lbl, pay, top]) => {
+      const r = el("div", "jm-r-row" + (top ? " is-top" : ""));
+      r.append(el("span", "", lbl), el("span", "jm-r-badge", pay));
+      rows.append(r);
+    });
+
+    const note = el("div", "jm-r-note", "If a symbol appears 0 or 1 time on the 6 dice, that bet loses.");
+    body.append(steps, syms, rows, note);
+    dlg.append(hd, body);
+    dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+    shell.append(dlg);
+    dlg.addEventListener("close", () => dlg.remove(), { once: true });
+    dlg.showModal();
   }
 
   hubCleanup = () => {
