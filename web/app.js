@@ -57,7 +57,8 @@ const dragonTiger = ["Dragon Tiger", "🐉 🐅", "Cards", "#25768a", rankDuel, 
 const horseRacing = ["Horse Racing", "🐎", "Racing", "#ca8a04", timing, 13, 34];
 const cricketStar = ["Cricket Star", "🏏", "Sports", "#0284c7", timing, 15, 46];
 const classicRoulette = ["Roulette", "🎡", "Casino", "#15803d", timing, 15, 49];
-themes.splice(1, 0, dragonTiger, horseRacing, cricketStar, classicRoulette);
+const jhandiMunda = ["Jhandi Munda", "🎲", "Casino", "#0f766e", timing, 15, 50];
+themes.splice(1, 0, jhandiMunda, dragonTiger, horseRacing, cricketStar, classicRoulette);
 const challengeCount = themes.length;
 const get = selector => document.querySelector(selector);
 const tiles = get("#tiles");
@@ -210,6 +211,8 @@ function renderPoints() {
   if (csBal) csBal.textContent = `₹ ${formatTpAmount(totalRs())}`;
   const rrBal = get("#rr-wallet-bal");
   if (rrBal) rrBal.textContent = `₹ ${formatTpAmount(totalRs())}`;
+  const jmBal = get("#jm-wallet-bal");
+  if (jmBal) jmBal.textContent = `₹ ${formatTpAmount(totalRs())}`;
   const rlBal = get("#rl-wallet-bal");
   if (rlBal) rlBal.textContent = `₹ ${formatTpAmount(totalRs())}`;
 }
@@ -272,6 +275,8 @@ function decorateTile(tile, theme) {
     tile.className = "tile cs-tile";
   } else if (theme?.[0] === "Roulette") {
     tile.className = "tile rl-tile";
+  } else if (theme?.[0] === "Jhandi Munda") {
+    tile.className = "tile jm-tile";
   } else if (theme?.[0] === "Roulette VIP" || theme?.[0] === "Royal Roulette") {
     tile.className = "tile rr-tile";
   } else if (art >= 12 && art < 32) {
@@ -357,6 +362,10 @@ function openGame(theme) {
   }
   if (theme?.[0] === "Roulette") {
     openClassicRouletteArena();
+    return;
+  }
+  if (theme?.[0] === "Jhandi Munda") {
+    openJhandiMundaArena();
     return;
   }
   if (theme?.[0] === "Roulette VIP" || theme?.[0] === "Royal Roulette") {
@@ -6364,6 +6373,278 @@ function openClassicRouletteArena() {
   beginBettingRound();
 }
 
+function openJhandiMundaArena() {
+  stopCountdown();
+  hubCleanup();
+  if (drawer.open) drawer.close();
+  if (featureModal.open) featureModal.close();
+  if (dialog.open) { reset(); dialog.close(); }
+  hubBackHandler = null;
+  hubScreen.className = "hub-jhandimunda";
+  inGameMusic = true;
+  preloadRrAudio();
+
+  const JM_SYMBOLS = [
+    { id: "spade", name: "Spade", watermark: "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cpath%20d%3D%22M50%2010%20C32%2032%2014%2045%2014%2062%20C14%2075%2025%2083%2037%2083%20C43%2083%2047%2080%2049%2076%20L44%2092%20L56%2092%20L51%2076%20C53%2080%2057%2083%2063%2083%20C75%2083%2086%2075%2086%2062%20C86%2045%2068%2032%2050%2010%20Z%22%20fill%3D%22%2309291d%22%20stroke%3D%22%231f6f50%22%20stroke-width%3D%222.5%22/%3E%3C/svg%3E", face: "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cpath%20d%3D%22M32%208%20C20%2022%2010%2030%2010%2040%20C10%2048%2016%2053%2024%2053%20C28%2053%2030%2051%2031%2048%20L28%2058%20L36%2058%20L33%2048%20C34%2051%2036%2053%2040%2053%20C48%2053%2054%2048%2054%2040%20C54%2030%2044%2022%2032%208%20Z%22%20fill%3D%22%23111827%22/%3E%3C/svg%3E", hist: ["2","X","2","X","X","X","X"] },
+    { id: "club", name: "Club", watermark: "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2230%22%20r%3D%2217%22%20fill%3D%22%2309291d%22%20stroke%3D%22%231f6f50%22%20stroke-width%3D%222.5%22/%3E%3Ccircle%20cx%3D%2231%22%20cy%3D%2256%22%20r%3D%2217%22%20fill%3D%22%2309291d%22%20stroke%3D%22%231f6f50%22%20stroke-width%3D%222.5%22/%3E%3Ccircle%20cx%3D%2269%22%20cy%3D%2256%22%20r%3D%2217%22%20fill%3D%22%2309291d%22%20stroke%3D%22%231f6f50%22%20stroke-width%3D%222.5%22/%3E%3Cpath%20d%3D%22M46%2056%20L42%2090%20L58%2090%20L54%2056%20Z%22%20fill%3D%22%2309291d%22%20stroke%3D%22%231f6f50%22%20stroke-width%3D%222%22/%3E%3C/svg%3E", face: "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2220%22%20r%3D%2211%22%20fill%3D%22%23111827%22/%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2236%22%20r%3D%2211%22%20fill%3D%22%23111827%22/%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%2236%22%20r%3D%2211%22%20fill%3D%22%23111827%22/%3E%3Cpath%20d%3D%22M29%2036%20L26%2057%20L38%2057%20L35%2036%20Z%22%20fill%3D%22%23111827%22/%3E%3C/svg%3E", hist: ["3","X","X","X","X","X","X"] },
+    { id: "heart", name: "Heart", watermark: "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cpath%20d%3D%22M50%2086%20C50%2086%2014%2062%2014%2036%20C14%2021%2026%2012%2038%2012%20C45%2012%2050%2017%2050%2022%20C50%2017%2055%2012%2062%2012%20C74%2012%2086%2021%2086%2036%20C86%2062%2050%2086%2050%2086%20Z%22%20fill%3D%22%235e1b18%22%20stroke%3D%22%239e3832%22%20stroke-width%3D%222.5%22/%3E%3C/svg%3E", face: "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cpath%20d%3D%22M32%2055%20C32%2055%2010%2040%2010%2024%20C10%2014%2017%209%2025%209%20C29%209%2032%2012%2032%2015%20C32%2012%2035%209%2039%209%20C47%209%2054%2014%2054%2024%20C54%2040%2032%2055%2032%2055%20Z%22%20fill%3D%22%23dc2626%22/%3E%3C/svg%3E", hist: ["3","X","2","2","2","X","4"] },
+    { id: "diamond", name: "Diamond", watermark: "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cpolygon%20points%3D%2250%2C10%2084%2C50%2050%2C90%2016%2C50%22%20fill%3D%22%2363221a%22%20stroke%3D%22%23a64438%22%20stroke-width%3D%222.5%22/%3E%3Cpolygon%20points%3D%2250%2C24%2072%2C50%2050%2C76%2028%2C50%22%20fill%3D%22none%22%20stroke%3D%22%23a64438%22%20stroke-width%3D%222%22/%3E%3C/svg%3E", face: "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cpolygon%20points%3D%2232%2C7%2053%2C32%2032%2C57%2011%2C32%22%20fill%3D%22%23dc2626%22/%3E%3Cpolygon%20points%3D%2232%2C16%2045%2C32%2032%2C48%2019%2C32%22%20fill%3D%22none%22%20stroke%3D%22%23fecaca%22%20stroke-width%3D%222%22/%3E%3C/svg%3E", hist: ["X","X","X","X","X","X","X"] },
+    { id: "flag", name: "Flag", watermark: "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20x%3D%2224%22%20y%3D%2212%22%20width%3D%225%22%20height%3D%2278%22%20rx%3D%222.5%22%20fill%3D%22%237c2d12%22%20stroke%3D%22%23b45309%22%20stroke-width%3D%221.5%22/%3E%3Cpath%20d%3D%22M29%2016%20L82%2032%20L29%2048%20Z%22%20fill%3D%22%2363221a%22%20stroke%3D%22%23a64438%22%20stroke-width%3D%222.2%22/%3E%3Cpath%20d%3D%22M29%2048%20L74%2061%20L29%2074%20Z%22%20fill%3D%22%23521913%22%20stroke%3D%22%23a64438%22%20stroke-width%3D%222%22/%3E%3C/svg%3E", face: "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20x%3D%2215%22%20y%3D%229%22%20width%3D%224%22%20height%3D%2248%22%20rx%3D%222%22%20fill%3D%22%23991b1b%22/%3E%3Cpath%20d%3D%22M19%2011%20L52%2022%20L19%2033%20Z%22%20fill%3D%22%23dc2626%22/%3E%3Cpath%20d%3D%22M19%2033%20L46%2042%20L19%2051%20Z%22%20fill%3D%22%23ef4444%22/%3E%3C/svg%3E", hist: ["X","X","2","2","2","2","2"] },
+    { id: "crown", name: "Crown", watermark: "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cpath%20d%3D%22M16%2074%20L12%2034%20L34%2050%20L50%2022%20L66%2050%20L88%2034%20L84%2074%20Z%22%20fill%3D%22%2363221a%22%20stroke%3D%22%23a64438%22%20stroke-width%3D%222.5%22%20stroke-linejoin%3D%22round%22/%3E%3Crect%20x%3D%2216%22%20y%3D%2276%22%20width%3D%2268%22%20height%3D%229%22%20rx%3D%223%22%20fill%3D%22%23521913%22%20stroke%3D%22%23a64438%22%20stroke-width%3D%222%22/%3E%3C/svg%3E", face: "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cpath%20d%3D%22M11%2047%20L8%2022%20L22%2032%20L32%2014%20L42%2032%20L56%2022%20L53%2047%20Z%22%20fill%3D%22%23dc2626%22%20stroke%3D%22%23991b1b%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22/%3E%3Crect%20x%3D%2211%22%20y%3D%2249%22%20width%3D%2242%22%20height%3D%226%22%20rx%3D%222%22%20fill%3D%22%23b91c1c%22/%3E%3C/svg%3E", hist: ["X","2","2","X","X","2","2"] },
+  ];
+  const JM_CHIPS = [
+    { val: 10, lbl: "10", img: "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2230%22%20fill%3D%22%2316a34a%22%20stroke%3D%22%23fde047%22%20stroke-width%3D%222.5%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2224%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223.5%22%20stroke-dasharray%3D%226%205%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2218%22%20fill%3D%22%2314532d%22%20stroke%3D%22%23fef08a%22%20stroke-width%3D%221.4%22/%3E%3Ctext%20x%3D%2232%22%20y%3D%2236.5%22%20text-anchor%3D%22middle%22%20fill%3D%22%23fff%22%20font-family%3D%22system-ui%2Csans-serif%22%20font-weight%3D%22900%22%20font-size%3D%2214%22%3E10%3C/text%3E%3C/svg%3E" },
+    { val: 50, lbl: "50", img: "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2230%22%20fill%3D%22%232563eb%22%20stroke%3D%22%23fde047%22%20stroke-width%3D%222.5%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2224%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223.5%22%20stroke-dasharray%3D%226%205%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2218%22%20fill%3D%22%231e3a8a%22%20stroke%3D%22%23fef08a%22%20stroke-width%3D%221.4%22/%3E%3Ctext%20x%3D%2232%22%20y%3D%2236.5%22%20text-anchor%3D%22middle%22%20fill%3D%22%23fff%22%20font-family%3D%22system-ui%2Csans-serif%22%20font-weight%3D%22900%22%20font-size%3D%2214%22%3E50%3C/text%3E%3C/svg%3E" },
+    { val: 100, lbl: "100", img: "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2230%22%20fill%3D%22%237c3aed%22%20stroke%3D%22%23fde047%22%20stroke-width%3D%222.5%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2224%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223.5%22%20stroke-dasharray%3D%226%205%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2218%22%20fill%3D%22%234c1d95%22%20stroke%3D%22%23fef08a%22%20stroke-width%3D%221.4%22/%3E%3Ctext%20x%3D%2232%22%20y%3D%2236.5%22%20text-anchor%3D%22middle%22%20fill%3D%22%23fff%22%20font-family%3D%22system-ui%2Csans-serif%22%20font-weight%3D%22900%22%20font-size%3D%2214%22%3E100%3C/text%3E%3C/svg%3E" },
+    { val: 500, lbl: "500", img: "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2230%22%20fill%3D%22%23ea580c%22%20stroke%3D%22%23fde047%22%20stroke-width%3D%222.5%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2224%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223.5%22%20stroke-dasharray%3D%226%205%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2218%22%20fill%3D%22%237c2d12%22%20stroke%3D%22%23fef08a%22%20stroke-width%3D%221.4%22/%3E%3Ctext%20x%3D%2232%22%20y%3D%2236.5%22%20text-anchor%3D%22middle%22%20fill%3D%22%23fff%22%20font-family%3D%22system-ui%2Csans-serif%22%20font-weight%3D%22900%22%20font-size%3D%2214%22%3E500%3C/text%3E%3C/svg%3E" },
+    { val: 1000, lbl: "1000", img: "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2230%22%20fill%3D%22%23dc2626%22%20stroke%3D%22%23fde047%22%20stroke-width%3D%222.5%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2224%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223.5%22%20stroke-dasharray%3D%226%205%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2218%22%20fill%3D%22%237f1d1d%22%20stroke%3D%22%23fef08a%22%20stroke-width%3D%221.4%22/%3E%3Ctext%20x%3D%2232%22%20y%3D%2236.5%22%20text-anchor%3D%22middle%22%20fill%3D%22%23fff%22%20font-family%3D%22system-ui%2Csans-serif%22%20font-weight%3D%22900%22%20font-size%3D%2211%22%3E1000%3C/text%3E%3C/svg%3E" },
+    { val: 5000, lbl: "5000", img: "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2230%22%20fill%3D%22%23db2777%22%20stroke%3D%22%23fde047%22%20stroke-width%3D%222.5%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2224%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223.5%22%20stroke-dasharray%3D%226%205%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2218%22%20fill%3D%22%23831843%22%20stroke%3D%22%23fef08a%22%20stroke-width%3D%221.4%22/%3E%3Ctext%20x%3D%2232%22%20y%3D%2236.5%22%20text-anchor%3D%22middle%22%20fill%3D%22%23fff%22%20font-family%3D%22system-ui%2Csans-serif%22%20font-weight%3D%22900%22%20font-size%3D%2211%22%3E5000%3C/text%3E%3C/svg%3E" },
+    { val: 10000, lbl: "10000", img: "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2230%22%20fill%3D%22%23d97706%22%20stroke%3D%22%23fde047%22%20stroke-width%3D%222.5%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2224%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223.5%22%20stroke-dasharray%3D%226%205%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2218%22%20fill%3D%22%2378350f%22%20stroke%3D%22%23fef08a%22%20stroke-width%3D%221.4%22/%3E%3Ctext%20x%3D%2232%22%20y%3D%2236.5%22%20text-anchor%3D%22middle%22%20fill%3D%22%23fff%22%20font-family%3D%22system-ui%2Csans-serif%22%20font-weight%3D%22900%22%20font-size%3D%2211%22%3E10000%3C/text%3E%3C/svg%3E" },
+  ];
+  const SEAT_DATA = [
+    { side: "left", name: "Piyaar", bal: 267462, badge: "WINNER", av: "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2232%22%20fill%3D%22%23dc2626%22/%3E%3Cpath%20d%3D%22M18%2026%20C18%2014%2046%2014%2046%2026%20C46%2020%2038%2017%2032%2017%20C26%2017%2018%2020%2018%2026%20Z%22%20fill%3D%22%2318181b%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2227%22%20r%3D%2212%22%20fill%3D%22%23eab68d%22/%3E%3Ccircle%20cx%3D%2228%22%20cy%3D%2226%22%20r%3D%221.4%22%20fill%3D%22%23111%22/%3E%3Ccircle%20cx%3D%2236%22%20cy%3D%2226%22%20r%3D%221.4%22%20fill%3D%22%23111%22/%3E%3Cpath%20d%3D%22M28%2032%20Q32%2035%2036%2032%22%20fill%3D%22none%22%20stroke%3D%22%237f1d1d%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M13%2060%20C16%2045%2024%2041%2032%2041%20C40%2041%2048%2045%2051%2060%20Z%22%20fill%3D%22%231e293b%22/%3E%3C/svg%3E" },
+    { side: "left", name: "player_H1kAL", bal: 33648, badge: "", av: "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2232%22%20fill%3D%22%230284c7%22/%3E%3Cpath%20d%3D%22M18%2026%20C18%2014%2046%2014%2046%2026%20C46%2020%2038%2017%2032%2017%20C26%2017%2018%2020%2018%2026%20Z%22%20fill%3D%22%2327272a%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2227%22%20r%3D%2212%22%20fill%3D%22%23f1c29b%22/%3E%3Ccircle%20cx%3D%2228%22%20cy%3D%2226%22%20r%3D%221.4%22%20fill%3D%22%23111%22/%3E%3Ccircle%20cx%3D%2236%22%20cy%3D%2226%22%20r%3D%221.4%22%20fill%3D%22%23111%22/%3E%3Cpath%20d%3D%22M28%2032%20Q32%2035%2036%2032%22%20fill%3D%22none%22%20stroke%3D%22%237f1d1d%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M13%2060%20C16%2045%2024%2041%2032%2041%20C40%2041%2048%2045%2051%2060%20Z%22%20fill%3D%22%231e293b%22/%3E%3C/svg%3E" },
+    { side: "left", name: "player_s2675", bal: 41664, badge: "", av: "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2232%22%20fill%3D%22%237c3aed%22/%3E%3Cpath%20d%3D%22M18%2026%20C18%2014%2046%2014%2046%2026%20C46%2020%2038%2017%2032%2017%20C26%2017%2018%2020%2018%2026%20Z%22%20fill%3D%22%2309090b%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2227%22%20r%3D%2212%22%20fill%3D%22%23d99b6c%22/%3E%3Ccircle%20cx%3D%2228%22%20cy%3D%2226%22%20r%3D%221.4%22%20fill%3D%22%23111%22/%3E%3Ccircle%20cx%3D%2236%22%20cy%3D%2226%22%20r%3D%221.4%22%20fill%3D%22%23111%22/%3E%3Cpath%20d%3D%22M28%2032%20Q32%2035%2036%2032%22%20fill%3D%22none%22%20stroke%3D%22%237f1d1d%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M13%2060%20C16%2045%2024%2041%2032%2041%20C40%2041%2048%2045%2051%2060%20Z%22%20fill%3D%22%231e293b%22/%3E%3C/svg%3E" },
+    { side: "right", name: "player_n66sj", bal: 60752, badge: "LUCKY", av: "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2232%22%20fill%3D%22%23059669%22/%3E%3Cpath%20d%3D%22M18%2026%20C18%2014%2046%2014%2046%2026%20C46%2020%2038%2017%2032%2017%20C26%2017%2018%2020%2018%2026%20Z%22%20fill%3D%22%231c1917%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2227%22%20r%3D%2212%22%20fill%3D%22%23f5c7a3%22/%3E%3Ccircle%20cx%3D%2228%22%20cy%3D%2226%22%20r%3D%221.4%22%20fill%3D%22%23111%22/%3E%3Ccircle%20cx%3D%2236%22%20cy%3D%2226%22%20r%3D%221.4%22%20fill%3D%22%23111%22/%3E%3Cpath%20d%3D%22M28%2032%20Q32%2035%2036%2032%22%20fill%3D%22none%22%20stroke%3D%22%237f1d1d%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M13%2060%20C16%2045%2024%2041%2032%2041%20C40%2041%2048%2045%2051%2060%20Z%22%20fill%3D%22%231e293b%22/%3E%3C/svg%3E" },
+    { side: "right", name: "Rush,Meena", bal: 39838, badge: "", av: "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2232%22%20fill%3D%22%23db2777%22/%3E%3Cpath%20d%3D%22M14%2048%20C12%2022%2020%2010%2032%2010%20C44%2010%2052%2022%2050%2048%20L45%2048%20L45%2028%20C40%2022%2024%2022%2019%2028%20L19%2048%20Z%22%20fill%3D%22%23292524%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2227%22%20r%3D%2212%22%20fill%3D%22%23f7ccb0%22/%3E%3Ccircle%20cx%3D%2228%22%20cy%3D%2226%22%20r%3D%221.4%22%20fill%3D%22%23111%22/%3E%3Ccircle%20cx%3D%2236%22%20cy%3D%2226%22%20r%3D%221.4%22%20fill%3D%22%23111%22/%3E%3Cpath%20d%3D%22M28%2032%20Q32%2035%2036%2032%22%20fill%3D%22none%22%20stroke%3D%22%237f1d1d%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M13%2060%20C16%2045%2024%2041%2032%2041%20C40%2041%2048%2045%2051%2060%20Z%22%20fill%3D%22%231e293b%22/%3E%3C/svg%3E" },
+    { side: "right", name: "Mr. Dev", bal: 50713, badge: "", av: "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2232%22%20fill%3D%22%23d97706%22/%3E%3Cpath%20d%3D%22M18%2026%20C18%2014%2046%2014%2046%2026%20C46%2020%2038%2017%2032%2017%20C26%2017%2018%2020%2018%2026%20Z%22%20fill%3D%22%2318181b%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2227%22%20r%3D%2212%22%20fill%3D%22%23e0a97d%22/%3E%3Ccircle%20cx%3D%2228%22%20cy%3D%2226%22%20r%3D%221.4%22%20fill%3D%22%23111%22/%3E%3Ccircle%20cx%3D%2236%22%20cy%3D%2226%22%20r%3D%221.4%22%20fill%3D%22%23111%22/%3E%3Cpath%20d%3D%22M28%2032%20Q32%2035%2036%2032%22%20fill%3D%22none%22%20stroke%3D%22%237f1d1d%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M13%2060%20C16%2045%2024%2041%2032%2041%20C40%2041%2048%2045%2051%2060%20Z%22%20fill%3D%22%231e293b%22/%3E%3C/svg%3E" },
+  ];
+
+  const chipSrcFor = amt => { for (let i = JM_CHIPS.length - 1; i >= 0; i--) if (amt >= JM_CHIPS[i].val) return JM_CHIPS[i].img; return JM_CHIPS[0].img; };
+  const imgEl = (src, alt = "", cls = "") => { const im = document.createElement("img"); im.src = src; im.alt = alt; im.draggable = false; if (cls) im.className = cls; return im; };
+  const fmtInt = n => Math.round(Number(n) || 0).toLocaleString("en-US");
+  const fmtMoney = n => { const v = Math.round((Number(n) || 0) * 100) / 100; return v % 1 === 0 ? v.toLocaleString("en-US") : v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+
+  let alive = true, selectedChip = 10, phase = "betting", countdown = 14, crowdCount = 1081, hotIdx = 2;
+  let myBets = [0,0,0,0,0,0], totalBets = [0,0,0,0,0,0], lastRoundBets = [0,0,0,0,0,0], boxChipNodes = [[],[],[],[],[],[]];
+  const timers = [], intervals = [];
+  const after = (fn, ms) => { const id = setTimeout(() => { if (alive) fn(); }, ms); timers.push(id); return id; };
+  const every = (fn, ms) => { const id = setInterval(() => { if (alive) fn(); }, ms); intervals.push(id); return id; };
+
+  const shell = el("section", "jm-shell");
+  const topBar = el("header", "jm-topbar");
+  const topLeft = el("div", "jm-top-left");
+  const backBtn = button("", closeHubScreen); backBtn.className = "jm-round-btn"; backBtn.append(imgEl("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%2215%2018%209%2012%2015%206%22/%3E%3C/svg%3E", "<"));
+  const infoBtn = button("i", openRulesModal); infoBtn.className = "jm-round-btn";
+  const bonusPill = button("", () => showToast("Cashback Bonus: 0.0%")); bonusPill.className = "jm-bonus-pill";
+  bonusPill.innerHTML = `<span>🎲</span><span class="jm-bonus-txt"><strong>₹5</strong><small>0.0%</small></span>`;
+  topLeft.append(backBtn, infoBtn, bonusPill);
+
+  const dealerStage = el("div", "jm-dealer-stage");
+  const timerBadge = el("div", "jm-timer-badge"); const timerNumEl = el("strong", "", "14"); timerBadge.append(timerNumEl);
+  const dealerBust = el("div", "jm-dealer-bust"); dealerBust.append(imgEl("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2232%22%20fill%3D%22%237c2d12%22/%3E%3Cpath%20d%3D%22M14%2048%20C12%2022%2020%2010%2032%2010%20C44%2010%2052%2022%2050%2048%20L45%2048%20L45%2028%20C40%2022%2024%2022%2019%2028%20L19%2048%20Z%22%20fill%3D%22%231c1917%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2227%22%20r%3D%2212%22%20fill%3D%22%23f5c29b%22/%3E%3Ccircle%20cx%3D%2228%22%20cy%3D%2226%22%20r%3D%221.4%22%20fill%3D%22%23111%22/%3E%3Ccircle%20cx%3D%2236%22%20cy%3D%2226%22%20r%3D%221.4%22%20fill%3D%22%23111%22/%3E%3Cpath%20d%3D%22M28%2032%20Q32%2035%2036%2032%22%20fill%3D%22none%22%20stroke%3D%22%237f1d1d%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M13%2060%20C16%2045%2024%2041%2032%2041%20C40%2041%2048%2045%2051%2060%20Z%22%20fill%3D%22%231e293b%22/%3E%3C/svg%3E", "Dealer", "jm-dealer-img"));
+  const diceCupEl = el("div", "jm-dice-cup"); diceCupEl.innerHTML = `<div class="jm-cup-rim"></div><div class="jm-cup-body"></div><div class="jm-cup-base"></div>`;
+  dealerStage.append(timerBadge, dealerBust, diceCupEl);
+
+  const topRight = el("div", "jm-top-right");
+  const addCashBtn = button("", () => openAddCashScreen(500, openJhandiMundaArena)); addCashBtn.className = "jm-add-pill";
+  addCashBtn.innerHTML = `<span class="jm-add-coin">₹</span><span class="jm-add-txt"><strong>ADD</strong><small>teenpatti.com</small></span>`;
+  const menuBtn = button("≡", () => { soundVolume = soundVolume ? 0 : 80; musicVolume = musicVolume ? 0 : 80; store("codexmaster-sound", soundVolume); store("codexmaster-music", musicVolume); showToast(soundVolume ? "Sound ON" : "Muted"); });
+  menuBtn.className = "jm-round-btn";
+  topRight.append(addCashBtn, menuBtn);
+  topBar.append(topLeft, dealerStage, topRight);
+
+  const arena = el("div", "jm-arena");
+  const leftCol = el("div", "jm-seats-col"), rightCol = el("div", "jm-seats-col");
+  const THROWABLES = ["🌹", "🔫", "🍻", "🍅", "💋"];
+  const seatWidgets = SEAT_DATA.map(s => {
+    const card = el("div", "jm-seat");
+    const tag = el("div", "jm-seat-tag" + (s.badge === "LUCKY" ? " is-lucky" : ""), s.badge || ""); tag.hidden = !s.badge;
+    const avWrap = button("", () => throwGift(playerAv, avWrap, THROWABLES[Math.floor(Math.random() * THROWABLES.length)]));
+    avWrap.className = "jm-seat-av-btn"; avWrap.append(imgEl(s.av, s.name, "jm-seat-av"));
+    const balEl = el("div", "jm-seat-bal", `₹ ${fmtInt(s.bal)}`);
+    const winFloat = el("div", "jm-seat-win-float", ""); winFloat.hidden = true;
+    card.append(tag, avWrap, el("div", "jm-seat-name", s.name), balEl, winFloat);
+    (s.side === "left" ? leftCol : rightCol).append(card);
+    return { data: s, avWrap, balEl, winFloat };
+  });
+
+  const boardFrame = el("div", "jm-board-frame"), boardGrid = el("div", "jm-board-grid");
+  const boxWidgets = JM_SYMBOLS.map((sym, idx) => {
+    const cell = el("div", "jm-box");
+    const counterEl = el("div", "jm-box-counter", "0/0");
+    const hotStar = el("div", "jm-hot-star", "★"); hotStar.hidden = idx !== hotIdx;
+    const chipsLayer = el("div", "jm-box-chips"), diceLayer = el("div", "jm-box-dice");
+    const winBanner = el("div", "jm-win-banner", "WIN x2"); winBanner.hidden = true;
+    const histStrip = el("div", "jm-box-hist");
+    cell.append(counterEl, hotStar, imgEl(sym.watermark, sym.name, "jm-box-wm"), chipsLayer, diceLayer, winBanner, histStrip);
+    cell.addEventListener("click", () => placeUserBet(idx));
+    boardGrid.append(cell);
+    return { sym, cell, counterEl, hotStar, chipsLayer, diceLayer, winBanner, histStrip };
+  });
+  const betStopsBanner = el("div", "jm-bet-stops"); betStopsBanner.hidden = true; betStopsBanner.innerHTML = `<span>Bet Stops</span>`;
+  boardGrid.append(betStopsBanner); boardFrame.append(boardGrid);
+  arena.append(leftCol, boardFrame, rightCol);
+
+  const footer = el("footer", "jm-footer"), footLeft = el("div", "jm-foot-left");
+  const crowdBtn = button("", () => showToast(`${fmtInt(crowdCount)} players online`)); crowdBtn.className = "jm-crowd-btn";
+  const crowdNumEl = el("span", "", String(crowdCount)); crowdBtn.append(el("span", "", "👥"), crowdNumEl);
+  const playerBox = el("div", "jm-player-box");
+  const playerAv = imgEl(profile?.photo || "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2232%22%20fill%3D%22%23dc2626%22/%3E%3Cpath%20d%3D%22M18%2026%20C18%2014%2046%2014%2046%2026%20C46%2020%2038%2017%2032%2017%20C26%2017%2018%2020%2018%2026%20Z%22%20fill%3D%22%2318181b%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2227%22%20r%3D%2212%22%20fill%3D%22%23eab68d%22/%3E%3Ccircle%20cx%3D%2228%22%20cy%3D%2226%22%20r%3D%221.4%22%20fill%3D%22%23111%22/%3E%3Ccircle%20cx%3D%2236%22%20cy%3D%2226%22%20r%3D%221.4%22%20fill%3D%22%23111%22/%3E%3Cpath%20d%3D%22M28%2032%20Q32%2035%2036%2032%22%20fill%3D%22none%22%20stroke%3D%22%237f1d1d%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M13%2060%20C16%2045%2024%2041%2032%2041%20C40%2041%2048%2045%2051%2060%20Z%22%20fill%3D%22%231e293b%22/%3E%3C/svg%3E", "Player", "jm-player-av");
+  const playerMeta = el("div", "jm-player-meta");
+  const playerBalEl = el("span", "jm-player-bal", `₹ ${fmtMoney(totalRs())}`); playerBalEl.id = "jm-wallet-bal";
+  playerMeta.append(el("strong", "", profile?.name || "player_Ep..."), playerBalEl);
+  playerBox.append(playerAv, playerMeta); footLeft.append(crowdBtn, playerBox);
+
+  const chipsDock = el("div", "jm-chips-dock");
+  const chipBtns = JM_CHIPS.map(ch => {
+    const b = button("", () => { selectedChip = ch.val; chipBtns.forEach(({ btn, val }) => btn.classList.toggle("is-selected", val === ch.val)); playCsSfx("rr_sfx_chip_select", 0.9, 25); });
+    b.className = "jm-chip-btn" + (ch.val === selectedChip ? " is-selected" : ""); b.append(imgEl(ch.img, ch.lbl)); chipsDock.append(b);
+    return { btn: b, val: ch.val };
+  });
+  const repeatBtn = button("", repeatPreviousBets); repeatBtn.className = "jm-repeat-btn"; repeatBtn.innerHTML = `<span>↻</span><span>Repeat</span>`;
+  footer.append(footLeft, chipsDock, repeatBtn);
+
+  const flyLayer = el("div", "jm-fly-layer"), toastEl = el("div", "jm-toast", ""); toastEl.hidden = true;
+  shell.append(topBar, arena, footer, flyLayer, toastEl);
+  hubScreen.replaceChildren(shell); hubScreen.hidden = false;
+
+  function showToast(msg) { toastEl.textContent = msg; toastEl.hidden = false; after(() => { if (toastEl.textContent === msg) toastEl.hidden = true; }, 1700); }
+  function renderBoxHistories() {
+    boxWidgets.forEach((bw, idx) => {
+      bw.hotStar.hidden = idx !== hotIdx;
+      bw.histStrip.replaceChildren(...bw.sym.hist.slice(-7).map(tok => el("span", `jm-h-slot ${tok !== "X" ? "is-win" : "is-loss"}`, tok)));
+    });
+  }
+  function syncCounters() {
+    boxWidgets.forEach((bw, idx) => { bw.counterEl.textContent = `${fmtInt(myBets[idx])}/${fmtInt(totalBets[idx])}`; });
+    playerBalEl.textContent = `₹ ${fmtMoney(totalRs())}`;
+    repeatBtn.disabled = phase !== "betting" || !lastRoundBets.some(v => v > 0);
+    renderPoints();
+  }
+  function addChipToBox(idx, amt) {
+    const bw = boxWidgets[idx]; if (!bw) return;
+    const chip = imgEl(chipSrcFor(amt), "", "jm-placed-chip");
+    chip.style.transform = `translate(${((Math.random()-0.5)*62).toFixed(1)}px, ${((Math.random()-0.5)*34).toFixed(1)}px) rotate(${Math.round((Math.random()-0.5)*40)}deg)`;
+    bw.chipsLayer.append(chip); boxChipNodes[idx].push(chip);
+    if (boxChipNodes[idx].length > 34) boxChipNodes[idx].shift()?.remove();
+  }
+  function flyChip(fromEl, toEl, chipSrc, delayMs = 0) {
+    const fr = fromEl?.getBoundingClientRect?.(), trRect = toEl?.getBoundingClientRect?.();
+    if (!fr?.width || !trRect?.width) return;
+    const sx = fr.left + fr.width * 0.5 - 11, sy = fr.top + fr.height * 0.5 - 11;
+    const ex = trRect.left + trRect.width * (0.28 + Math.random() * 0.44) - 11, ey = trRect.top + trRect.height * (0.28 + Math.random() * 0.44) - 11;
+    const tok = imgEl(chipSrc, "", "jm-fly-chip"); flyLayer.append(tok);
+    const anim = tok.animate?.([{ transform: `translate3d(${sx.toFixed(1)}px,${sy.toFixed(1)}px,0) scale(.9)`, opacity: .96 }, { transform: `translate3d(${((sx+ex)*0.5).toFixed(1)}px,${(Math.min(sy,ey)-18).toFixed(1)}px,0) scale(1.12)`, opacity: 1, offset: .5 }, { transform: `translate3d(${ex.toFixed(1)}px,${ey.toFixed(1)}px,0) scale(.85)`, opacity: .35 }], { duration: 340, delay: delayMs, fill: "forwards" });
+    if (anim) anim.onfinish = () => tok.remove(); else tok.remove();
+  }
+  function throwGift(fromEl, toEl, emoji) {
+    const fr = fromEl?.getBoundingClientRect?.(), trRect = toEl?.getBoundingClientRect?.();
+    if (!fr?.width || !trRect?.width) return;
+    const sx = fr.left + fr.width * 0.5 - 14, sy = fr.top + fr.height * 0.5 - 14;
+    const ex = trRect.left + trRect.width * 0.5 - 14, ey = trRect.top + trRect.height * 0.5 - 14;
+    const gift = el("div", "jm-gift-proj", emoji); flyLayer.append(gift);
+    const anim = gift.animate?.([{ transform: `translate3d(${sx}px,${sy}px,0) scale(.7)` }, { transform: `translate3d(${(sx+ex)*0.5}px,${Math.min(sy,ey)-34}px,0) scale(1.25) rotate(18deg)`, offset: .5 }, { transform: `translate3d(${ex}px,${ey}px,0) scale(1.35)` }], { duration: 520, fill: "forwards" });
+    if (anim) anim.onfinish = () => gift.remove(); else gift.remove();
+  }
+  function placeUserBet(idx) {
+    if (phase !== "betting") { showToast("Bet Stops — wait for next round"); return; }
+    if (totalRs() < selectedChip) { showToast(tr("Insufficient cash!")); return; }
+    wallet.cash = Math.round((wallet.cash - selectedChip) * 100) / 100;
+    myBets[idx] += selectedChip; totalBets[idx] += selectedChip; saveWallet();
+    flyChip(chipBtns.find(c => c.val === selectedChip)?.btn || playerBox, boxWidgets[idx].cell, chipSrcFor(selectedChip));
+    addChipToBox(idx, selectedChip); playCsSfx("rr_sfx_chip_place", 0.9, 25); syncCounters();
+  }
+  function repeatPreviousBets() {
+    if (phase !== "betting") return;
+    const sumPrev = lastRoundBets.reduce((a, b) => a + b, 0);
+    if (sumPrev <= 0 || totalRs() < sumPrev) { if (sumPrev > 0) showToast(tr("Insufficient cash!")); return; }
+    wallet.cash = Math.round((wallet.cash - sumPrev) * 100) / 100; saveWallet();
+    lastRoundBets.forEach((amt, idx) => { if (amt > 0) { myBets[idx] += amt; totalBets[idx] += amt; addChipToBox(idx, amt); flyChip(repeatBtn, boxWidgets[idx].cell, chipSrcFor(amt)); } });
+    playCsSfx("rr_sfx_chip_place", 0.95, 30); syncCounters();
+  }
+  function rollAndSettleRound() {
+    if (phase !== "betting") return;
+    phase = "rolling"; lastRoundBets = [...myBets]; syncCounters();
+    betStopsBanner.hidden = false; betStopsBanner.style.animation = "none"; void betStopsBanner.offsetWidth; betStopsBanner.style.animation = "";
+    playCsSfx("rr_sfx_warn", 0.85, 50); after(() => { betStopsBanner.hidden = true; }, 1350);
+    after(() => { diceCupEl.classList.add("is-shaking"); playCsSfx("rr_sfx_wheel_spin", 0.9, 50); }, 550);
+    after(() => {
+      diceCupEl.classList.remove("is-shaking"); playCsSfx("rr_sfx_ball_drop", 0.95, 50);
+      const rolled = Array.from({ length: 6 }, () => Math.floor(Math.random() * 6));
+      const counts = [0,0,0,0,0,0]; rolled.forEach(s => counts[s]++);
+      const cupRect = diceCupEl.getBoundingClientRect?.();
+      rolled.forEach((symIdx, dOrder) => {
+        const bw = boxWidgets[symIdx], die = el("div", "jm-3d-die");
+        die.append(imgEl(JM_SYMBOLS[symIdx].face, JM_SYMBOLS[symIdx].name)); bw.diceLayer.append(die);
+        const dRect = die.getBoundingClientRect?.();
+        if (cupRect?.width && dRect?.width && die.animate) {
+          const dx = (cupRect.left + cupRect.width * 0.5) - (dRect.left + dRect.width * 0.5);
+          const dy = (cupRect.top + cupRect.height * 0.5) - (dRect.top + dRect.height * 0.5);
+          die.animate([{ transform: `translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px) scale(.35) rotate(-260deg)`, opacity: .2 }, { transform: `translate(${(dx*.25).toFixed(1)}px,${(dy*.25-24).toFixed(1)}px) scale(1.22) rotate(35deg)`, opacity: 1, offset: .65 }, { transform: "translate(0,0) scale(1) rotate(0deg)", opacity: 1 }], { duration: 540, delay: dOrder * 55, fill: "backwards" });
+        }
+      });
+      after(() => {
+        phase = "payout"; let myTotalWin = 0, maxC = 0;
+        counts.forEach((cnt, idx) => {
+          const bw = boxWidgets[idx];
+          if (cnt >= 2) {
+            if (cnt > maxC) { maxC = cnt; hotIdx = idx; }
+            bw.cell.classList.add("is-winner-box"); bw.winBanner.textContent = `WIN x${cnt}`; bw.winBanner.hidden = false; bw.sym.hist.push(String(cnt));
+            if (myBets[idx] > 0) myTotalWin += myBets[idx] * cnt;
+          } else {
+            bw.sym.hist.push("X"); while (boxChipNodes[idx].length) boxChipNodes[idx].pop()?.remove();
+          }
+          if (bw.sym.hist.length > 14) bw.sym.hist = bw.sym.hist.slice(-14);
+        });
+        renderBoxHistories();
+        const seatWins = [900, 0, 32000, 2100, 3000, 12000];
+        seatWidgets.forEach((sw, sIdx) => {
+          const wAmt = Math.random() > 0.35 ? seatWins[sIdx] : 0;
+          if (wAmt > 0) {
+            sw.data.bal += wAmt; sw.balEl.textContent = `₹ ${fmtInt(sw.data.bal)}`; sw.winFloat.textContent = `+${wAmt}`; sw.winFloat.hidden = false;
+            for (let k = 0; k < 4; k++) flyChip(boxWidgets[hotIdx]?.cell || boardGrid, sw.avWrap, "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2230%22%20fill%3D%22%237c3aed%22%20stroke%3D%22%23fde047%22%20stroke-width%3D%222.5%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2224%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223.5%22%20stroke-dasharray%3D%226%205%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2218%22%20fill%3D%22%234c1d95%22%20stroke%3D%22%23fef08a%22%20stroke-width%3D%221.4%22/%3E%3Ctext%20x%3D%2232%22%20y%3D%2236.5%22%20text-anchor%3D%22middle%22%20fill%3D%22%23fff%22%20font-family%3D%22system-ui%2Csans-serif%22%20font-weight%3D%22900%22%20font-size%3D%2214%22%3E100%3C/text%3E%3C/svg%3E", k * 70);
+            after(() => { sw.winFloat.hidden = true; }, 2800);
+          }
+        });
+        if (Math.random() > 0.3) after(() => throwGift(seatWidgets[Math.floor(Math.random()*3)].avWrap, seatWidgets[3+Math.floor(Math.random()*3)].avWrap, THROWABLES[Math.floor(Math.random()*THROWABLES.length)]), 1400);
+        if (myTotalWin > 0) {
+          wallet.cash = Math.round((wallet.cash + myTotalWin) * 100) / 100; saveWallet(); playCsSfx("rr_sfx_big_win", 1.0, 80); showToast(`YOU WIN ₹${fmtMoney(myTotalWin)}!`);
+          for (let k = 0; k < 6; k++) flyChip(boxWidgets[hotIdx]?.cell || boardGrid, playerAv, "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2230%22%20fill%3D%22%23dc2626%22%20stroke%3D%22%23fde047%22%20stroke-width%3D%222.5%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2224%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223.5%22%20stroke-dasharray%3D%226%205%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2218%22%20fill%3D%22%237f1d1d%22%20stroke%3D%22%23fef08a%22%20stroke-width%3D%221.4%22/%3E%3Ctext%20x%3D%2232%22%20y%3D%2236.5%22%20text-anchor%3D%22middle%22%20fill%3D%22%23fff%22%20font-family%3D%22system-ui%2Csans-serif%22%20font-weight%3D%22900%22%20font-size%3D%2211%22%3E1000%3C/text%3E%3C/svg%3E", k * 75);
+        } else playCsSfx("rr_sfx_win", 0.75, 80);
+        syncCounters();
+        after(() => beginBettingRound(), 4400);
+      }, 1100);
+    }, 1350);
+  }
+  function beginBettingRound() {
+    phase = "betting"; countdown = 14; myBets = [0,0,0,0,0,0]; totalBets = [0,0,0,0,0,0]; boxChipNodes = [[],[],[],[],[],[]];
+    boxWidgets.forEach(bw => { bw.cell.classList.remove("is-winner-box"); bw.winBanner.hidden = true; bw.chipsLayer.replaceChildren(); bw.diceLayer.replaceChildren(); });
+    timerNumEl.textContent = "14"; crowdCount = 1075 + Math.floor(Math.random() * 12); crowdNumEl.textContent = String(crowdCount);
+    syncCounters(); playCsSfx("rr_sfx_round_start", 0.85, 80);
+  }
+  const CROWD_VALS = [10, 10, 50, 100, 100, 500, 1000];
+  every(() => {
+    if (phase !== "betting") return;
+    const burst = 4 + Math.floor(Math.random() * 5);
+    for (let i = 0; i < burst; i++) {
+      const bIdx = Math.floor(Math.random() * 6), val = CROWD_VALS[Math.floor(Math.random() * CROWD_VALS.length)];
+      totalBets[bIdx] += val; addChipToBox(bIdx, val);
+      const srcEl = (i % 3 === 0) ? seatWidgets[Math.floor(Math.random() * seatWidgets.length)].avWrap : crowdBtn;
+      if (flyLayer.children.length < 28) flyChip(srcEl, boxWidgets[bIdx].cell, chipSrcFor(val), i * 45);
+    }
+    playCsSfx("rr_sfx_chip_place", 0.30, 260); syncCounters();
+  }, 460);
+  every(() => {
+    if (phase !== "betting") return;
+    countdown -= 1;
+    if (countdown <= 0) { timerNumEl.textContent = "0"; rollAndSettleRound(); return; }
+    timerNumEl.textContent = String(countdown);
+    playCsSfx(countdown <= 3 ? "rr_sfx_warn" : "rr_sfx_tick", 0.55, 200);
+  }, 1000);
+  function openRulesModal() {
+    const dlg = el("dialog", "rr-modal"), hd = el("div", "rr-modal-head"), xBtn = button("✕", () => dlg.close());
+    xBtn.className = "rr-modal-close"; hd.append(el("h3", "", tr("Jhandi Munda Rules")), xBtn);
+    const body = el("div", "");
+    [["6 Dice Rolled", "Spade, Club, Heart, Diamond, Flag, Crown"], ["2 Matching Dice", "2x Payout"], ["3 Matching Dice", "3x Payout"], ["4 Matching Dice", "4x Payout"], ["5 Matching Dice", "5x Payout"], ["6 Matching Dice", "6x Payout"]].forEach(([k, v]) => {
+      const r = el("div", "rr-list-row"); r.append(el("span", "", k), el("strong", "", v)); body.append(r);
+    });
+    dlg.append(hd, body); shell.append(dlg); dlg.addEventListener("close", () => dlg.remove(), { once: true }); dlg.showModal();
+  }
+  hubCleanup = () => { alive = false; while (timers.length) clearTimeout(timers.pop()); while (intervals.length) clearInterval(intervals.pop()); flyLayer.replaceChildren(); setHrBgm(""); };
+  renderBoxHistories(); beginBettingRound();
+}
+
 function openTeenPattiLobby(initialTab = "Teen Patti") {
   stopCountdown();
   hubCleanup();
@@ -8187,6 +8468,7 @@ function syncMusic() {
   }
   const vol = Math.min(1, Math.max(0, musicVolume / 100));
   const isTpTable = !hubScreen.hidden && hubScreen.className === "hub-tptable";
+  const isJhandiMunda = !hubScreen.hidden && hubScreen.className === "hub-jhandimunda";
   const isClassicRl = !hubScreen.hidden && hubScreen.className === "hub-classicroulette";
   const isArenaWav = !hubScreen.hidden && (
     hubScreen.className === "hub-horseracing" ||
@@ -8459,7 +8741,7 @@ document.addEventListener("click", event => {
     playCsSfx("cs_sfx_click", 0.85, 25);
     return;
   }
-  if (btn.closest(".hub-royalroulette, .hub-classicroulette")) {
+  if (btn.closest(".hub-jhandimunda, .hub-royalroulette, .hub-classicroulette")) {
     playCsSfx("rr_sfx_click", 0.85, 25);
     return;
   }

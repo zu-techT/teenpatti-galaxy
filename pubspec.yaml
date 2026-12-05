@@ -19,6 +19,11 @@ flutter:
     - web/cs_assets/
     - web/cs_audio/
     - web/rr_assets/
+    - web/jm_assets/
+    - web/jm_assets/avatars/
+    - web/jm_assets/chips/
+    - web/jm_assets/dice/
+    - web/jm_assets/reference/
     - web/rl_assets/
     - web/rl_assets/images/
     - web/rl_assets/icons/
