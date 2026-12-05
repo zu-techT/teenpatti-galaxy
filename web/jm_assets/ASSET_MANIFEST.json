@@ -1,0 +1,2156 @@
+{
+  "pack": "Emerald Dice UI Art and Motion Pack",
+  "dice_count": 36,
+  "directional_gif_count": 216,
+  "gif_canvas_px": [
+    256,
+    256
+  ],
+  "gif_frames": 16,
+  "assets": [
+    {
+      "path": "assets/avatars/player-01.png",
+      "format": "png",
+      "size_px": [
+        444,
+        462
+      ]
+    },
+    {
+      "path": "assets/avatars/player-02.png",
+      "format": "png",
+      "size_px": [
+        454,
+        457
+      ]
+    },
+    {
+      "path": "assets/avatars/player-03.png",
+      "format": "png",
+      "size_px": [
+        439,
+        449
+      ]
+    },
+    {
+      "path": "assets/avatars/player-04.png",
+      "format": "png",
+      "size_px": [
+        440,
+        485
+      ]
+    },
+    {
+      "path": "assets/avatars/player-05.png",
+      "format": "png",
+      "size_px": [
+        454,
+        473
+      ]
+    },
+    {
+      "path": "assets/avatars/player-06.png",
+      "format": "png",
+      "size_px": [
+        461,
+        473
+      ]
+    },
+    {
+      "path": "assets/board/board-panel.svg",
+      "format": "svg"
+    },
+    {
+      "path": "assets/characters/dealer-host.png",
+      "format": "png",
+      "size_px": [
+        808,
+        992
+      ]
+    },
+    {
+      "path": "assets/chip-10.svg",
+      "format": "svg"
+    },
+    {
+      "path": "assets/chip-100.svg",
+      "format": "svg"
+    },
+    {
+      "path": "assets/chip-1000.svg",
+      "format": "svg"
+    },
+    {
+      "path": "assets/chip-10000.svg",
+      "format": "svg"
+    },
+    {
+      "path": "assets/chip-50.svg",
+      "format": "svg"
+    },
+    {
+      "path": "assets/chip-5000.svg",
+      "format": "svg"
+    },
+    {
+      "path": "assets/components/player-ring.svg",
+      "format": "svg"
+    },
+    {
+      "path": "assets/components/win-x3.svg",
+      "format": "svg"
+    },
+    {
+      "path": "assets/dice/README.md",
+      "format": "md"
+    },
+    {
+      "path": "assets/dice/dice-manifest.json",
+      "format": "json"
+    },
+    {
+      "path": "assets/dice/die-01.png",
+      "format": "png",
+      "size_px": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "assets/dice/die-02.png",
+      "format": "png",
+      "size_px": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "assets/dice/die-03.png",
+      "format": "png",
+      "size_px": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "assets/dice/die-04.png",
+      "format": "png",
+      "size_px": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "assets/dice/die-05.png",
+      "format": "png",
+      "size_px": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "assets/dice/die-06.png",
+      "format": "png",
+      "size_px": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "assets/dice/die-07.png",
+      "format": "png",
+      "size_px": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "assets/dice/die-08.png",
+      "format": "png",
+      "size_px": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "assets/dice/die-09.png",
+      "format": "png",
+      "size_px": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "assets/dice/die-10.png",
+      "format": "png",
+      "size_px": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "assets/dice/die-11.png",
+      "format": "png",
+      "size_px": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "assets/dice/die-12.png",
+      "format": "png",
+      "size_px": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "assets/dice/die-13.png",
+      "format": "png",
+      "size_px": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "assets/dice/die-14.png",
+      "format": "png",
+      "size_px": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "assets/dice/die-15.png",
+      "format": "png",
+      "size_px": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "assets/dice/die-16.png",
+      "format": "png",
+      "size_px": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "assets/dice/die-17.png",
+      "format": "png",
+      "size_px": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "assets/dice/die-18.png",
+      "format": "png",
+      "size_px": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "assets/dice/die-19.png",
+      "format": "png",
+      "size_px": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "assets/dice/die-20.png",
+      "format": "png",
+      "size_px": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "assets/dice/die-21.png",
+      "format": "png",
+      "size_px": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "assets/dice/die-22.png",
+      "format": "png",
+      "size_px": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "assets/dice/die-23.png",
+      "format": "png",
+      "size_px": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "assets/dice/die-24.png",
+      "format": "png",
+      "size_px": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "assets/dice/die-25.png",
+      "format": "png",
+      "size_px": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "assets/dice/die-26.png",
+      "format": "png",
+      "size_px": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "assets/dice/die-27.png",
+      "format": "png",
+      "size_px": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "assets/dice/die-28.png",
+      "format": "png",
+      "size_px": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "assets/dice/die-29.png",
+      "format": "png",
+      "size_px": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "assets/dice/die-30.png",
+      "format": "png",
+      "size_px": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "assets/dice/die-31.png",
+      "format": "png",
+      "size_px": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "assets/dice/die-32.png",
+      "format": "png",
+      "size_px": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "assets/dice/die-33.png",
+      "format": "png",
+      "size_px": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "assets/dice/die-34.png",
+      "format": "png",
+      "size_px": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "assets/dice/die-35.png",
+      "format": "png",
+      "size_px": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "assets/dice/die-36.png",
+      "format": "png",
+      "size_px": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-01/down.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-01/left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-01/right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-01/up-left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-01/up-right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-01/up.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-02/down.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-02/left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-02/right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-02/up-left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-02/up-right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-02/up.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-03/down.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-03/left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-03/right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-03/up-left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-03/up-right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-03/up.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-04/down.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-04/left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-04/right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-04/up-left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-04/up-right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-04/up.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-05/down.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-05/left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-05/right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-05/up-left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-05/up-right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-05/up.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-06/down.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-06/left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-06/right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-06/up-left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-06/up-right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-06/up.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-07/down.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-07/left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-07/right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-07/up-left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-07/up-right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-07/up.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-08/down.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-08/left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-08/right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-08/up-left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-08/up-right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-08/up.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-09/down.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-09/left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-09/right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-09/up-left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-09/up-right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-09/up.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-10/down.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-10/left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-10/right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-10/up-left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-10/up-right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-10/up.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-11/down.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-11/left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-11/right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-11/up-left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-11/up-right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-11/up.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-12/down.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-12/left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-12/right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-12/up-left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-12/up-right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-12/up.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-13/down.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-13/left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-13/right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-13/up-left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-13/up-right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-13/up.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-14/down.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-14/left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-14/right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-14/up-left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-14/up-right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-14/up.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-15/down.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-15/left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-15/right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-15/up-left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-15/up-right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-15/up.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-16/down.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-16/left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-16/right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-16/up-left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-16/up-right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-16/up.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-17/down.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-17/left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-17/right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-17/up-left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-17/up-right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-17/up.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-18/down.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-18/left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-18/right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-18/up-left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-18/up-right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-18/up.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-19/down.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-19/left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-19/right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-19/up-left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-19/up-right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-19/up.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-20/down.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-20/left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-20/right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-20/up-left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-20/up-right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-20/up.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-21/down.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-21/left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-21/right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-21/up-left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-21/up-right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-21/up.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-22/down.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-22/left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-22/right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-22/up-left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-22/up-right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-22/up.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-23/down.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-23/left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-23/right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-23/up-left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-23/up-right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-23/up.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-24/down.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-24/left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-24/right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-24/up-left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-24/up-right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-24/up.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-25/down.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-25/left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-25/right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-25/up-left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-25/up-right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-25/up.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-26/down.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-26/left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-26/right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-26/up-left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-26/up-right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-26/up.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-27/down.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-27/left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-27/right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-27/up-left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-27/up-right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-27/up.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-28/down.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-28/left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-28/right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-28/up-left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-28/up-right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-28/up.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-29/down.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-29/left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-29/right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-29/up-left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-29/up-right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-29/up.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-30/down.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-30/left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-30/right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-30/up-left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-30/up-right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-30/up.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-31/down.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-31/left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-31/right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-31/up-left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-31/up-right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-31/up.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-32/down.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-32/left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-32/right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-32/up-left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-32/up-right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-32/up.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-33/down.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-33/left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-33/right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-33/up-left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-33/up-right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-33/up.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-34/down.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-34/left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-34/right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-34/up-left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-34/up-right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-34/up.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-35/down.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-35/left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-35/right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-35/up-left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-35/up-right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-35/up.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-36/down.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-36/left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-36/right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-36/up-left.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-36/up-right.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/die-36/up.gif",
+      "format": "gif",
+      "size_px": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "assets/dice/gif/gif-manifest.json",
+      "format": "json"
+    },
+    {
+      "path": "assets/icon-back.svg",
+      "format": "svg"
+    },
+    {
+      "path": "assets/icon-chart.svg",
+      "format": "svg"
+    },
+    {
+      "path": "assets/icon-chat.svg",
+      "format": "svg"
+    },
+    {
+      "path": "assets/icon-crown.svg",
+      "format": "svg"
+    },
+    {
+      "path": "assets/icon-spark.svg",
+      "format": "svg"
+    },
+    {
+      "path": "assets/icon-star.svg",
+      "format": "svg"
+    }
+  ]
+}

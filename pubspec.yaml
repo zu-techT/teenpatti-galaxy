@@ -11,6 +11,50 @@ flutter:
   uses-material-design: true
   assets:
     - web/
+    - web/jm_assets/
+    - web/jm_assets/avatars/
+    - web/jm_assets/board/
+    - web/jm_assets/characters/
+    - web/jm_assets/components/
+    - web/jm_assets/dice/
+    - web/jm_assets/dice/gif/
+    - web/jm_assets/dice/gif/die-01/
+    - web/jm_assets/dice/gif/die-02/
+    - web/jm_assets/dice/gif/die-03/
+    - web/jm_assets/dice/gif/die-04/
+    - web/jm_assets/dice/gif/die-05/
+    - web/jm_assets/dice/gif/die-06/
+    - web/jm_assets/dice/gif/die-07/
+    - web/jm_assets/dice/gif/die-08/
+    - web/jm_assets/dice/gif/die-09/
+    - web/jm_assets/dice/gif/die-10/
+    - web/jm_assets/dice/gif/die-11/
+    - web/jm_assets/dice/gif/die-12/
+    - web/jm_assets/dice/gif/die-13/
+    - web/jm_assets/dice/gif/die-14/
+    - web/jm_assets/dice/gif/die-15/
+    - web/jm_assets/dice/gif/die-16/
+    - web/jm_assets/dice/gif/die-17/
+    - web/jm_assets/dice/gif/die-18/
+    - web/jm_assets/dice/gif/die-19/
+    - web/jm_assets/dice/gif/die-20/
+    - web/jm_assets/dice/gif/die-21/
+    - web/jm_assets/dice/gif/die-22/
+    - web/jm_assets/dice/gif/die-23/
+    - web/jm_assets/dice/gif/die-24/
+    - web/jm_assets/dice/gif/die-25/
+    - web/jm_assets/dice/gif/die-26/
+    - web/jm_assets/dice/gif/die-27/
+    - web/jm_assets/dice/gif/die-28/
+    - web/jm_assets/dice/gif/die-29/
+    - web/jm_assets/dice/gif/die-30/
+    - web/jm_assets/dice/gif/die-31/
+    - web/jm_assets/dice/gif/die-32/
+    - web/jm_assets/dice/gif/die-33/
+    - web/jm_assets/dice/gif/die-34/
+    - web/jm_assets/dice/gif/die-35/
+    - web/jm_assets/dice/gif/die-36/
+    - web/jm_assets/effects/
     - web/sr_assets/
     - web/sr_assets/audio/
     - web/sr_assets/cars/
@@ -28,8 +72,6 @@ flutter:
     - web/cs_assets/
     - web/cs_audio/
     - web/rr_assets/
-    - web/jm_assets/
-    - web/jm_assets/chips/
     - web/rl_assets/
     - web/rl_assets/images/
     - web/rl_assets/icons/

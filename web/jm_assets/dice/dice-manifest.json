@@ -1,0 +1,332 @@
+{
+  "count": 36,
+  "format": "PNG RGBA",
+  "view": "three-quarter cube",
+  "top_emblem": "emerald clover",
+  "dice": [
+    {
+      "id": 1,
+      "file": "die-01.png",
+      "top": "emerald-clover",
+      "left": "crown",
+      "right": "blossom",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": 2,
+      "file": "die-02.png",
+      "top": "emerald-clover",
+      "left": "crown",
+      "right": "laurel",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": 3,
+      "file": "die-03.png",
+      "top": "emerald-clover",
+      "left": "crown",
+      "right": "spade",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": 4,
+      "file": "die-04.png",
+      "top": "emerald-clover",
+      "left": "crown",
+      "right": "fleur",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": 5,
+      "file": "die-05.png",
+      "top": "emerald-clover",
+      "left": "crown",
+      "right": "flag",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": 6,
+      "file": "die-06.png",
+      "top": "emerald-clover",
+      "left": "crown",
+      "right": "clover",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": 7,
+      "file": "die-07.png",
+      "top": "emerald-clover",
+      "left": "blossom",
+      "right": "blossom",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": 8,
+      "file": "die-08.png",
+      "top": "emerald-clover",
+      "left": "blossom",
+      "right": "laurel",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": 9,
+      "file": "die-09.png",
+      "top": "emerald-clover",
+      "left": "blossom",
+      "right": "spade",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": 10,
+      "file": "die-10.png",
+      "top": "emerald-clover",
+      "left": "blossom",
+      "right": "fleur",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": 11,
+      "file": "die-11.png",
+      "top": "emerald-clover",
+      "left": "blossom",
+      "right": "flag",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": 12,
+      "file": "die-12.png",
+      "top": "emerald-clover",
+      "left": "blossom",
+      "right": "clover",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": 13,
+      "file": "die-13.png",
+      "top": "emerald-clover",
+      "left": "laurel",
+      "right": "blossom",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": 14,
+      "file": "die-14.png",
+      "top": "emerald-clover",
+      "left": "laurel",
+      "right": "laurel",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": 15,
+      "file": "die-15.png",
+      "top": "emerald-clover",
+      "left": "laurel",
+      "right": "spade",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": 16,
+      "file": "die-16.png",
+      "top": "emerald-clover",
+      "left": "laurel",
+      "right": "fleur",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": 17,
+      "file": "die-17.png",
+      "top": "emerald-clover",
+      "left": "laurel",
+      "right": "flag",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": 18,
+      "file": "die-18.png",
+      "top": "emerald-clover",
+      "left": "laurel",
+      "right": "clover",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": 19,
+      "file": "die-19.png",
+      "top": "emerald-clover",
+      "left": "spade",
+      "right": "blossom",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": 20,
+      "file": "die-20.png",
+      "top": "emerald-clover",
+      "left": "spade",
+      "right": "laurel",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": 21,
+      "file": "die-21.png",
+      "top": "emerald-clover",
+      "left": "spade",
+      "right": "spade",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": 22,
+      "file": "die-22.png",
+      "top": "emerald-clover",
+      "left": "spade",
+      "right": "fleur",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": 23,
+      "file": "die-23.png",
+      "top": "emerald-clover",
+      "left": "spade",
+      "right": "flag",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": 24,
+      "file": "die-24.png",
+      "top": "emerald-clover",
+      "left": "spade",
+      "right": "clover",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": 25,
+      "file": "die-25.png",
+      "top": "emerald-clover",
+      "left": "fleur",
+      "right": "blossom",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": 26,
+      "file": "die-26.png",
+      "top": "emerald-clover",
+      "left": "fleur",
+      "right": "laurel",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": 27,
+      "file": "die-27.png",
+      "top": "emerald-clover",
+      "left": "fleur",
+      "right": "spade",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": 28,
+      "file": "die-28.png",
+      "top": "emerald-clover",
+      "left": "fleur",
+      "right": "fleur",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": 29,
+      "file": "die-29.png",
+      "top": "emerald-clover",
+      "left": "fleur",
+      "right": "flag",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": 30,
+      "file": "die-30.png",
+      "top": "emerald-clover",
+      "left": "fleur",
+      "right": "clover",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": 31,
+      "file": "die-31.png",
+      "top": "emerald-clover",
+      "left": "flag",
+      "right": "blossom",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": 32,
+      "file": "die-32.png",
+      "top": "emerald-clover",
+      "left": "flag",
+      "right": "laurel",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": 33,
+      "file": "die-33.png",
+      "top": "emerald-clover",
+      "left": "flag",
+      "right": "spade",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": 34,
+      "file": "die-34.png",
+      "top": "emerald-clover",
+      "left": "flag",
+      "right": "fleur",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": 35,
+      "file": "die-35.png",
+      "top": "emerald-clover",
+      "left": "flag",
+      "right": "flag",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": 36,
+      "file": "die-36.png",
+      "top": "emerald-clover",
+      "left": "flag",
+      "right": "clover",
+      "width": 512,
+      "height": 512
+    }
+  ]
+}
