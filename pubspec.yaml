@@ -78,3 +78,4 @@ flutter:
     - web/rl_assets/avatars/
     - web/rl_assets/audio/
     - web/rr_audio/
+    - web/su_assets/

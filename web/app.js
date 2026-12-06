@@ -212,6 +212,8 @@ function renderPoints() {
   if (csBal) csBal.textContent = `₹ ${formatTpAmount(totalRs())}`;
   const rrBal = get("#rr-wallet-bal");
   if (rrBal) rrBal.textContent = `₹ ${formatTpAmount(totalRs())}`;
+  const suBal = get("#su-wallet-bal");
+  if (suBal) suBal.textContent = `₹ ${formatTpAmount(totalRs())}`;
   const srBal = get("#sr-wallet-bal");
   if (srBal) srBal.textContent = `₹${formatTpAmount(totalRs())}`;
   const jmBal = get("#jm-wallet-bal");
@@ -379,6 +381,10 @@ function openGame(theme) {
   }
   if (theme?.[0] === "Roulette VIP" || theme?.[0] === "Royal Roulette") {
     openRoyalRouletteArena();
+    return;
+  }
+  if (theme?.[0] === "7 Up Down") {
+    openSevenUpArena();
     return;
   }
   inGameMusic = true;
@@ -7025,6 +7031,382 @@ function openJhandiMundaArena() {
   renderBoxHistories(); beginBettingRound();
 }
 
+function openSevenUpArena() {
+  stopCountdown();
+  hubCleanup();
+  if (drawer.open) drawer.close();
+  if (featureModal.open) featureModal.close();
+  if (dialog.open) { reset(); dialog.close(); }
+  hubBackHandler = null;
+  hubScreen.className = "hub-sevenup";
+  inGameMusic = true;
+  preloadRrAudio();
+
+  const SU_CHIPS = [10, 50, 100, 1000, 5000, 10000];
+  const SU_ZONES = [
+    { key: "low", label: "2-6", mult: 2, cls: "is-low" },
+    { key: "seven", label: "7", mult: 5, cls: "is-seven" },
+    { key: "high", label: "8-12", mult: 2, cls: "is-high" },
+  ];
+  const imgEl = (src, alt = "", cls = "") => {
+    const im = document.createElement("img");
+    im.src = src; im.alt = alt; im.draggable = false;
+    if (cls) im.className = cls;
+    return im;
+  };
+  const fmtMoney = n => {
+    const v = Math.round((Number(n) || 0) * 100) / 100;
+    return v % 1 === 0 ? v.toLocaleString("en-IN") : v.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  };
+
+  let alive = true;
+  const timers = [];
+  const intervals = [];
+  const after = (fn, ms) => { const id = setTimeout(() => { if (alive) fn(); }, ms); timers.push(id); return id; };
+  const every = (fn, ms) => { const id = setInterval(() => { if (alive) fn(); }, ms); intervals.push(id); return id; };
+
+  const sideBots = [
+    { side: "L", role: "WINNER", name: "Ganesh", av: "su_assets/player_1.png", bal: 595233, bets: { low: 0, seven: 0, high: 0 } },
+    { side: "L", role: "", name: "player_pwk", av: "su_assets/player_2.png", bal: 12948, bets: { low: 0, seven: 0, high: 0 } },
+    { side: "L", role: "", name: "player_lV1", av: "su_assets/player_3.png", bal: 15450, bets: { low: 0, seven: 0, high: 0 } },
+    { side: "R", role: "LUCKY", name: "Ajay", av: "su_assets/player_4.png", bal: 12379, bets: { low: 0, seven: 0, high: 0 } },
+    { side: "R", role: "", name: "player_z58", av: "su_assets/player_5.png", bal: 58263, bets: { low: 0, seven: 0, high: 0 } },
+    { side: "R", role: "", name: "Shiva Shivu", av: "su_assets/player_1.png", bal: 89779, bets: { low: 0, seven: 0, high: 0 } },
+  ];
+
+  let history = [7, 10, 10, 8, 6, 8, 4, 6, 3, 5, 8, 10, 9, 7, 4, 10];
+  let selectedChip = 10;
+  let phase = "betting";
+  let countdown = 10;
+  let myBets = { low: 0, seven: 0, high: 0 };
+  let totBets = { low: 0, seven: 0, high: 0 };
+
+  const shell = el("section", "su-shell");
+  shell.setAttribute("aria-label", tr("7 Up Down"));
+
+  // Top Bar
+  const topBar = el("header", "su-topbar");
+  const topLeft = el("div", "su-top-left");
+  const backBtn = button("", closeHubScreen);
+  backBtn.className = "su-icon-btn su-back-btn";
+  backBtn.setAttribute("aria-label", tr("Back"));
+  backBtn.append(imgEl("su_assets/ico_back.png", tr("Back")));
+
+  const potBtn = el("div", "su-pot-btn");
+  potBtn.append(imgEl("su_assets/ico_cash.png", "₹"), el("span", "", "₹5 · 1.5%"));
+  topLeft.append(backBtn, potBtn);
+
+  const dealerWrap = el("div", "su-dealer-wrap");
+  const clockEl = el("div", "su-clock", "10");
+  dealerWrap.append(imgEl("tp_assets/dealer.png", "Dealer", "su-dealer-img"), clockEl);
+
+  const addBtn = button(tr("ADD"), () => {
+    setHrBgm("");
+    openAddCashScreen(500, openSevenUpArena);
+  });
+  addBtn.className = "su-add-btn";
+  addBtn.append(imgEl("su_assets/ico_cash.png", "₹"));
+  topBar.append(topLeft, dealerWrap, addBtn);
+
+  // Body (Left 3 seats | Table | Right 3 seats)
+  const bodyEl = el("div", "su-body");
+  const leftSide = el("aside", "su-side");
+  const rightSide = el("aside", "su-side");
+  const seatDom = sideBots.map(bot => {
+    const card = el("div", "su-seat");
+    const avWrap = el("div", "su-av-wrap");
+    avWrap.append(imgEl(bot.av, bot.name));
+    if (bot.role) avWrap.append(el("span", `su-role-tag${bot.role === "LUCKY" ? " is-lucky" : ""}`, bot.role));
+    const nm = el("div", "su-seat-name", bot.name);
+    const bal = el("div", "su-seat-bal", `₹ ${bot.bal.toLocaleString("en-IN")}`);
+    card.append(avWrap, nm, bal);
+    (bot.side === "L" ? leftSide : rightSide).append(card);
+    return { card, avWrap, bal };
+  });
+
+  const tableEl = el("div", "su-table");
+  const histRow = el("div", "su-hist-row");
+  const zonesWrap = el("div", "su-zones");
+  const zoneDom = {};
+  SU_ZONES.forEach(z => {
+    const btn = button("", () => placeBet(z.key));
+    btn.className = "su-zone";
+    btn.setAttribute("data-zone", z.key);
+    const hd = el("div", "su-zone-head");
+    hd.append(el("span", `su-zone-pill ${z.cls}`, z.label), el("span", "su-zone-odds", `${z.mult}x`));
+    const pit = el("div", "su-zone-pit");
+    const ft = el("div", "su-zone-foot", "0/0");
+    btn.append(hd, pit, ft);
+    zonesWrap.append(btn);
+    zoneDom[z.key] = { btn, pit, ft, count: 0 };
+  });
+
+  const cupStage = el("div", "su-cup-stage");
+  cupStage.hidden = true;
+  const cupImg = imgEl("su_assets/result_4_3.png", "Dice Cup", "su-cup-img");
+  const ptsBadge = el("div", "su-pts-badge", "7 Points");
+  ptsBadge.hidden = true;
+  cupStage.append(cupImg, ptsBadge);
+
+  const phaseBanner = el("div", "su-phase-banner", "");
+  phaseBanner.hidden = true;
+
+  tableEl.append(histRow, zonesWrap, cupStage, phaseBanner);
+  bodyEl.append(leftSide, tableEl, rightSide);
+
+  // Footer
+  const footer = el("footer", "su-footer");
+  const footLeft = el("div", "su-foot-left");
+  const onlineBtn = el("div", "su-glass-btn");
+  onlineBtn.append(imgEl("su_assets/ico_group.png", "Online"), el("span", "su-online-badge", "812"));
+  const mePill = el("div", "su-me-pill");
+  const meBalEl = el("strong", "su-me-bal", `₹ ${fmtMoney(totalRs())}`);
+  meBalEl.id = "su-wallet-bal";
+  mePill.append(imgEl(profile?.photo || "su_assets/ico_profile.png", "Me"), meBalEl);
+  footLeft.append(onlineBtn, mePill);
+
+  const chipsBar = el("div", "su-chips");
+  const chipBtns = SU_CHIPS.map(val => {
+    const b = button("", () => {
+      selectedChip = val;
+      chipBtns.forEach(({ btn, v }) => btn.classList.toggle("is-selected", v === val));
+      playCsSfx("rr_sfx_chip_select", 0.9, 30);
+    });
+    b.className = "su-chip-btn" + (val === selectedChip ? " is-selected" : "");
+    b.setAttribute("aria-label", `Chip ${val}`);
+    b.append(imgEl(`su_assets/chip_${val}.png`, String(val)));
+    chipsBar.append(b);
+    return { btn: b, v: val };
+  });
+
+  const footRight = el("div", "su-foot-right");
+  const chartBtn = button("", () => showToast(tr("History")));
+  chartBtn.className = "su-glass-btn";
+  chartBtn.append(imgEl("su_assets/ico_chart.png", "Chart"));
+  footRight.append(chartBtn);
+
+  footer.append(footLeft, chipsBar, footRight);
+
+  const flyLayer = el("div", "su-fly-layer");
+  const toastEl = el("div", "su-toast", "");
+  toastEl.hidden = true;
+
+  shell.append(topBar, bodyEl, footer, toastEl, flyLayer);
+  hubScreen.replaceChildren(shell);
+  hubScreen.hidden = false;
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.hidden = false;
+    after(() => { if (toastEl.textContent === msg) toastEl.hidden = true; }, 1700);
+  }
+
+  function renderHistory() {
+    histRow.replaceChildren(...history.slice(0, 16).map((s, idx) => {
+      const cls = s === 7 ? "is-seven" : (s <= 6 ? "is-low" : "is-high");
+      return el("span", `su-hist-ball ${cls}${idx === 0 ? " is-new" : ""}`, String(s));
+    }));
+  }
+
+  function syncUi() {
+    meBalEl.textContent = `₹ ${fmtMoney(totalRs())}`;
+    SU_ZONES.forEach(z => {
+      zoneDom[z.key].ft.textContent = `${myBets[z.key]}/${Math.round(totBets[z.key])}`;
+    });
+    seatDom.forEach((sd, i) => {
+      sd.bal.textContent = `₹ ${Math.round(sideBots[i].bal).toLocaleString("en-IN")}`;
+    });
+    renderPoints();
+  }
+
+  function flyChip(fromEl, toEl, chipVal) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const fr = fromEl?.getBoundingClientRect?.();
+    const trRect = toEl?.getBoundingClientRect?.();
+    if (!fr?.width || !trRect?.width) return;
+    const sx = fr.left + fr.width * 0.5 - 11;
+    const sy = fr.top + fr.height * 0.5 - 11;
+    const ex = trRect.left + trRect.width * (0.25 + Math.random() * 0.5) - 11;
+    const ey = trRect.top + trRect.height * (0.25 + Math.random() * 0.5) - 11;
+    const tok = imgEl(`su_assets/chip_${chipVal}.png`, "", "su-fly-chip");
+    flyLayer.append(tok);
+    const anim = tok.animate?.(
+      [
+        { transform: `translate3d(${sx.toFixed(1)}px,${sy.toFixed(1)}px,0) scale(1.05)`, opacity: 0.95 },
+        { transform: `translate3d(${((sx + ex) * 0.5).toFixed(1)}px,${(Math.min(sy, ey) - 20).toFixed(1)}px,0) scale(1.15)`, opacity: 1, offset: 0.5 },
+        { transform: `translate3d(${ex.toFixed(1)}px,${ey.toFixed(1)}px,0) scale(.78)`, opacity: 0.2 },
+      ],
+      { duration: 360, easing: "cubic-bezier(.22,.8,.36,1)", fill: "forwards" }
+    );
+    if (anim) anim.onfinish = () => tok.remove();
+    else tok.remove();
+  }
+
+  function addMiniChip(zoneKey, val) {
+    const z = zoneDom[zoneKey];
+    if (!z || z.count >= 48) return;
+    const ch = imgEl(`su_assets/chip_${val}.png`, "", "su-mini-chip");
+    ch.style.left = `${8 + Math.random() * 72}%`;
+    ch.style.top = `${8 + Math.random() * 64}%`;
+    z.pit.append(ch);
+    z.count += 1;
+  }
+
+  function floatGain(parentEl, amount) {
+    if (!parentEl || amount <= 0) return;
+    const pop = el("div", "su-pop-win", `+${Math.round(amount)}`);
+    parentEl.append(pop);
+    after(() => pop.remove(), 1850);
+  }
+
+  function placeBet(zoneKey) {
+    if (phase !== "betting") {
+      showToast(tr("Bet Stops!"));
+      return;
+    }
+    if (totalRs() < selectedChip) {
+      showToast(tr("Insufficient cash!"));
+      return;
+    }
+    wallet.cash = Math.round((wallet.cash - selectedChip) * 100) / 100;
+    myBets[zoneKey] += selectedChip;
+    totBets[zoneKey] += selectedChip;
+    saveWallet();
+    const chipOrigin = chipBtns.find(c => c.v === selectedChip)?.btn || mePill;
+    flyChip(chipOrigin, zoneDom[zoneKey].pit, selectedChip);
+    addMiniChip(zoneKey, selectedChip);
+    playCsSfx("rr_sfx_chip_place", 0.92, 25);
+    syncUi();
+  }
+
+  function rollDiceAndSettle() {
+    phase = "rolling";
+    phaseBanner.textContent = tr("Bet Stops!");
+    phaseBanner.hidden = false;
+    playCsSfx("rr_sfx_wheel_stop", 0.9, 50);
+
+    const d1 = 1 + Math.floor(Math.random() * 6);
+    const d2 = 1 + Math.floor(Math.random() * 6);
+    const sum = d1 + d2;
+    const winKey = sum === 7 ? "seven" : (sum <= 6 ? "low" : "high");
+    const winMult = winKey === "seven" ? 5 : 2;
+
+    after(() => {
+      phaseBanner.hidden = true;
+      cupImg.src = `su_assets/roll_${d1}_${d2}.gif`;
+      ptsBadge.hidden = true;
+      cupStage.hidden = false;
+      playCsSfx("rr_sfx_ball_drop", 0.95, 50);
+    }, 650);
+
+    after(() => {
+      cupImg.src = `su_assets/result_${d1}_${d2}.png`;
+      ptsBadge.textContent = `${sum} Points`;
+      ptsBadge.hidden = false;
+      playCsSfx("rr_sfx_win", 0.95, 50);
+    }, 2450);
+
+    after(() => {
+      cupStage.hidden = true;
+      phase = "payout";
+      history.unshift(sum);
+      if (history.length > 24) history = history.slice(0, 24);
+      renderHistory();
+
+      SU_ZONES.forEach(z => {
+        if (z.key === winKey) zoneDom[z.key].btn.classList.add("is-win");
+        else { zoneDom[z.key].pit.replaceChildren(); zoneDom[z.key].count = 0; }
+      });
+
+      const myWin = Math.round(myBets[winKey] * winMult * 100) / 100;
+      if (myWin > 0) {
+        wallet.cash = Math.round((wallet.cash + myWin) * 100) / 100;
+        saveWallet();
+        for (let k = 0; k < 3; k++) after(() => flyChip(zoneDom[winKey].pit, mePill, 1000), k * 90);
+        floatGain(mePill, myWin);
+        playCsSfx("rr_sfx_big_win", 1.0, 80);
+      }
+
+      sideBots.forEach((bot, idx) => {
+        const gain = Math.round(bot.bets[winKey] * winMult);
+        if (gain > 0) {
+          bot.bal += gain;
+          seatDom[idx].card.classList.add("is-win");
+          for (let k = 0; k < 2; k++) after(() => flyChip(zoneDom[winKey].pit, seatDom[idx].avWrap, 100), k * 100);
+          floatGain(seatDom[idx].card, gain);
+        }
+      });
+      syncUi();
+      after(startRound, 2600);
+    }, 3400);
+  }
+
+  function startRound() {
+    phase = "betting";
+    countdown = 10;
+    myBets = { low: 0, seven: 0, high: 0 };
+    totBets = { low: 0, seven: 0, high: 0 };
+    sideBots.forEach((b, i) => {
+      b.bets = { low: 0, seven: 0, high: 0 };
+      seatDom[i].card.classList.remove("is-win");
+    });
+    SU_ZONES.forEach(z => {
+      zoneDom[z.key].btn.classList.remove("is-win");
+      zoneDom[z.key].pit.replaceChildren();
+      zoneDom[z.key].count = 0;
+    });
+    clockEl.textContent = "10";
+    clockEl.classList.remove("is-urg");
+    phaseBanner.textContent = tr("Bet Begins");
+    phaseBanner.hidden = false;
+    after(() => { phaseBanner.hidden = true; }, 750);
+    playCsSfx("rr_sfx_round_start", 0.9, 60);
+    syncUi();
+  }
+
+  const BOT_CHIP_POOL = [10, 10, 50, 50, 100, 1000];
+  every(() => {
+    if (phase !== "betting") return;
+    const keys = ["low", "seven", "high"];
+    for (let k = 0; k < 4; k++) {
+      const zKey = keys[Math.floor(Math.random() * 3)];
+      const val = BOT_CHIP_POOL[Math.floor(Math.random() * BOT_CHIP_POOL.length)];
+      const bIdx = Math.floor(Math.random() * sideBots.length);
+      totBets[zKey] += val;
+      sideBots[bIdx].bets[zKey] += val;
+      addMiniChip(zKey, val);
+      if (flyLayer.children.length < 20) flyChip(k === 0 ? onlineBtn : seatDom[bIdx].avWrap, zoneDom[zKey].pit, val);
+    }
+    syncUi();
+  }, 480);
+
+  every(() => {
+    if (phase !== "betting") return;
+    countdown -= 1;
+    if (countdown <= 0) {
+      clockEl.textContent = "0";
+      rollDiceAndSettle();
+      return;
+    }
+    clockEl.textContent = String(countdown);
+    const isUrg = countdown <= 3;
+    clockEl.classList.toggle("is-urg", isUrg);
+    playCsSfx(isUrg ? "rr_sfx_warn" : "rr_sfx_tick", 0.65, 200);
+  }, 1000);
+
+  hubCleanup = () => {
+    alive = false;
+    while (timers.length) clearTimeout(timers.pop());
+    while (intervals.length) clearInterval(intervals.pop());
+    flyLayer.replaceChildren();
+    setHrBgm("");
+  };
+
+  renderHistory();
+  startRound();
+  setHrBgm("rr_bgm_lounge", true);
+}
+
 function openTeenPattiLobby(initialTab = "Teen Patti") {
   stopCountdown();
   hubCleanup();
@@ -8854,7 +9236,7 @@ function syncMusic() {
   const isArenaWav = !hubScreen.hidden && (
     hubScreen.className === "hub-horseracing" ||
     hubScreen.className === "hub-cricketstar" ||
-    hubScreen.className === "hub-royalroulette"
+    hubScreen.className === "hub-royalroulette" || hubScreen.className === "hub-sevenup"
   );
   if (isClassicRl) {
     lobbyBgm.pause();
@@ -8929,7 +9311,7 @@ function ensureHrClipLoaded(name) {
         const inArena = !hubScreen.hidden && (
           hubScreen.className === "hub-horseracing" ||
           hubScreen.className === "hub-cricketstar" ||
-          hubScreen.className === "hub-royalroulette"
+          hubScreen.className === "hub-royalroulette" || hubScreen.className === "hub-sevenup"
         );
         if (hrPendingPlays.delete(key) && inArena) {
           playHrWav(key);

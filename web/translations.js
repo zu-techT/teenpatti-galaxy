@@ -260,6 +260,7 @@ const hindi = {
   "ZERO":"जीरो", "EVEN":"सम (EVEN)", "ODD":"विषम (ODD)",
   "HIGH":"हाई (19-36)", "LOW":"लो (1-18)", "Sec":"सेकंड",
   "No bets placed yet. Tap table boxes or Spin!":"कोई दांव नहीं लगा। बोर्ड दबाएँ या Spin करें!",
+  "7 Up Down":"7 अप 7 डाउन", "Bet Begins":"दांव शुरू", "7 UP 7 DOWN":"7 अप 7 डाउन",
 };
 
 let language = "en";
